@@ -186,6 +186,8 @@ class NotificationTemplate(StrEnum):
 
 class NotificationStatus(StrEnum):
     QUEUED = "QUEUED"
+    SENDING = "SENDING"  # claimed and committed just before the provider call
+    UNCERTAIN = "UNCERTAIN"  # provider call outcome unknown (crash / timeout); never auto-resent
     SENT = "SENT"
     DELIVERED = "DELIVERED"
     READ = "READ"
@@ -195,6 +197,8 @@ class NotificationStatus(StrEnum):
 
 NOTIFICATION_STATUS_RANK = {
     NotificationStatus.QUEUED: 0,
+    NotificationStatus.SENDING: 0,
+    NotificationStatus.UNCERTAIN: 0,
     NotificationStatus.SENT: 1,
     NotificationStatus.DELIVERED: 2,
     NotificationStatus.READ: 3,

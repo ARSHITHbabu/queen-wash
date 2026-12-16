@@ -98,3 +98,92 @@ def test_anonymise_erases_personal_data_from_audit_log(db, counter, owner):
     for secret in ("Anu", "9847012345", "9847099999"):
         assert secret not in dump, secret
     assert db.scalar(select(AuditLog).where(AuditLog.action == "customer.update")) is not None  # history kept
+
+
+# ------------------------------------------------------------ duplicate-send protection
+from datetime import timedelta  # noqa: E402
+
+from app.core.clock import utcnow  # noqa: E402
+from app.notifications.providers import MockProvider, SendResult  # noqa: E402
+
+
+class _Recording(MockProvider):
+    def __init__(self, result=None, crash=False):
+        super().__init__()
+        self.calls, self.result, self.crash = 0, result, crash
+
+    def send_template(self, **kw):
+        self.calls += 1
+        if self.crash:
+            raise KeyboardInterrupt("process killed during the provider call")
+        return self.result or super().send_template(**kw)
+
+
+def _svc(db, owner, provider):
+    s = NotificationService(db, owner)
+    s._provider = provider
+    return s
+
+
+def test_crash_during_send_is_not_resent_but_flagged_uncertain(db, counter, owner):
+    from app.models import SystemAlert as Alert
+
+    _ready_visit(db, counter)
+    crashing = _Recording(crash=True)
+    try:
+        _svc(db, owner, crashing).dispatch_due(commit_each=True)
+    except KeyboardInterrupt:
+        db.rollback()  # the uncommitted outcome is lost, as in a real crash
+    (n,) = _ready_msgs(db)
+    db.refresh(n)
+    assert n.status == NotificationStatus.SENDING and crashing.calls == 1  # the claim survived the crash
+
+    later = _Recording()
+    _svc(db, owner, later).dispatch_due(commit_each=True)  # soon after restart: claim not stale yet
+    db.refresh(n)
+    assert n.status == NotificationStatus.SENDING and later.calls == 0
+
+    n.updated_at = utcnow() - timedelta(minutes=5)
+    db.commit()
+    _svc(db, owner, later).dispatch_due(commit_each=True)
+    db.refresh(n)
+    assert n.status == NotificationStatus.UNCERTAIN
+    assert later.calls == 0  # never automatically re-sent
+    assert db.scalar(select(Alert).where(Alert.entity == "notification", Alert.entity_id == n.id)) is not None
+
+
+def test_ambiguous_provider_result_is_not_retried(db, counter, owner):
+    _ready_visit(db, counter)
+    p = _Recording(result=SendResult(ok=False, error="read timeout, outcome unknown", ambiguous=True))
+    svc = _svc(db, owner, p)
+    for _ in range(3):
+        svc.dispatch_due(commit_each=True)
+    (n,) = _ready_msgs(db)
+    assert n.status == NotificationStatus.UNCERTAIN and p.calls == 1
+
+
+def test_whatsapp_provider_classifies_network_errors(monkeypatch):
+    import httpx
+
+    from app.notifications.providers import WhatsAppCloudProvider
+
+    class S:
+        whatsapp_phone_number_id, whatsapp_access_token, whatsapp_app_secret, whatsapp_api_version = "1", "t", "s", "v21.0"
+
+    prov = WhatsAppCloudProvider(S())
+    kw = dict(to_e164="+919847012345", template_name="ready", language="en", params=[], preview="")
+
+    def raiser(exc):
+        def _post(*a, **k):
+            raise exc
+
+        return _post
+
+    monkeypatch.setattr(httpx, "post", raiser(httpx.ConnectError("refused")))
+    r = prov.send_template(**kw)
+    assert not r.ok and not r.ambiguous  # nothing reached WhatsApp: safe to retry
+    monkeypatch.setattr(httpx, "post", raiser(httpx.ReadTimeout("slow")))
+    r = prov.send_template(**kw)
+    assert not r.ok and r.ambiguous  # may have been sent: staff decide
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(503, text="unavailable"))
+    assert prov.send_template(**kw).ambiguous

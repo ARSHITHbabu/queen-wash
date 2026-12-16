@@ -267,12 +267,20 @@ class NotificationService:
     def _event(self, n: Notification, status: str, detail: str | None = None, payload: dict | None = None) -> None:
         self.db.add(NotificationEvent(branch_id=n.branch_id, notification_id=n.id, status=status, detail=detail, payload=payload))
 
+    # A SENDING claim older than this was interrupted (crash / kill during the provider call).
+    STALE_SENDING = timedelta(minutes=2)
+
     def dispatch_due(self, limit: int = 20, *, commit_each: bool = False) -> int:
         """Send queued messages whose time has come. Called by the scheduler.
 
-        With ``commit_each`` (the scheduler) every send is committed immediately, so a crash
-        can repeat at most the one message in flight instead of the whole batch."""
+        Delivery is at-most-once from this service's side, not exactly-once: with ``commit_each``
+        (the scheduler) each message is claimed as SENDING and committed *before* the provider
+        call. If the process dies during the call the claim stays SENDING; the next run marks it
+        UNCERTAIN and alerts staff instead of resending it (which could duplicate the message).
+        Ambiguous provider outcomes (timeouts after the request was sent, HTTP 5xx) are handled
+        the same way. Only failures where nothing can have been sent are retried."""
         now = utcnow()
+        self._expire_stale_claims(now)
         due = list(
             self.db.scalars(
                 select(Notification)
@@ -282,12 +290,37 @@ class NotificationService:
             )
         )
         for n in due:
-            self._deliver(n)
+            self._deliver(n, commit_claim=commit_each)
             if commit_each:
                 self.db.commit()
         return len(due)
 
-    def _deliver(self, n: Notification) -> None:
+    def _expire_stale_claims(self, now) -> None:
+        stale = self.db.scalars(
+            select(Notification).where(
+                Notification.branch_id == self.branch_id,
+                Notification.status == NotificationStatus.SENDING,
+                Notification.updated_at <= now - self.STALE_SENDING,
+            )
+        ).all()
+        for n in stale:
+            self._mark_uncertain(n, "interrupted while sending (process stopped during the provider call); it may or may not have been sent")
+
+    def _mark_uncertain(self, n: Notification, why: str) -> None:
+        n.status, n.error = NotificationStatus.UNCERTAIN, why
+        self._event(n, NotificationStatus.UNCERTAIN, why)
+        from app.services.alert_service import AlertService
+
+        AlertService(self.db, self.branch_id).raise_alert(
+            AlertKind.NOTIFICATION_FAILED,
+            f"WhatsApp {n.template_code} message to the customer may not have been sent ({why}). Check with the customer; use Resend only if needed.",
+            entity="notification",
+            entity_id=n.id,
+            dedup_key=f"notif-uncertain:{n.id}",
+        )
+        emit(self.db, "notification.updated", {"id": n.id, "visit_id": n.visit_id, "status": n.status}, self.branch_id)
+
+    def _deliver(self, n: Notification, *, commit_claim: bool = False) -> None:
         customer = self.db.get(Customer, n.customer_id) if n.customer_id else None
         visit = self.db.get(Visit, n.visit_id) if n.visit_id and n.template_code != NotificationTemplate.RECEIPT else None
         # Gates re-checked right before sending (consent may have been withdrawn meanwhile).
@@ -306,6 +339,10 @@ class NotificationService:
         if isinstance(provider, MockProvider):
             provider.fail_suffix = self.settings.get("notifications.mock_failure_phone_suffix") or None
         n.attempts += 1
+        n.status = NotificationStatus.SENDING
+        n.updated_at = utcnow()
+        if commit_claim:
+            self.db.commit()  # claim is durable before anything leaves the building
         res = provider.send_template(
             to_e164=n.to_phone,
             template_name=tmpl.provider_template_name if tmpl else n.template_code.lower(),
@@ -320,7 +357,11 @@ class NotificationService:
             if res.simulated_delivery:
                 n.status, n.delivered_at = NotificationStatus.DELIVERED, now
                 self._event(n, NotificationStatus.DELIVERED, "SIMULATED delivery receipt from mock provider")
+        elif res.ambiguous:
+            self._mark_uncertain(n, res.error or "outcome unknown")
+            return
         else:
+            n.status = NotificationStatus.QUEUED
             n.error, n.error_permanent = res.error, res.permanent
             if res.permanent or n.attempts >= n.max_attempts:
                 n.status, n.failed_at = NotificationStatus.FAILED, now

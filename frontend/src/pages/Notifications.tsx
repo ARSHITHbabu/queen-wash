@@ -44,8 +44,8 @@ interface InboundResult {
 }
 
 const LIMIT = 50;
-const STATUSES = ["QUEUED", "SENT", "DELIVERED", "READ", "FAILED", "CANCELLED"];
-const STATUS_TONE: Record<string, Tone> = { QUEUED: "blue", SENT: "cyan", DELIVERED: "green", READ: "green", FAILED: "red", CANCELLED: "gray" };
+const STATUSES = ["QUEUED", "SENDING", "UNCERTAIN", "SENT", "DELIVERED", "READ", "FAILED", "CANCELLED"];
+const STATUS_TONE: Record<string, Tone> = { QUEUED: "blue", SENDING: "blue", UNCERTAIN: "amber", SENT: "cyan", DELIVERED: "green", READ: "green", FAILED: "red", CANCELLED: "gray" };
 
 /** Status as reported by the API. Simulated messages get an amber tone and an explicit SIMULATED badge. */
 export function DeliveryBadge({ n }: { n: Pick<Notification, "status" | "delivery_label" | "is_simulated"> }) {

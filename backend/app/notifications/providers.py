@@ -30,6 +30,9 @@ class SendResult:
     error: str | None = None
     permanent: bool = False  # permanent errors are not retried
     simulated_delivery: bool = False  # mock only: provider "delivers" immediately
+    # The request may have reached the provider (e.g. read timeout): it may or may not have been
+    # sent. Such messages are NOT retried automatically - staff decide (avoids duplicates).
+    ambiguous: bool = False
 
 
 class NotificationProvider(Protocol):
@@ -92,8 +95,15 @@ class WhatsAppCloudProvider:
         }
         try:
             r = httpx.post(self.base, json=body, headers={"Authorization": f"Bearer {self.s.whatsapp_access_token}"}, timeout=15)
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as e:
+            # The connection was never established: nothing reached WhatsApp, safe to retry.
+            return SendResult(ok=False, error=f"network error (not sent): {e}")
         except httpx.HTTPError as e:
-            return SendResult(ok=False, error=f"network error: {e}")
+            # Request may have been received (read/write timeout, dropped connection): outcome unknown.
+            return SendResult(ok=False, error=f"network error, outcome unknown: {e}", ambiguous=True)
+        if r.status_code >= 500:
+            # WhatsApp may have accepted the message before failing; do not risk a duplicate.
+            return SendResult(ok=False, error=f"{r.status_code} provider error, outcome unknown: {r.text[:200]}", ambiguous=True)
         if r.status_code == 200:
             data = r.json()
             mid = (data.get("messages") or [{}])[0].get("id")

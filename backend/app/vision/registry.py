@@ -81,7 +81,7 @@ class ModelRegistry:
     # -------------------------------------------------------------- loading
     def load(self, config: dict[str, Any] | None = None) -> LoadedModels:
         from app.vision.ocr import EnsembleRecognizer, FastPlateOcr, RapidOcrPlate
-        from app.vision.plate_detector import YoloV9PlateDetector
+        from app.vision.plate_detector import create_plate_detector
         from app.vision.yolox_detector import YoloxVehicleDetector
 
         cfg = {**DEFAULT_MODELS, **(config or {})}
@@ -99,7 +99,7 @@ class ModelRegistry:
             p = self._plate_path(cfg["plate_detector"])
             if p is None:
                 raise FileNotFoundError(f"plate detector {cfg['plate_detector']} missing - run scripts/download_models.py")
-            m.plate = YoloV9PlateDetector(p, threads=self.threads)
+            m.plate = create_plate_detector(p, threads=self.threads)
         except Exception as e:  # noqa: BLE001
             m.errors["plate_detector"] = str(e)
         engines = []
