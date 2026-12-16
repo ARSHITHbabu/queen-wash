@@ -7,6 +7,7 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.domain.enums import Role, SourceKind, SourceRole, SourceStatus
@@ -36,6 +37,23 @@ DEFAULT_SOURCES = [
 DEFAULT_PRICES_RUPEES = {"CAR": 400, "BIKE": 150, "LORRY": 900, "AUTO": 250, "BUS": 1200, "VAN": 500, "OTHER": 400}
 
 
+def _disable_dev_accounts_with_published_passwords(db: Session) -> None:
+    """A database first created in development keeps the README accounts. In production, any of them
+    whose password is still the published one is disabled and its sessions revoked (audit H2).
+    Accounts whose password was changed are left alone. Create a real owner with
+    scripts/create_owner.py."""
+    from app.core.security import verify_password
+    from app.models import UserSession
+
+    for _name, email, _role, pw in DEV_USERS:
+        u = db.scalar(select(User).where(User.email == email, User.active.is_(True)))
+        if u and verify_password(pw, u.password_hash):
+            u.active = False
+            for sess in db.scalars(select(UserSession).where(UserSession.user_id == u.id, UserSession.revoked_at.is_(None))):
+                sess.revoked_at = utcnow()
+            log.warning("production: disabled development account %s (published password still set)", email)
+
+
 def bootstrap(db: Session, *, with_dev_users: bool | None = None) -> Branch:
     s = get_settings()
     branch = db.scalar(select(Branch).order_by(Branch.id).limit(1))
@@ -48,6 +66,8 @@ def bootstrap(db: Session, *, with_dev_users: bool | None = None) -> Branch:
         with_dev_users = s.environment != "production"
     if with_dev_users and s.environment == "production":
         raise RuntimeError("Refusing to create development accounts in production")
+    if s.environment == "production":
+        _disable_dev_accounts_with_published_passwords(db)
     if with_dev_users and not db.scalar(select(User.id).limit(1)):
         for name, email, role, pw in DEV_USERS:
             db.add(User(branch_id=branch.id, name=name, email=email, role=role, password_hash=hash_password(pw), active=True))

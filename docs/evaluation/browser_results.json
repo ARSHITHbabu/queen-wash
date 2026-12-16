@@ -1,0 +1,1771 @@
+{
+  "summary": {
+    "finished_at": "2026-12-16T20:20:17.744417+05:30",
+    "browser": "msedge",
+    "browser_version": "159.0.4402.55",
+    "passed": 145,
+    "failed": 0,
+    "not_tested": 1,
+    "total": 146,
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "expected_console (allow-listed status)": 37,
+    "aborted_by_navigation": 20,
+    "expected_during_outage": 4,
+    "errors": []
+  },
+  "tests": [
+    {
+      "name": "Login: wrong password, then success",
+      "checks": [
+        {
+          "check": "wrong password shows an error message",
+          "pass": true,
+          "observed": "Incorrect login or password"
+        },
+        {
+          "check": "still on login page",
+          "pass": true,
+          "observed": "http://127.0.0.1:8030/login"
+        },
+        {
+          "check": "owner lands on dashboard",
+          "pass": true,
+          "observed": "http://127.0.0.1:8030/dashboard"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "login.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "All pages render (owner)",
+      "checks": [
+        {
+          "check": "/dashboard renders without crash",
+          "pass": true,
+          "observed": "624 chars"
+        },
+        {
+          "check": "/board renders without crash",
+          "pass": true,
+          "observed": "162 chars"
+        },
+        {
+          "check": "/review renders without crash",
+          "pass": true,
+          "observed": "346 chars"
+        },
+        {
+          "check": "/recognition renders without crash",
+          "pass": true,
+          "observed": "1266 chars"
+        },
+        {
+          "check": "/sources renders without crash",
+          "pass": true,
+          "observed": "1610 chars"
+        },
+        {
+          "check": "/customers renders without crash",
+          "pass": true,
+          "observed": "213 chars"
+        },
+        {
+          "check": "/vehicles renders without crash",
+          "pass": true,
+          "observed": "166 chars"
+        },
+        {
+          "check": "/visits renders without crash",
+          "pass": true,
+          "observed": "410 chars"
+        },
+        {
+          "check": "/billing renders without crash",
+          "pass": true,
+          "observed": "189 chars"
+        },
+        {
+          "check": "/notifications renders without crash",
+          "pass": true,
+          "observed": "378 chars"
+        },
+        {
+          "check": "/analytics renders without crash",
+          "pass": true,
+          "observed": "1781 chars"
+        },
+        {
+          "check": "/settings renders without crash",
+          "pass": true,
+          "observed": "3095 chars"
+        },
+        {
+          "check": "/health renders without crash",
+          "pass": true,
+          "observed": "1808 chars"
+        },
+        {
+          "check": "owner navigation has 13 entries",
+          "pass": true,
+          "observed": [
+            "Dashboard",
+            "Live tracking",
+            "Review queue",
+            "AI recognition",
+            "Cameras & sources",
+            "Customers",
+            "Vehicles",
+            "Visit history",
+            "Billing",
+            "Notifications",
+            "Reports",
+            "Settings",
+            "System health"
+          ]
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "owner_dashboard.png",
+        "owner_board.png",
+        "owner_review.png",
+        "owner_recognition.png",
+        "owner_sources.png",
+        "owner_customers.png",
+        "owner_vehicles.png",
+        "owner_visits.png",
+        "owner_billing.png",
+        "owner_notifications.png",
+        "owner_analytics.png",
+        "owner_settings.png",
+        "owner_health.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": [],
+      "nav": [
+        "Dashboard",
+        "Live tracking",
+        "Review queue",
+        "AI recognition",
+        "Cameras & sources",
+        "Customers",
+        "Vehicles",
+        "Visit history",
+        "Billing",
+        "Notifications",
+        "Reports",
+        "Settings",
+        "System health"
+      ]
+    },
+    {
+      "name": "All pages render (counter)",
+      "checks": [
+        {
+          "check": "/board renders without crash",
+          "pass": true,
+          "observed": "162 chars"
+        },
+        {
+          "check": "/review renders without crash",
+          "pass": true,
+          "observed": "346 chars"
+        },
+        {
+          "check": "/recognition renders without crash",
+          "pass": true,
+          "observed": "1266 chars"
+        },
+        {
+          "check": "/sources renders without crash",
+          "pass": true,
+          "observed": "1573 chars"
+        },
+        {
+          "check": "/customers renders without crash",
+          "pass": true,
+          "observed": "213 chars"
+        },
+        {
+          "check": "/vehicles renders without crash",
+          "pass": true,
+          "observed": "166 chars"
+        },
+        {
+          "check": "/visits renders without crash",
+          "pass": true,
+          "observed": "400 chars"
+        },
+        {
+          "check": "/billing renders without crash",
+          "pass": true,
+          "observed": "179 chars"
+        },
+        {
+          "check": "/notifications renders without crash",
+          "pass": true,
+          "observed": "354 chars"
+        },
+        {
+          "check": "counter navigation has 9 entries",
+          "pass": true,
+          "observed": [
+            "Live tracking",
+            "Review queue",
+            "AI recognition",
+            "Cameras & sources",
+            "Customers",
+            "Vehicles",
+            "Visit history",
+            "Billing",
+            "Notifications"
+          ]
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "counter_board.png",
+        "counter_review.png",
+        "counter_recognition.png",
+        "counter_sources.png",
+        "counter_customers.png",
+        "counter_vehicles.png",
+        "counter_visits.png",
+        "counter_billing.png",
+        "counter_notifications.png"
+      ],
+      "expected_console": [],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "nav": [
+        "Live tracking",
+        "Review queue",
+        "AI recognition",
+        "Cameras & sources",
+        "Customers",
+        "Vehicles",
+        "Visit history",
+        "Billing",
+        "Notifications"
+      ]
+    },
+    {
+      "name": "Role restrictions (counter)",
+      "checks": [
+        {
+          "check": "counter cannot use /dashboard",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "counter cannot use /analytics",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "counter cannot use /settings",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "counter cannot use /health",
+          "pass": true,
+          "observed": "/board"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "All pages render (bay)",
+      "checks": [
+        {
+          "check": "/board renders without crash",
+          "pass": true,
+          "observed": "162 chars"
+        },
+        {
+          "check": "/review renders without crash",
+          "pass": true,
+          "observed": "346 chars"
+        },
+        {
+          "check": "/sources renders without crash",
+          "pass": true,
+          "observed": "1573 chars"
+        },
+        {
+          "check": "/vehicles renders without crash",
+          "pass": true,
+          "observed": "149 chars"
+        },
+        {
+          "check": "/visits renders without crash",
+          "pass": true,
+          "observed": "395 chars"
+        },
+        {
+          "check": "bay navigation has 5 entries",
+          "pass": true,
+          "observed": [
+            "Live tracking",
+            "Review queue",
+            "Cameras & sources",
+            "Vehicles",
+            "Visit history"
+          ]
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "bay_board.png",
+        "bay_review.png",
+        "bay_sources.png",
+        "bay_vehicles.png",
+        "bay_visits.png"
+      ],
+      "expected_console": [],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "nav": [
+        "Live tracking",
+        "Review queue",
+        "Cameras & sources",
+        "Vehicles",
+        "Visit history"
+      ]
+    },
+    {
+      "name": "Role restrictions (bay)",
+      "checks": [
+        {
+          "check": "bay cannot use /dashboard",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "bay cannot use /billing",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "bay cannot use /customers",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "bay cannot use /recognition",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "bay cannot use /settings",
+          "pass": true,
+          "observed": "/board"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [],
+      "expected_console": [],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Static assets",
+      "checks": [
+        {
+          "check": "favicon.svg served (200, image/svg+xml)",
+          "pass": true,
+          "observed": "200 image/svg+xml"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [],
+      "expected_console": [],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Empty, loading and error states",
+      "checks": [
+        {
+          "check": "empty review queue shows an empty-state message",
+          "pass": true,
+          "observed": "issed\nPossible duplicate visit\nConflicting reads\nUnmatched bay detection\nOpen (0)\nResolved\nRejected\nNothing to review. \ud83c\udf89"
+        },
+        {
+          "check": "empty board columns say 'No vehicles'",
+          "pass": true,
+          "observed": 4
+        },
+        {
+          "check": "loading spinner is shown while the board request is pending",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "spinner disappears when data arrives",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "check": "API 500 on the board shows an error message",
+          "pass": true,
+          "observed": "Simulated server failure"
+        },
+        {
+          "check": "page chrome still rendered during API error",
+          "pass": true,
+          "observed": null
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "state_board_error.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Recognition: image upload, result, bounding boxes",
+      "checks": [
+        {
+          "check": "selected file name shown",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "image job reaches COMPLETED in the UI",
+          "pass": true,
+          "observed": "COMPLETED"
+        },
+        {
+          "check": "result shows a plate text or an explicit not-recognised / needs-staff state",
+          "pass": true,
+          "observed": {
+            "plates": [
+              "K\nL\n4\n7\nF\n7\n8\n7\n8",
+              "KL47F7878",
+              "IND",
+              "KL 47 F 7878"
+            ],
+            "states": []
+          }
+        },
+        {
+          "check": "annotated image (server-drawn boxes) is present",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "check": "annotated image differs from the original by drawn boxes (>0.2% of pixels strongly changed)",
+          "pass": true,
+          "observed": {
+            "changed_px": 1491,
+            "total_px": 152800,
+            "sizes": [
+              2560,
+              610,
+              2560,
+              610
+            ]
+          }
+        },
+        {
+          "check": "plate-box crop thumbnails rendered for detections",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "check": "UI detection count matches API summary",
+          "pass": true,
+          "observed": 1
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "recognition_image_result.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "observed_vs_expected": {
+        "expected": "KL47F7878",
+        "read": [
+          "K\nL\n4\n7\nF\n7\n8\n7\n8",
+          "KL47F7878",
+          "IND",
+          "KL 47 F 7878"
+        ]
+      }
+    },
+    {
+      "name": "Recognition: video upload with progress",
+      "checks": [
+        {
+          "check": "progress indicator visible while processing (frame counter shown)",
+          "pass": true,
+          "observed": "49 samples, distinct frame counts [0, 1, 4, 6, 8, 9, 10, 11, 13, 15, 17, 19, 22, 24, 27]"
+        },
+        {
+          "check": "progress updates without reload (>=2 distinct frame counts)",
+          "pass": true,
+          "observed": [
+            0,
+            1,
+            4,
+            6,
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            17,
+            19,
+            22,
+            24,
+            27
+          ]
+        },
+        {
+          "check": "progress never goes backwards",
+          "pass": true,
+          "observed": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            4,
+            4,
+            6,
+            6,
+            6,
+            6,
+            8,
+            8,
+            8,
+            8,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            10,
+            10,
+            10,
+            10,
+            11,
+            11,
+            11,
+            13
+          ]
+        },
+        {
+          "check": "video job reaches COMPLETED",
+          "pass": true,
+          "observed": "COMPLETED"
+        },
+        {
+          "check": "final summary shows frames analysed > 0",
+          "pass": true,
+          "observed": "28"
+        },
+        {
+          "check": "progress bar removed after completion",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "tracked-vehicle result shows a plate or explicit none/invalid state",
+          "pass": true,
+          "observed": [
+            "TS02EH8889",
+            "TS02EH8889"
+          ]
+        },
+        {
+          "check": "upload (XHR) progress bar during file transfer",
+          "pass": null,
+          "observed": "NOT TESTED: 2 MB upload to localhost completes in milliseconds; the bar cannot be observed reliably. Server-side job progress is tested above."
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "recognition_video_result.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
+        "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
+        "FAILED GET /api/v1/media/4 net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "progress_samples": [
+        {
+          "t": 1797432531.7,
+          "status": null,
+          "frames": null,
+          "of": null,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797432532.1,
+          "status": "RUNNING",
+          "frames": 0,
+          "of": 28,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797432532.5,
+          "status": "RUNNING",
+          "frames": 0,
+          "of": 28,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797432532.9,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797432533.4,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797432533.8,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797432534.2,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797432534.6,
+          "status": "RUNNING",
+          "frames": 4,
+          "of": 28,
+          "bar": "14%",
+          "waiting": false
+        },
+        {
+          "t": 1797432535.0,
+          "status": "RUNNING",
+          "frames": 4,
+          "of": 28,
+          "bar": "14%",
+          "waiting": false
+        },
+        {
+          "t": 1797432535.5,
+          "status": "RUNNING",
+          "frames": 6,
+          "of": 28,
+          "bar": "21%",
+          "waiting": false
+        },
+        {
+          "t": 1797432535.9,
+          "status": "RUNNING",
+          "frames": 6,
+          "of": 28,
+          "bar": "21%",
+          "waiting": false
+        },
+        {
+          "t": 1797432536.3,
+          "status": "RUNNING",
+          "frames": 6,
+          "of": 28,
+          "bar": "21%",
+          "waiting": false
+        },
+        {
+          "t": 1797432536.7,
+          "status": "RUNNING",
+          "frames": 6,
+          "of": 28,
+          "bar": "21%",
+          "waiting": false
+        },
+        {
+          "t": 1797432537.1,
+          "status": "RUNNING",
+          "frames": 8,
+          "of": 28,
+          "bar": "29%",
+          "waiting": false
+        },
+        {
+          "t": 1797432537.6,
+          "status": "RUNNING",
+          "frames": 8,
+          "of": 28,
+          "bar": "29%",
+          "waiting": false
+        },
+        {
+          "t": 1797432538.0,
+          "status": "RUNNING",
+          "frames": 8,
+          "of": 28,
+          "bar": "29%",
+          "waiting": false
+        },
+        {
+          "t": 1797432538.4,
+          "status": "RUNNING",
+          "frames": 8,
+          "of": 28,
+          "bar": "29%",
+          "waiting": false
+        },
+        {
+          "t": 1797432538.8,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432539.2,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432539.7,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432540.1,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432540.5,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432540.9,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797432541.4,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797432541.8,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797432542.2,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797432542.6,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797432543.0,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797432543.4,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797432543.8,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797432544.3,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797432544.7,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797432545.1,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797432545.5,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797432545.9,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797432546.3,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797432546.8,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797432547.2,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797432547.6,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797432548.1,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797432548.5,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797432548.9,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797432549.3,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797432549.7,
+          "status": "RUNNING",
+          "frames": 22,
+          "of": 28,
+          "bar": "79%",
+          "waiting": false
+        },
+        {
+          "t": 1797432550.1,
+          "status": "RUNNING",
+          "frames": 22,
+          "of": 28,
+          "bar": "79%",
+          "waiting": false
+        },
+        {
+          "t": 1797432550.6,
+          "status": "RUNNING",
+          "frames": 22,
+          "of": 28,
+          "bar": "79%",
+          "waiting": false
+        },
+        {
+          "t": 1797432551.0,
+          "status": "RUNNING",
+          "frames": 24,
+          "of": 28,
+          "bar": "86%",
+          "waiting": false
+        },
+        {
+          "t": 1797432551.4,
+          "status": "RUNNING",
+          "frames": 24,
+          "of": 28,
+          "bar": "86%",
+          "waiting": false
+        },
+        {
+          "t": 1797432551.8,
+          "status": "RUNNING",
+          "frames": 24,
+          "of": 28,
+          "bar": "86%",
+          "waiting": false
+        },
+        {
+          "t": 1797432552.2,
+          "status": "RUNNING",
+          "frames": 27,
+          "of": 28,
+          "bar": "96%",
+          "waiting": false
+        },
+        {
+          "t": 1797432552.6,
+          "status": "COMPLETED",
+          "frames": null,
+          "of": null,
+          "bar": null,
+          "waiting": false
+        }
+      ],
+      "observed_vs_expected": {
+        "expected": "TS02EH8889",
+        "read": [
+          "TS02EH8889",
+          "TS02EH8889"
+        ]
+      }
+    },
+    {
+      "name": "Live updates: board updates without reload",
+      "checks": [
+        {
+          "check": "camera event (ingest API, CAM-1) applied and created a visit",
+          "pass": true,
+          "observed": {
+            "id": 1,
+            "event_uid": "src1:d0eba7c816ee4a62a32c5b2dcf75cf00",
+            "processing_status": "APPLIED",
+            "outcome": "visit V-261216-001 created for NEW vehicle",
+            "visit_id": 1,
+            "plate_canonical": "KL07BB1234",
+            "duplicate": false
+          }
+        },
+        {
+          "check": "new vehicle appears on the open board within 15 s",
+          "pass": true,
+          "observed": "0.3 s; cards 0 -> 1"
+        },
+        {
+          "check": "no page reload happened",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "a visit.* WebSocket message was received",
+          "pass": true,
+          "observed": [
+            "hello",
+            "recognition.event",
+            "visit.created"
+          ]
+        },
+        {
+          "check": "status change made elsewhere moves the card to 'Washing' live",
+          "pass": true,
+          "observed": null
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "live_board_updated.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Review queue: low-confidence read confirmed in UI",
+      "checks": [
+        {
+          "check": "low-confidence event is not auto-applied",
+          "pass": true,
+          "observed": {
+            "id": 2,
+            "event_uid": "src1:0f7b658f59634eafbf61d75c725fb468",
+            "processing_status": "NEEDS_REVIEW",
+            "outcome": "visit V-261216-002 created as NEEDS REVIEW (confidence 0.45 below 0.85)",
+            "visit_id": 2,
+            "plate_canonical": "KL07CC4321",
+            "duplicate": false
+          }
+        },
+        {
+          "check": "review item for the low-confidence read is listed",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "check": "item shows the confidence value",
+          "pass": true,
+          "observed": "Low confidence read\n16 Dec, 08:19 pm\n\nPlate read 'KL07CC4321' needs confirmation (confidence 0.45 below 0.85)\n\nV-261216-002\nWaiting\nno image\nno image\nCamera read\nKL07CC4321\nConfidence\n0.45 \u00b7 1 indepen"
+        },
+        {
+          "check": "plate input pre-filled with the camera read",
+          "pass": true,
+          "observed": "KL 07 CC 4321"
+        },
+        {
+          "check": "confirmed item leaves the open queue",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "open count decreases by 1",
+          "pass": true,
+          "observed": "1 -> 0"
+        },
+        {
+          "check": "item appears under Resolved",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "linked visit no longer needs review and has the confirmed plate",
+          "pass": true,
+          "observed": {
+            "needs_review": false,
+            "plate": "KL07CC4321"
+          }
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "review_resolved.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Visit detail: register, status, bill, pay, deliver, notifications",
+      "checks": [
+        {
+          "check": "unregistered vehicle offers 'Register customer'",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "consent notice is shown in the registration form",
+          "pass": true,
+          "observed": "Register KL 07 BB 1234\nMobile number\nExisting customers are matched by phone.\nName\nVehicle type\nCar\nBike\nAuto\nVan\nLorry\nBus\nOther\nPre-filled from the camera; it sets the price.\nMake\nModel\nColour\nREAD TO THE CUSTOMER (NOTICE V1)\nQueen Wash records your vehicle number, phone number and camera images of your vehicle to track your wash, send WhatsApp updates about it and issue bills. Images are delete"
+        },
+        {
+          "check": "invalid phone rejected with a visible error",
+          "pass": true,
+          "observed": "Enter a valid Indian mobile number (10 digits starting 6-9)"
+        },
+        {
+          "check": "customer shown on the visit after registration",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "WhatsApp consent badge shown",
+          "pass": true,
+          "observed": "Customer & vehicle\nBrowser Test Customer\n+919847012345\nWhatsApp consent\nVehicle record"
+        },
+        {
+          "check": "status changed to WASH_COMPLETED via the status dialog (may auto-advance to Ready: workflow.ready_delay_minutes default 0)",
+          "pass": true,
+          "observed": "Ready"
+        },
+        {
+          "check": "bill created and shown as Unpaid",
+          "pass": true,
+          "observed": "Bill\nOpen bill / receipt\nQW/2026-27/000001\n\u20b9400\nUnpaid\nPaid by CASH\nPaid by UPI\nPaid by CARD"
+        },
+        {
+          "check": "bill number shown",
+          "pass": true,
+          "observed": "Bill\nOpen bill / receipt\nQW/2026-27/000001\n\u20b9400\nUnpaid\nPaid by CASH\nPaid by UPI\n"
+        },
+        {
+          "check": "payment recorded (Paid (CASH))",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "visit marked Delivered",
+          "pass": true,
+          "observed": "Delivered"
+        },
+        {
+          "check": "bill / receipt page shows the bill number and paid state",
+          "pass": true,
+          "observed": [
+            "QW/2026-27/000001",
+            "Bill QW/2026-27/000001\nPaid\n\nBilling \u00b7 Visit \u00b7 created 16 Dec, 08:19 pm\n\nCancel bill\nPaid by CASH on 16 Dec, 08:19 pm.\nLines\nDESCRIPTION\tKIND\tQTY\tUNIT\tAMOUNT\nCa"
+          ]
+        },
+        {
+          "check": "visit page lists WhatsApp messages",
+          "pass": true,
+          "observed": "WhatsApp messages\nMock provider \u2013 nothing is really sent\nMESSAGE\tTO\tSTATUS\tWHEN\t\n\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\tSIMULATED DELIVERED\t16 Dec, 08:19 pm\t\nResend\n\nReady\nHi Browser Test Customer"
+        },
+        {
+          "check": "visit page labels them as mock / not really sent",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "each message status is labelled SIMULATED",
+          "pass": true,
+          "observed": [
+            "SIMULATED DELIVERED",
+            "SIMULATED DELIVERED"
+          ]
+        },
+        {
+          "check": "notifications page shows the simulation notice",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "notifications page lists messages for this customer",
+          "pass": true,
+          "observed": 2
+        },
+        {
+          "check": "listed messages carry the SIMULATED badge",
+          "pass": true,
+          "observed": "16 Dec, 08:19 pm\t\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\t\nSIMULATED\nSIMULATED DELIVERED\n\t1/3\t#1\t\u2014 | 16 Dec, 08:19 pm\t\nReady\nHi Browser Test Customer, your car KL 07 BB 1234 is washed and ready for pickup at Queen Wash. Thank you! Reply STOP to stop these updates.\n\t+919847012345\t\nSIMULATED\nSIMULAT"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "visit_delivered.png",
+        "bill_receipt.png",
+        "notifications_simulated.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED",
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "auto_ready": "system moved WASH_COMPLETED -> READY_FOR_PICKUP immediately (ready delay 0 min)"
+    },
+    {
+      "name": "Customers & vehicles: create via forms, validation",
+      "checks": [
+        {
+          "check": "invalid phone shows a validation error",
+          "pass": true,
+          "observed": "Enter a valid Indian mobile number (10 digits starting 6-9)"
+        },
+        {
+          "check": "dialog stays open on error",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "customer created and detail page opened",
+          "pass": true,
+          "observed": "/customers/2"
+        },
+        {
+          "check": "detail shows name and phone",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "plate input shows live format feedback for a bad plate",
+          "pass": true,
+          "observed": "does not match any supported Indian plate format"
+        },
+        {
+          "check": "server rejects the invalid plate with a visible error",
+          "pass": true,
+          "observed": "Plate number is not in a recognised format: does not match any supported Indian plate format"
+        },
+        {
+          "check": "vehicle listed on the customer",
+          "pass": true,
+          "observed": "KL 07 DD 5678"
+        },
+        {
+          "check": "vehicle appears on the Vehicles page with owner",
+          "pass": true,
+          "observed": null
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "vehicles_list.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Settings persist; analytics shows data",
+      "checks": [
+        {
+          "check": "out-of-range value shows an inline error",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "save disabled while invalid",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "save confirmation shown",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "value persisted after reload",
+          "pass": true,
+          "observed": "120 -> 777"
+        },
+        {
+          "check": "Arrivals KPI counts the visits from earlier flows (>=2)",
+          "pass": true,
+          "observed": "2"
+        },
+        {
+          "check": "Revenue KPI shows the paid bill (non-zero)",
+          "pass": true,
+          "observed": "\u20b9400"
+        },
+        {
+          "check": "charts rendered (recharts SVG)",
+          "pass": true,
+          "observed": 6
+        },
+        {
+          "check": "simulated notifications are labelled on analytics",
+          "pass": true,
+          "observed": null
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "analytics_with_data.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "BAY role: customer phone masked",
+      "checks": [
+        {
+          "check": "precondition: visit is linked to the registered customer",
+          "pass": true,
+          "observed": "Form Test Customer"
+        },
+        {
+          "check": "registered vehicle visible on BAY board",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "full phone not present on BAY board",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "full phone not shown on BAY visit detail",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "masked phone shown instead (+91******5501)",
+          "pass": true,
+          "observed": "+91******5501"
+        },
+        {
+          "check": "BAY does not see bill / WhatsApp sections",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "no API response to the BAY user contains the full phone",
+          "pass": true,
+          "observed": []
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "bay_visit_masked.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": [],
+      "name_visible_to_bay": true,
+      "bay_api_responses_checked": 5
+    },
+    {
+      "name": "Mobile 390x844: login, board, visit detail",
+      "checks": [
+        {
+          "check": "login page: no horizontal overflow",
+          "pass": true,
+          "observed": {
+            "sw": 390,
+            "iw": 390
+          }
+        },
+        {
+          "check": "board: no horizontal overflow",
+          "pass": true,
+          "observed": {
+            "sw": 390,
+            "iw": 390
+          }
+        },
+        {
+          "check": "sidebar hidden, menu button visible",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "navigation reachable via menu",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "menu closes after navigating",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "visit history: no horizontal overflow",
+          "pass": true,
+          "observed": {
+            "sw": 390,
+            "iw": 390
+          }
+        },
+        {
+          "check": "visit detail: no horizontal overflow",
+          "pass": true,
+          "observed": {
+            "sw": 390,
+            "iw": 390
+          }
+        },
+        {
+          "check": "'Change status' button visible and inside the viewport",
+          "pass": true,
+          "observed": {
+            "x": 33,
+            "y": 263,
+            "width": 142.53125,
+            "height": 48
+          }
+        },
+        {
+          "check": "status dialog fits the screen width",
+          "pass": true,
+          "observed": {
+            "x": 16,
+            "y": 16,
+            "width": 358,
+            "height": 312
+          }
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "mobile_board.png",
+        "mobile_menu.png",
+        "mobile_visit.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Session expiry: redirect to login, no loop",
+      "checks": [
+        {
+          "check": "redirected to /login after the session cookie is gone",
+          "pass": true,
+          "observed": "/login"
+        },
+        {
+          "check": "no request loop on the login page (<=2 API calls in 5 s)",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "check": "still on /login after 5 s",
+          "pass": true,
+          "observed": "/login"
+        },
+        {
+          "check": "login form usable",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "can sign in again",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "deep link without session lands on /login",
+          "pass": true,
+          "observed": "/login"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "session_expired_login.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED",
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Not-found routes show a message",
+      "checks": [
+        {
+          "check": "/visits/999999 shows a not-found message",
+          "pass": true,
+          "observed": "Visit not found"
+        },
+        {
+          "check": "/customers/999999 shows a not-found message",
+          "pass": true,
+          "observed": "Customer not found"
+        },
+        {
+          "check": "/vehicles/999999 shows a not-found message",
+          "pass": true,
+          "observed": "Vehicle not found"
+        },
+        {
+          "check": "/billing/999999 shows a not-found message",
+          "pass": true,
+          "observed": "Bill not found"
+        },
+        {
+          "check": "/recognition/jobs/999999 shows a not-found message",
+          "pass": true,
+          "observed": "Job not found"
+        },
+        {
+          "check": "unknown route redirects to the home page (not blank)",
+          "pass": true,
+          "observed": "/dashboard"
+        },
+        {
+          "check": "/visits/abc (non-numeric id) shows an error, not a blank page",
+          "pass": true,
+          "observed": "Input should be a valid integer, unable to parse string as an integer"
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "not_found_visit.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": []
+    },
+    {
+      "name": "Reconnection: server stop and restart",
+      "checks": [
+        {
+          "check": "indicator shows Live before outage",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "UI shows 'Offline \u2013 retrying' when the server is down",
+          "pass": true,
+          "observed": "Offline \u2013 retrying"
+        },
+        {
+          "check": "board content still rendered during outage (no crash)",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "check": "no uncaught page errors during outage",
+          "pass": true,
+          "observed": []
+        },
+        {
+          "check": "WebSocket reconnects (indicator back to Live) without reload",
+          "pass": true,
+          "observed": "restart 4.6 s"
+        },
+        {
+          "check": "still signed in (not redirected to /login)",
+          "pass": true,
+          "observed": "/board"
+        },
+        {
+          "check": "live updates work again after reconnect",
+          "pass": true,
+          "observed": null
+        }
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "error": null,
+      "screens": [
+        "reconnect_offline.png",
+        "reconnect_live.png"
+      ],
+      "expected_console": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "aborted_by_navigation": [],
+      "expected_during_outage": [
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+      ],
+      "server_restart_s": 4.6
+    }
+  ]
+}

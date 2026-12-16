@@ -34,9 +34,16 @@ def cols(obj: Any, exclude: Iterable[str] = ()) -> dict[str, Any]:
 
 
 def phone_for(role: Role | str | None, phone: str | None) -> str | None:
-    if phone is None:
+    # BAY (wash-bay tablets) get no phone at all. A partially masked number (last 4 digits) plus
+    # any phone-digit search lets the full number be rebuilt one digit at a time (audit H1).
+    if phone is None or role == Role.BAY:
         return None
-    return mask_phone(phone) if role == Role.BAY else phone
+    return phone
+
+
+def name_for(role: Role | str | None, name: str | None) -> str | None:
+    """Customer names are personal data the bay does not need to wash a car (data minimisation)."""
+    return None if role == Role.BAY else name
 
 
 def user_out(u) -> dict[str, Any]:
@@ -55,7 +62,7 @@ def customer_out(c: Customer, role, extra: dict | None = None) -> dict[str, Any]
 def vehicle_out(v: Vehicle, role=None, customer: Customer | None = None) -> dict[str, Any]:
     d = cols(v)
     if customer is not None:
-        d["customer"] = {"id": customer.id, "name": customer.name, "phone": phone_for(role, customer.phone)}
+        d["customer"] = {"id": customer.id, "name": name_for(role, customer.name), "phone": phone_for(role, customer.phone)}
     return d
 
 
@@ -76,7 +83,7 @@ def visits_out(db: Session, visits: list[Visit], role) -> list[dict[str, Any]]:
         d = cols(v)
         c = customers.get(v.customer_id) if v.customer_id else None
         veh = vehicles.get(v.vehicle_id) if v.vehicle_id else None
-        d["customer"] = {"id": c.id, "name": c.name, "phone": phone_for(role, c.phone), "whatsapp_consent": c.whatsapp_consent} if c else None
+        d["customer"] = {"id": c.id, "name": name_for(role, c.name), "phone": phone_for(role, c.phone), "whatsapp_consent": c.whatsapp_consent} if c else None
         d["vehicle"] = {"id": veh.id, "make": veh.make, "model": veh.model, "colour": veh.colour} if veh else None
         b = bills.get(v.id)
         d["bill"] = {"id": b.id, "bill_no": b.bill_no, "status": b.status, "total_paise": b.total_paise} if b and role != Role.BAY else None

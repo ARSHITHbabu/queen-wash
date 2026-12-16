@@ -417,9 +417,14 @@ class CustomerService:
         stmt = select(Vehicle).where(Vehicle.branch_id == self.branch_id)
         if q:
             term = plates.clean(q)
-            stmt = stmt.outerjoin(Customer, Customer.id == Vehicle.customer_id).where(
-                or_(Vehicle.plate_canonical.like(f"%{term}%"), Customer.name.ilike(f"%{q.strip()}%"), Customer.phone.like(f"%{''.join(ch for ch in q if ch.isdigit()) or '~'}%"))
-            )
+            if self.actor.role in (Role.OWNER, Role.COUNTER):
+                stmt = stmt.outerjoin(Customer, Customer.id == Vehicle.customer_id).where(
+                    or_(Vehicle.plate_canonical.like(f"%{term}%"), Customer.name.ilike(f"%{q.strip()}%"), Customer.phone.like(f"%{''.join(ch for ch in q if ch.isdigit()) or '~'}%"))
+                )
+            else:
+                # BAY: plate search only. Searching by name/phone would reveal personal data
+                # through which rows match (audit H1).
+                stmt = stmt.where(Vehicle.plate_canonical.like(f"%{term}%"))
         if vehicle_type:
             stmt = stmt.where(Vehicle.vehicle_type == vehicle_type)
         total = self.db.scalar(select(func.count()).select_from(stmt.subquery())) or 0

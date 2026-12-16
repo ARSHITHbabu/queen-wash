@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 import pytest
@@ -93,7 +94,7 @@ def test_role_permissions(client):
     assert client.post("/api/v1/sources", json={"code": "X", "name": "x", "role": "ENTRY"}, headers=H).status_code == 403
 
 
-def test_bay_role_sees_masked_phone(client):
+def test_bay_role_sees_no_customer_name_or_phone(client):
     login(client, "counter")
     r = client.post("/api/v1/registrations", headers=H, json={"phone": "9847012345", "name": "Anu", "whatsapp_consent": True, "plate": "KL07AB1234", "vehicle_type": "CAR"})
     assert r.status_code == 201
@@ -101,8 +102,16 @@ def test_bay_role_sees_masked_phone(client):
     full = client.get("/api/v1/visits/board").json()["items"][0]["customer"]["phone"]
     assert full == "+919847012345"
     login(client, "bay")
-    masked = client.get("/api/v1/visits/board").json()["items"][0]["customer"]["phone"]
-    assert masked != full and "98470" not in masked
+    cust = client.get("/api/v1/visits/board").json()["items"][0]["customer"]
+    assert cust["phone"] is None and cust["name"] is None and cust["id"]  # registered, but no personal data
+    # Digit/name search must not act as an oracle for the phone number or name (audit H1).
+    assert client.get("/api/v1/vehicles", params={"q": "2345"}).json()["total"] == 0
+    assert client.get("/api/v1/vehicles", params={"q": "Anu"}).json()["total"] == 0
+    found = client.get("/api/v1/vehicles", params={"q": "KL07AB"}).json()
+    assert found["total"] == 1 and found["items"][0]["customer"]["phone"] is None
+    vid = client.get("/api/v1/visits/board").json()["items"][0]["id"]
+    detail = client.get(f"/api/v1/visits/{vid}").json()
+    assert "9847012345" not in json.dumps(detail) and "Anu" not in json.dumps(detail)
 
 
 def test_validation_errors_are_readable(client):

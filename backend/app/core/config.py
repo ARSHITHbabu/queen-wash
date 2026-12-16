@@ -104,8 +104,10 @@ class Settings(BaseSettings):
         """Return a list of configuration problems that must block production start."""
         problems: list[str] = []
         if self.is_production:
-            if self.secret_key.startswith("dev-only"):
-                problems.append("QW_SECRET_KEY must be set in production")
+            if self.secret_key.startswith("dev-only") or "change-me" in self.secret_key or len(self.secret_key) < 32:
+                problems.append("QW_SECRET_KEY must be a random value of at least 32 characters in production (not the example placeholder)")
+            if any(o.startswith(("http://localhost", "http://127.0.0.1")) for o in self.cors_origins):
+                problems.append("QW_CORS_ORIGINS still lists the development origins (localhost:5173); set it to the real site origin(s) or []")
             if not self.encryption_key:
                 problems.append("QW_ENCRYPTION_KEY must be set in production")
             if not self.cookie_secure:

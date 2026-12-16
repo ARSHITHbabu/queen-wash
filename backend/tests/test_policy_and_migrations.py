@@ -90,3 +90,36 @@ def test_alembic_migration_matches_models(tmp_path):
     command.downgrade(cfg, "base")
     assert set(inspect(create_engine(url)).get_table_names()) <= {"alembic_version"}
     eng.dispose()
+
+
+def test_production_disables_dev_accounts_that_keep_the_published_password(db, monkeypatch):
+    from sqlalchemy import select
+
+    from app import bootstrap as bs
+    from app.core.security import hash_password
+    from app.models import User
+
+    changed = db.scalar(select(User).where(User.email == "counter@queenwash.local"))
+    changed.password_hash = hash_password("A-new-secret-2026")
+    db.commit()
+
+    class Prod:
+        environment = "production"
+
+    monkeypatch.setattr(bs, "get_settings", lambda: Prod())
+    bs.bootstrap(db)
+    db.commit()
+    by_email = {u.email: u.active for u in db.scalars(select(User))}
+    assert by_email["owner@queenwash.local"] is False  # published password -> disabled
+    assert by_email["bay@queenwash.local"] is False
+    assert by_email["counter@queenwash.local"] is True  # password changed -> kept
+
+
+def test_production_config_rejects_placeholders():
+    from app.core.config import Settings
+
+    s = Settings(environment="production", secret_key="change-me-to-a-long-random-string", encryption_key="x", cookie_secure=True)
+    probs = s.validate_for_runtime()
+    assert any("QW_SECRET_KEY" in p for p in probs) and any("CORS" in p for p in probs)
+    ok = Settings(environment="production", secret_key="k" * 48, encryption_key="x", cookie_secure=True, cors_origins=[])
+    assert ok.validate_for_runtime() == []
