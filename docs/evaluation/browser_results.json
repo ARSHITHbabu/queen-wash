@@ -1,18 +1,18 @@
 {
   "summary": {
-    "finished_at": "2026-12-16T20:20:17.744417+05:30",
+    "finished_at": "2026-12-16T20:55:18.045544+05:30",
     "browser": "msedge",
     "browser_version": "159.0.4402.55",
-    "passed": 145,
+    "passed": 146,
     "failed": 0,
     "not_tested": 1,
-    "total": 146,
+    "total": 147,
     "console_errors": 0,
     "page_errors": 0,
     "failed_requests": 0,
     "expected_console (allow-listed status)": 37,
-    "aborted_by_navigation": 20,
-    "expected_during_outage": 4,
+    "aborted_by_navigation": 24,
+    "expected_during_outage": 6,
     "errors": []
   },
   "tests": [
@@ -22,7 +22,7 @@
         {
           "check": "wrong password shows an error message",
           "pass": true,
-          "observed": "Incorrect login or password"
+          "observed": "Incorrect login or password, or the account is temporarily locked. Try again later or ask the owner."
         },
         {
           "check": "still on login page",
@@ -112,7 +112,7 @@
         {
           "check": "/settings renders without crash",
           "pass": true,
-          "observed": "3095 chars"
+          "observed": "3215 chars"
         },
         {
           "check": "/health renders without crash",
@@ -259,10 +259,7 @@
         "counter_notifications.png"
       ],
       "expected_console": [],
-      "aborted_by_navigation": [
-        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
-        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": [],
       "nav": [
         "Live tracking",
@@ -337,7 +334,7 @@
         {
           "check": "/visits renders without crash",
           "pass": true,
-          "observed": "395 chars"
+          "observed": "431 chars"
         },
         {
           "check": "bay navigation has 5 entries",
@@ -548,9 +545,7 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [
-        "FAILED GET /favicon.svg net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": [],
       "observed_vs_expected": {
         "expected": "KL47F7878",
@@ -568,7 +563,7 @@
         {
           "check": "progress indicator visible while processing (frame counter shown)",
           "pass": true,
-          "observed": "49 samples, distinct frame counts [0, 1, 4, 6, 8, 9, 10, 11, 13, 15, 17, 19, 22, 24, 27]"
+          "observed": "69 samples, distinct frame counts [0, 1, 3, 5, 7, 9, 10, 11, 13, 15, 17, 19, 21, 22, 24]"
         },
         {
           "check": "progress updates without reload (>=2 distinct frame counts)",
@@ -576,9 +571,9 @@
           "observed": [
             0,
             1,
-            4,
-            6,
-            8,
+            3,
+            5,
+            7,
             9,
             10,
             11,
@@ -586,9 +581,9 @@
             15,
             17,
             19,
+            21,
             22,
-            24,
-            27
+            24
           ]
         },
         {
@@ -597,34 +592,34 @@
           "observed": [
             0,
             0,
+            0,
             1,
             1,
             1,
-            1,
-            4,
-            4,
-            6,
-            6,
-            6,
-            6,
-            8,
-            8,
-            8,
-            8,
+            3,
+            3,
+            3,
+            5,
+            5,
+            5,
+            5,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
             9,
             9,
             9,
             9,
             9,
             9,
-            10,
-            10,
-            10,
-            10,
-            11,
-            11,
-            11,
-            13
+            9,
+            10
           ]
         },
         {
@@ -669,416 +664,489 @@
       "aborted_by_navigation": [
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
+        "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED"
       ],
       "expected_during_outage": [],
       "progress_samples": [
         {
-          "t": 1797432531.7,
+          "t": 1797434607.0,
           "status": null,
           "frames": null,
           "of": null,
-          "bar": "0%",
-          "waiting": false
-        },
-        {
-          "t": 1797432532.1,
-          "status": "RUNNING",
-          "frames": 0,
-          "of": 28,
-          "bar": "0%",
-          "waiting": false
-        },
-        {
-          "t": 1797432532.5,
-          "status": "RUNNING",
-          "frames": 0,
-          "of": 28,
-          "bar": "0%",
-          "waiting": false
-        },
-        {
-          "t": 1797432532.9,
-          "status": "RUNNING",
-          "frames": 1,
-          "of": 28,
-          "bar": "4%",
-          "waiting": false
-        },
-        {
-          "t": 1797432533.4,
-          "status": "RUNNING",
-          "frames": 1,
-          "of": 28,
-          "bar": "4%",
-          "waiting": false
-        },
-        {
-          "t": 1797432533.8,
-          "status": "RUNNING",
-          "frames": 1,
-          "of": 28,
-          "bar": "4%",
-          "waiting": false
-        },
-        {
-          "t": 1797432534.2,
-          "status": "RUNNING",
-          "frames": 1,
-          "of": 28,
-          "bar": "4%",
-          "waiting": false
-        },
-        {
-          "t": 1797432534.6,
-          "status": "RUNNING",
-          "frames": 4,
-          "of": 28,
-          "bar": "14%",
-          "waiting": false
-        },
-        {
-          "t": 1797432535.0,
-          "status": "RUNNING",
-          "frames": 4,
-          "of": 28,
-          "bar": "14%",
-          "waiting": false
-        },
-        {
-          "t": 1797432535.5,
-          "status": "RUNNING",
-          "frames": 6,
-          "of": 28,
-          "bar": "21%",
-          "waiting": false
-        },
-        {
-          "t": 1797432535.9,
-          "status": "RUNNING",
-          "frames": 6,
-          "of": 28,
-          "bar": "21%",
-          "waiting": false
-        },
-        {
-          "t": 1797432536.3,
-          "status": "RUNNING",
-          "frames": 6,
-          "of": 28,
-          "bar": "21%",
-          "waiting": false
-        },
-        {
-          "t": 1797432536.7,
-          "status": "RUNNING",
-          "frames": 6,
-          "of": 28,
-          "bar": "21%",
-          "waiting": false
-        },
-        {
-          "t": 1797432537.1,
-          "status": "RUNNING",
-          "frames": 8,
-          "of": 28,
-          "bar": "29%",
-          "waiting": false
-        },
-        {
-          "t": 1797432537.6,
-          "status": "RUNNING",
-          "frames": 8,
-          "of": 28,
-          "bar": "29%",
-          "waiting": false
-        },
-        {
-          "t": 1797432538.0,
-          "status": "RUNNING",
-          "frames": 8,
-          "of": 28,
-          "bar": "29%",
-          "waiting": false
-        },
-        {
-          "t": 1797432538.4,
-          "status": "RUNNING",
-          "frames": 8,
-          "of": 28,
-          "bar": "29%",
-          "waiting": false
-        },
-        {
-          "t": 1797432538.8,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432539.2,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432539.7,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432540.1,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432540.5,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432540.9,
-          "status": "RUNNING",
-          "frames": 9,
-          "of": 28,
-          "bar": "32%",
-          "waiting": false
-        },
-        {
-          "t": 1797432541.4,
-          "status": "RUNNING",
-          "frames": 10,
-          "of": 28,
-          "bar": "36%",
-          "waiting": false
-        },
-        {
-          "t": 1797432541.8,
-          "status": "RUNNING",
-          "frames": 10,
-          "of": 28,
-          "bar": "36%",
-          "waiting": false
-        },
-        {
-          "t": 1797432542.2,
-          "status": "RUNNING",
-          "frames": 10,
-          "of": 28,
-          "bar": "36%",
-          "waiting": false
-        },
-        {
-          "t": 1797432542.6,
-          "status": "RUNNING",
-          "frames": 10,
-          "of": 28,
-          "bar": "36%",
-          "waiting": false
-        },
-        {
-          "t": 1797432543.0,
-          "status": "RUNNING",
-          "frames": 11,
-          "of": 28,
-          "bar": "39%",
-          "waiting": false
-        },
-        {
-          "t": 1797432543.4,
-          "status": "RUNNING",
-          "frames": 11,
-          "of": 28,
-          "bar": "39%",
-          "waiting": false
-        },
-        {
-          "t": 1797432543.8,
-          "status": "RUNNING",
-          "frames": 11,
-          "of": 28,
-          "bar": "39%",
-          "waiting": false
-        },
-        {
-          "t": 1797432544.3,
-          "status": "RUNNING",
-          "frames": 13,
-          "of": 28,
-          "bar": "46%",
-          "waiting": false
-        },
-        {
-          "t": 1797432544.7,
-          "status": "RUNNING",
-          "frames": 13,
-          "of": 28,
-          "bar": "46%",
-          "waiting": false
-        },
-        {
-          "t": 1797432545.1,
-          "status": "RUNNING",
-          "frames": 13,
-          "of": 28,
-          "bar": "46%",
-          "waiting": false
-        },
-        {
-          "t": 1797432545.5,
-          "status": "RUNNING",
-          "frames": 15,
-          "of": 28,
-          "bar": "54%",
-          "waiting": false
-        },
-        {
-          "t": 1797432545.9,
-          "status": "RUNNING",
-          "frames": 15,
-          "of": 28,
-          "bar": "54%",
-          "waiting": false
-        },
-        {
-          "t": 1797432546.3,
-          "status": "RUNNING",
-          "frames": 15,
-          "of": 28,
-          "bar": "54%",
-          "waiting": false
-        },
-        {
-          "t": 1797432546.8,
-          "status": "RUNNING",
-          "frames": 17,
-          "of": 28,
-          "bar": "61%",
-          "waiting": false
-        },
-        {
-          "t": 1797432547.2,
-          "status": "RUNNING",
-          "frames": 17,
-          "of": 28,
-          "bar": "61%",
-          "waiting": false
-        },
-        {
-          "t": 1797432547.6,
-          "status": "RUNNING",
-          "frames": 17,
-          "of": 28,
-          "bar": "61%",
-          "waiting": false
-        },
-        {
-          "t": 1797432548.1,
-          "status": "RUNNING",
-          "frames": 17,
-          "of": 28,
-          "bar": "61%",
-          "waiting": false
-        },
-        {
-          "t": 1797432548.5,
-          "status": "RUNNING",
-          "frames": 19,
-          "of": 28,
-          "bar": "68%",
-          "waiting": false
-        },
-        {
-          "t": 1797432548.9,
-          "status": "RUNNING",
-          "frames": 19,
-          "of": 28,
-          "bar": "68%",
-          "waiting": false
-        },
-        {
-          "t": 1797432549.3,
-          "status": "RUNNING",
-          "frames": 19,
-          "of": 28,
-          "bar": "68%",
-          "waiting": false
-        },
-        {
-          "t": 1797432549.7,
-          "status": "RUNNING",
-          "frames": 22,
-          "of": 28,
-          "bar": "79%",
-          "waiting": false
-        },
-        {
-          "t": 1797432550.1,
-          "status": "RUNNING",
-          "frames": 22,
-          "of": 28,
-          "bar": "79%",
-          "waiting": false
-        },
-        {
-          "t": 1797432550.6,
-          "status": "RUNNING",
-          "frames": 22,
-          "of": 28,
-          "bar": "79%",
-          "waiting": false
-        },
-        {
-          "t": 1797432551.0,
-          "status": "RUNNING",
-          "frames": 24,
-          "of": 28,
-          "bar": "86%",
-          "waiting": false
-        },
-        {
-          "t": 1797432551.4,
-          "status": "RUNNING",
-          "frames": 24,
-          "of": 28,
-          "bar": "86%",
-          "waiting": false
-        },
-        {
-          "t": 1797432551.8,
-          "status": "RUNNING",
-          "frames": 24,
-          "of": 28,
-          "bar": "86%",
-          "waiting": false
-        },
-        {
-          "t": 1797432552.2,
-          "status": "RUNNING",
-          "frames": 27,
-          "of": 28,
-          "bar": "96%",
-          "waiting": false
-        },
-        {
-          "t": 1797432552.6,
-          "status": "COMPLETED",
-          "frames": null,
-          "of": null,
           "bar": null,
+          "waiting": false
+        },
+        {
+          "t": 1797434607.5,
+          "status": "RUNNING",
+          "frames": 0,
+          "of": 28,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797434607.9,
+          "status": "RUNNING",
+          "frames": 0,
+          "of": 28,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797434608.3,
+          "status": "RUNNING",
+          "frames": 0,
+          "of": 28,
+          "bar": "0%",
+          "waiting": false
+        },
+        {
+          "t": 1797434608.7,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797434609.2,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797434609.6,
+          "status": "RUNNING",
+          "frames": 1,
+          "of": 28,
+          "bar": "4%",
+          "waiting": false
+        },
+        {
+          "t": 1797434610.0,
+          "status": "RUNNING",
+          "frames": 3,
+          "of": 28,
+          "bar": "11%",
+          "waiting": false
+        },
+        {
+          "t": 1797434610.4,
+          "status": "RUNNING",
+          "frames": 3,
+          "of": 28,
+          "bar": "11%",
+          "waiting": false
+        },
+        {
+          "t": 1797434610.9,
+          "status": "RUNNING",
+          "frames": 3,
+          "of": 28,
+          "bar": "11%",
+          "waiting": false
+        },
+        {
+          "t": 1797434611.3,
+          "status": "RUNNING",
+          "frames": 5,
+          "of": 28,
+          "bar": "18%",
+          "waiting": false
+        },
+        {
+          "t": 1797434611.7,
+          "status": "RUNNING",
+          "frames": 5,
+          "of": 28,
+          "bar": "18%",
+          "waiting": false
+        },
+        {
+          "t": 1797434612.1,
+          "status": "RUNNING",
+          "frames": 5,
+          "of": 28,
+          "bar": "18%",
+          "waiting": false
+        },
+        {
+          "t": 1797434612.6,
+          "status": "RUNNING",
+          "frames": 5,
+          "of": 28,
+          "bar": "18%",
+          "waiting": false
+        },
+        {
+          "t": 1797434613.0,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434613.4,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434613.8,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434614.3,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434614.7,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434615.1,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434615.5,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434615.9,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434616.4,
+          "status": "RUNNING",
+          "frames": 7,
+          "of": 28,
+          "bar": "25%",
+          "waiting": false
+        },
+        {
+          "t": 1797434616.8,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434617.2,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434617.6,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434618.1,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434618.5,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434618.9,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434619.3,
+          "status": "RUNNING",
+          "frames": 9,
+          "of": 28,
+          "bar": "32%",
+          "waiting": false
+        },
+        {
+          "t": 1797434619.7,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434620.2,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434620.6,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434621.0,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434621.4,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434621.9,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797434622.3,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797434622.7,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797434623.1,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797434623.6,
+          "status": "RUNNING",
+          "frames": 11,
+          "of": 28,
+          "bar": "39%",
+          "waiting": false
+        },
+        {
+          "t": 1797434624.0,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797434624.4,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797434624.8,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797434625.3,
+          "status": "RUNNING",
+          "frames": 13,
+          "of": 28,
+          "bar": "46%",
+          "waiting": false
+        },
+        {
+          "t": 1797434625.7,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797434626.1,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797434626.5,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797434626.9,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797434627.4,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797434627.8,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797434628.2,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797434628.6,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797434629.1,
+          "status": "RUNNING",
+          "frames": 17,
+          "of": 28,
+          "bar": "61%",
+          "waiting": false
+        },
+        {
+          "t": 1797434629.5,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797434629.9,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797434630.3,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797434630.7,
+          "status": "RUNNING",
+          "frames": 19,
+          "of": 28,
+          "bar": "68%",
+          "waiting": false
+        },
+        {
+          "t": 1797434631.1,
+          "status": "RUNNING",
+          "frames": 21,
+          "of": 28,
+          "bar": "75%",
+          "waiting": false
+        },
+        {
+          "t": 1797434631.6,
+          "status": "RUNNING",
+          "frames": 21,
+          "of": 28,
+          "bar": "75%",
+          "waiting": false
+        },
+        {
+          "t": 1797434632.0,
+          "status": "RUNNING",
+          "frames": 22,
+          "of": 28,
+          "bar": "79%",
           "waiting": false
         }
       ],
@@ -1098,7 +1166,7 @@
           "pass": true,
           "observed": {
             "id": 1,
-            "event_uid": "src1:d0eba7c816ee4a62a32c5b2dcf75cf00",
+            "event_uid": "src1:7024fa540fdb4fd6ac109ae4e3c00776",
             "processing_status": "APPLIED",
             "outcome": "visit V-261216-001 created for NEW vehicle",
             "visit_id": 1,
@@ -1141,7 +1209,10 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
       "expected_during_outage": []
     },
     {
@@ -1152,7 +1223,7 @@
           "pass": true,
           "observed": {
             "id": 2,
-            "event_uid": "src1:0f7b658f59634eafbf61d75c725fb468",
+            "event_uid": "src1:0903c33b79324b58a4325f12f9cbd388",
             "processing_status": "NEEDS_REVIEW",
             "outcome": "visit V-261216-002 created as NEEDS REVIEW (confidence 0.45 below 0.85)",
             "visit_id": 2,
@@ -1168,7 +1239,7 @@
         {
           "check": "item shows the confidence value",
           "pass": true,
-          "observed": "Low confidence read\n16 Dec, 08:19 pm\n\nPlate read 'KL07CC4321' needs confirmation (confidence 0.45 below 0.85)\n\nV-261216-002\nWaiting\nno image\nno image\nCamera read\nKL07CC4321\nConfidence\n0.45 \u00b7 1 indepen"
+          "observed": "Low confidence read\n16 Dec, 08:54 pm\n\nPlate read 'KL07CC4321' needs confirmation (confidence 0.45 below 0.85)\n\nV-261216-002\nWaiting\nno image\nno image\nCamera read\nKL07CC4321\nConfidence\n0.45 \u00b7 1 indepen"
         },
         {
           "check": "plate input pre-filled with the camera read",
@@ -1270,13 +1341,13 @@
           "pass": true,
           "observed": [
             "QW/2026-27/000001",
-            "Bill QW/2026-27/000001\nPaid\n\nBilling \u00b7 Visit \u00b7 created 16 Dec, 08:19 pm\n\nCancel bill\nPaid by CASH on 16 Dec, 08:19 pm.\nLines\nDESCRIPTION\tKIND\tQTY\tUNIT\tAMOUNT\nCa"
+            "Bill QW/2026-27/000001\nPaid\n\nBilling \u00b7 Visit \u00b7 created 16 Dec, 08:54 pm\n\nCancel bill\nPaid by CASH on 16 Dec, 08:54 pm.\nLines\nDESCRIPTION\tKIND\tQTY\tUNIT\tAMOUNT\nCa"
           ]
         },
         {
           "check": "visit page lists WhatsApp messages",
           "pass": true,
-          "observed": "WhatsApp messages\nMock provider \u2013 nothing is really sent\nMESSAGE\tTO\tSTATUS\tWHEN\t\n\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\tSIMULATED DELIVERED\t16 Dec, 08:19 pm\t\nResend\n\nReady\nHi Browser Test Customer"
+          "observed": "WhatsApp messages\nMock provider \u2013 nothing is really sent\nMESSAGE\tTO\tSTATUS\tWHEN\t\n\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\tSIMULATED DELIVERED\t16 Dec, 08:54 pm\t\nResend\n\nReady\nHi Browser Test Customer"
         },
         {
           "check": "visit page labels them as mock / not really sent",
@@ -1304,7 +1375,7 @@
         {
           "check": "listed messages carry the SIMULATED badge",
           "pass": true,
-          "observed": "16 Dec, 08:19 pm\t\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\t\nSIMULATED\nSIMULATED DELIVERED\n\t1/3\t#1\t\u2014 | 16 Dec, 08:19 pm\t\nReady\nHi Browser Test Customer, your car KL 07 BB 1234 is washed and ready for pickup at Queen Wash. Thank you! Reply STOP to stop these updates.\n\t+919847012345\t\nSIMULATED\nSIMULAT"
+          "observed": "16 Dec, 08:54 pm\t\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\t\nSIMULATED\nSIMULATED DELIVERED\n\t1/3\t#1\t\u2014 | 16 Dec, 08:54 pm\t\nReady\nHi Browser Test Customer, your car KL 07 BB 1234 is washed and ready for pickup at Queen Wash. Thank you! Reply STOP to stop these updates.\n\t+919847012345\t\nSIMULATED\nSIMULAT"
         }
       ],
       "console_errors": [],
@@ -1385,8 +1456,8 @@
         "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
       ],
       "aborted_by_navigation": [
-        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
-        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+        "FAILED GET /favicon.svg net::ERR_ABORTED",
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
       ],
       "expected_during_outage": []
     },
@@ -1444,11 +1515,14 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED",
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
+      ],
       "expected_during_outage": []
     },
     {
-      "name": "BAY role: customer phone masked",
+      "name": "BAY role: no customer name or phone",
       "checks": [
         {
           "check": "precondition: visit is linked to the registered customer",
@@ -1471,9 +1545,14 @@
           "observed": null
         },
         {
-          "check": "masked phone shown instead (+91******5501)",
+          "check": "no phone (not even masked) shown to BAY",
           "pass": true,
-          "observed": "+91******5501"
+          "observed": null
+        },
+        {
+          "check": "customer name not shown to BAY",
+          "pass": true,
+          "observed": null
         },
         {
           "check": "BAY does not see bill / WhatsApp sections",
@@ -1501,7 +1580,6 @@
         "FAILED GET /api/v1/review/count net::ERR_ABORTED"
       ],
       "expected_during_outage": [],
-      "name_visible_to_bay": true,
       "bay_api_responses_checked": 5
     },
     {
@@ -1643,6 +1721,7 @@
       ],
       "aborted_by_navigation": [
         "FAILED GET /favicon.svg net::ERR_ABORTED",
+        "FAILED GET /favicon.svg net::ERR_ABORTED",
         "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
         "FAILED GET /api/v1/review/count net::ERR_ABORTED"
       ],
@@ -1734,7 +1813,7 @@
         {
           "check": "WebSocket reconnects (indicator back to Live) without reload",
           "pass": true,
-          "observed": "restart 4.6 s"
+          "observed": "restart 5.4 s"
         },
         {
           "check": "still signed in (not redirected to /login)",
@@ -1758,14 +1837,18 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
+      ],
       "expected_during_outage": [
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
       ],
-      "server_restart_s": 4.6
+      "server_restart_s": 5.4
     }
   ]
 }

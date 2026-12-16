@@ -87,7 +87,7 @@ const META: Record<string, { label: string; hint?: string }> = {
   "recognition.enabled": { label: "AI number-plate recognition", hint: "Switch off to run fully manually (camera fault, poor light, model problems)." },
   "recognition.confidence_threshold": { label: "Auto-link confidence", hint: "Plate reads at or above this are applied automatically; lower reads go to the review queue." },
   "recognition.min_support": { label: "Minimum independent reads", hint: "Reads confirmed by fewer frames/engines than this need the stricter threshold below." },
-  "recognition.uncorroborated_threshold": { label: "Uncorroborated read threshold", hint: "Confidence required when a read is not confirmed by enough independent reads." },
+  "recognition.uncorroborated_threshold": { label: "Uncorroborated read threshold", hint: "Confidence required when only one OCR engine/frame supports a read. 1.00 = accept only reads confirmed by two engines or frames (strictest; see docs/ACCURACY_IMPROVEMENTS.md)." },
   "recognition.min_agreement": { label: "Minimum agreement", hint: "Share of valid reads that must agree on the chosen plate." },
   "recognition.min_plate_detection_confidence": { label: "Minimum plate detection confidence" },
   "recognition.min_vehicle_confidence": { label: "Minimum vehicle detection confidence" },

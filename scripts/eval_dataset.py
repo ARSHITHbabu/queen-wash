@@ -185,7 +185,8 @@ def cmd_run(a) -> int:
 
 def support_of(read: dict) -> int:
     c = read.get("canonical")
-    return sum(1 for e in read.get("engines", []) if c and e["canonical"] == c and e["confident_format"]) if c else 0
+    # distinct engines (the app counts one vote per engine per frame; original + enhanced re-read of the same crop is one vote)
+    return len({e["engine"] for e in read.get("engines", []) if c and e["canonical"] == c and e["confident_format"]}) if c else 0
 
 
 def accepted(read: dict, p: dict) -> bool:

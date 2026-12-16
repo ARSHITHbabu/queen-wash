@@ -59,7 +59,7 @@ class TrackSummary:
     snapshot_jpeg: bytes | None = None
     crop_jpeg: bytes | None = None
     engines: list[str] = field(default_factory=list)
-    support: int | None = None  # independent readings (all engines x frames) equal to the chosen plate
+    support: int | None = None  # independent readings (distinct engines per frame, summed over frames) equal to the chosen plate
 
 
 def _jpeg(img: np.ndarray, quality: int = 88) -> bytes:
@@ -113,10 +113,15 @@ class TrackAccumulator:
         if ob.plate_colour:
             self.colours[ob.plate_colour] += 1
         snap_score = box.area * (ob.confidence + 0.1)
+        # Support = independent evidence: one vote per distinct OCR engine per frame. The same engine
+        # reading the same crop twice (original + low-light enhanced) is not independent (audit finding).
+        engines_for: dict[str, set[str]] = {}
         for rd in ob.readings or ([ob.ocr] if ob.ocr is not None else []):
             ra = plates.analyse(rd.text)
             if ra.canonical and ra.is_confident_format:
-                self.support[ra.canonical] += 1
+                engines_for.setdefault(ra.canonical, set()).add(rd.engine)
+        for canon, engines in engines_for.items():
+            self.support[canon] += len(engines)
         if ob.ocr is not None:
             a = ob.analysis or plates.analyse(ob.ocr.text)
             score = ob.ocr.confidence * (1.5 if a.is_confident_format else 1.0) * np.log1p(ob.sharpness or 1.0) * np.sqrt(ob.plate.box.area if ob.plate else 1)

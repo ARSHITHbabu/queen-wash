@@ -163,7 +163,7 @@ def _detections_json(result, policy) -> list[dict]:
         support = None
         decision = None
         if ob.ocr and ob.analysis and ob.analysis.canonical:
-            support = sum(1 for r in ob.readings if plates.analyse(r.text).canonical == ob.analysis.canonical)
+            support = len({r.engine for r in ob.readings if plates.analyse(r.text).canonical == ob.analysis.canonical})  # distinct engines
             decision = decide(confident_format=ob.analysis.is_confident_format, confidence=ob.ocr.confidence, agreement=None, support=support, manual=False, policy=policy, auto_issue=ob.analysis.auto_accept_issue)
         out.append(
             {
