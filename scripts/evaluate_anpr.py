@@ -52,7 +52,7 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "docs" / "evaluation"))
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--min-support", type=int, default=2, help="independent agreeing readings needed to use the normal threshold")
-    ap.add_argument("--uncorroborated-threshold", type=float, default=0.97)
+    ap.add_argument("--uncorroborated-threshold", type=float, default=1.0)
     args = ap.parse_args()
 
     manifest = json.loads((ROOT / "sample_media" / "manifest.json").read_text(encoding="utf-8"))

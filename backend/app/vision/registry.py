@@ -21,18 +21,30 @@ log = logging.getLogger(__name__)
 
 LICENCES = {
     "vehicle": {"licence": "Apache-2.0", "source": "https://github.com/Megvii-BaseDetection/YOLOX", "commercial": "cleared"},
+    # The default plate detector since the 2026-12 audit (docs/COMMERCIAL_LICENSING_AUDIT.md).
     "plate_detector": {
+        "licence": "Apache-2.0 weights (D-FINE, Apache-2.0); trained on Open Images V7 (boxes CC BY 4.0, images CC BY 2.0) - attribution in docs/LICENCES.md",
+        "source": "https://huggingface.co/tinylens/license-plate-detector-small",
+        "commercial": "cleared (Apache-2.0; new publisher - provenance documented, not independently corroborated)",
+    },
+    # Evaluation only: never the default, not downloaded unless explicitly requested.
+    "plate_detector_unclear": {
         "licence": "Code MIT; weights licence UNCLEAR (trained with GPL-3.0 YOLOv9 on web-scraped data)",
         "source": "https://github.com/ankandrew/open-image-models",
-        "commercial": "NOT CLEARED - replace or obtain clearance before production",
+        "commercial": "NOT CLEARED - evaluation only; do not use in commercial production",
     },
     "fast_plate_ocr": {"licence": "MIT (code and weights, per maintainer)", "source": "https://github.com/ankandrew/fast-plate-ocr", "commercial": "cleared (MIT)"},
     "rapidocr": {"licence": "Apache-2.0 (RapidOCR + PaddleOCR PP-OCR models)", "source": "https://github.com/RapidAI/RapidOCR", "commercial": "cleared"},
 }
 
+def plate_licence_key(name: str | None) -> str:
+    """tinylens-* detectors are Apache-2.0; anything else (open-image-models YOLOv9) is not cleared."""
+    return "plate_detector" if (name or "").startswith("tinylens-") else "plate_detector_unclear"
+
+
 DEFAULT_MODELS = {
     "vehicle_detector": "yolox_s",
-    "plate_detector": "yolo-v9-t-640-license-plate-end2end",
+    "plate_detector": "tinylens-license-plate-detector-small",
     "ocr_model": "cct-s-v2-global-model",
 }
 
@@ -180,7 +192,7 @@ class ModelRegistry:
                 "loaded": bool(m and m.plate),
                 "version": getattr(m.plate, "version", None) if m else None,
                 "error": (m.errors.get("plate_detector") if m else None),
-                **LICENCES["plate_detector"],
+                **LICENCES[plate_licence_key(cfg.get("plate_detector"))],
             },
             {
                 "role": "ocr:fast_plate_ocr",

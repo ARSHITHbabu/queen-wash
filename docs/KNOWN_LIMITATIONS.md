@@ -1,67 +1,89 @@
 # Known limitations
 
-Audience: the owner and whoever takes this to production. This lists what is missing, unverified or weak **as of this build**. "Not tested" means no automated or manual test exercised it.
+**Audience:** the owner and whoever takes this to production.
+**Updated:** 2026-12-16 (technical audit).
+**"Not tested"** means no automated or manual test exercised it.
 
-## Recognition accuracy and models
+Every limitation is classified:
 
-| Limitation | Impact | What to do |
-|---|---|---|
-| **Plate-detector weights have no clear commercial licence** (open-image-models YOLOv9; author unsure, trained with GPL-3.0 code on web-scraped data). | Legal risk in commercial production. Shown in red on the AI Recognition and System Health pages. | Get written clarification or train a replacement (MODEL_SELECTION.md). |
-| **No model was trained on Indian plates.** fast-plate-ocr's maintainer says India was not in its training data; it often drops the last character. | Measured on 29 labelled plates in 28 photos: 83 % of plates read correctly, 76 % auto-accepted, 0 wrong auto-accepts under the current policy, mean character accuracy 0.88 (docs/evaluation/ANPR_EVALUATION.md). Real CCTV will differ. | Fine-tune on Indian data; re-evaluate on held-out branch footage. |
-| Evaluation set is small (≈30 photos) and the acceptance policy was tuned on it. | Accuracy figures are optimistic and have wide uncertainty. | Build a held-out test set of ≥500 real branch reads. |
-| Two-line plates rely on RapidOCR line detection; fast-plate-ocr has no multi-row support. | Two-line bike/auto/lorry plates fail more often (see failures in the evaluation). | Fine-tuning; possibly a row-splitting step. |
-| CPU latency ~1.4 s median per image (p90 2.7 s); video ~2.4 processed frames/s at the default sampling on an i7-1165G7. | One CPU can handle a few cameras at low sample rates, not many cameras at full frame rate. | Lower `video_sample_fps`, use YOLOX-tiny, OpenVINO, or an edge device per camera. |
-| Distant plates in wide street shots are not read (Kochi traffic video: 11 vehicle detections, 0 plates). | Cameras must be positioned for plates (close, frontal). | Camera placement guidance in DEPLOYMENT.md. |
-| Vehicle type comes from COCO classes: autos are often detected as "truck"/"car", vans as "truck". | Wrong default price picked for a vehicle type. | Staff correct the type on the visit (one tap); a fine-tuned classifier later. |
-| Tracker is a simple IoU tracker (no appearance features). | Occluding/overlapping vehicles can swap or split tracks; mitigated by per-plate de-duplication windows. | ByteTrack/OC-SORT with Kalman filter, or edge-device tracking. |
-| A NumPy "Mean of empty slice" RuntimeWarning appears during some OCR runs; source not identified (probably inside RapidOCR). | Cosmetic in logs so far; results unaffected in tests. | Investigate. |
+| Class | Meaning |
+|---|---|
+| **BLOCKER** | Prevents commercial delivery until resolved. |
+| **GO-LIVE** | Must be done on site before real customers depend on it (it needs the real site, accounts, or a legal or accounting decision, so it could not be done here). |
+| **SHOULD** | Real weakness with a workaround. Fix when practical. |
+| **ACCEPTED** | Deliberate trade-off for one branch on one PC. Revisit only if the stated trigger occurs. |
+
+Items fixed during the audit are listed in CHANGELOG.md, not here.
+
+## Recognition
+
+| Class | Limitation | Evidence / impact | What to do |
+|---|---|---|---|
+| **BLOCKER** (unless the replacement is adopted) | **Plate-detector licence.** `yolo-v9-t-640` weights have no stated licence (GPL-derived training, undisclosed data). | See COMMERCIAL_LICENSING_AUDIT.md for the measured replacement decision and its status. | Ship only an Apache-licensed detector, or obtain written terms. |
+| **GO-LIVE** | **Accuracy on Kerala plates at the wash is unmeasured.** The only usable public Indian dataset is Andhra Pradesh two-wheelers photographed with phones. | Measured on that dataset (test split): exact read in about 43 % of images; about 36 % auto-accepted; **2.1 % of images had a wrong auto-accept** (95 % upper bound 3.5 %) after the audit's gate. That is about 1 in 18 auto-accepted plates (ACCURACY_IMPROVEMENTS.md). | Collect about 500 or more consented, labelled site reads. Re-measure. Calibrate the auto-accept policy to the owner's wrong-accept target. Until then, set *Uncorroborated read threshold* = 1.00 (strict mode) if wrong auto-identification must be near zero. Strict mode accepts only reads where two engines agree. Measured with the yolo-v9 detector: 0 wrong accepts on either split, but only about 5 % of images auto-accepted (41 of 847). |
+| SHOULD | **OCR is not trained on Indian plates.** India is absent from fast-plate-ocr's training data; it often truncates or misreads. RapidOCR carries most correct reads alone. | Single-engine accepts produced all 10 remaining wrong accepts on the test split. | Fine-tune fast-plate-ocr (MIT, training pipeline published) on site crops. Evaluate Awiros/anpr-ocr (Apache-2.0, Indian). |
+| SHOULD | Two-line plates (bikes, autos, lorries) depend on RapidOCR line detection; fast-plate-ocr has no multi-row support. | About half of the Bapatla bikes are two-line. Their errors are included in the measured figures. | Fine-tuning; a row-split step. |
+| SHOULD | Confidence values are model scores, not calibrated probabilities. fast-plate-ocr's score is the mean over characters. | The policy compensates (format gate + corroboration), but the numbers must not be read as "% chance correct". | Calibrate on site data (isotonic or temperature scaling). |
+| SHOULD | Vehicle type comes from COCO classes. Autos are often "car" or "truck"; vans are "truck". | Wrong default price suggestion. | Staff correct it with one tap; train a classifier on site data later. |
+| SHOULD | Distant plates in wide shots are not read. | Kochi traffic video: 0 plates. | Camera placement (DEPLOYMENT.md): close, frontal, plate at least about 25 px tall. |
+| SHOULD | Real-camera tracking accuracy is unmeasured. Synthetic tests only. | 2 fps sampling causes ID switches in stop-and-go queues (TRACKING_EVALUATION.md). | Sample queue cameras at ≥ 5 fps where the CPU allows. Measure on site footage. |
+| ACCEPTED | A NumPy "Mean of empty slice" RuntimeWarning appears during some OCR runs (inside RapidOCR). | Cosmetic. Results are unaffected. | – |
+
+## Performance and hardware
+
+| Class | Limitation | Evidence | What to do |
+|---|---|---|---|
+| GO-LIVE | CPU capacity limits the number of cameras. | See MULTI_CAMERA_PERFORMANCE.md and HARDWARE_REQUIREMENTS.md for measured streams per CPU. | Size the PC per HARDWARE_REQUIREMENTS.md. Options: sub-streams, motion gating, INT8 or OpenVINO (research required), a second analysis PC, or ANPR cameras. |
+| SHOULD | One global inference lock serialises all camera streams. | Measured: locked vs parallel (MULTI_CAMERA_PERFORMANCE.md). | Change only if the measurements show a gain. |
 
 ## Cameras and input
 
-- **No real CCTV/RTSP camera was connected.** RTSP, webcam and looping-file sources are implemented (`backend/app/ingest/stream_manager.py`) but only uploads and virtual sources were exercised end to end.
-- Live stream workers are **not restarted automatically** after the server restarts; the owner presses Start on the Sources page.
-- Annotated videos are written as VP8 WebM because OpenCV's H.264 encoder is unavailable on Windows without an extra DLL.
-- External edge-device ingestion (`/api/v1/ingest/*`) is tested with the API but not with a real device.
+* **GO-LIVE:** **No real CCTV or RTSP camera was connected.** RTSP, webcam and file sources are implemented. A dead-camera timeout (5 s) is tested against an unreachable address, but no real camera stream was exercised.
+* SHOULD: Live stream workers are not restarted automatically after a server restart; the owner presses Start on the Sources page.
+* ACCEPTED: Annotated videos are VP8 WebM. OpenCV's H.264 encoder needs an extra DLL on Windows.
+* GO-LIVE: External edge-device ingestion is tested through the API, not with a real device.
 
 ## Messaging
 
-- **WhatsApp is simulated.** The mock provider stores messages and marks every status "SIMULATED"; nothing is sent. Phone numbers ending in `0000` simulate failures.
-- The WhatsApp Cloud API provider and webhook (signature check, status updates, STOP/START replies) are written but **not tested against Meta** — no credentials were available. Message templates must be approved by Meta before use.
+* **GO-LIVE:** **WhatsApp is simulated.** The mock provider stores messages and marks them "SIMULATED"; nothing is sent.
+* **GO-LIVE:** The Cloud API provider and webhook are **not tested against Meta** (no credentials). Templates need Meta approval.
+* ACCEPTED: Delivery semantics are at-most-once automatic sending. Outcomes that cannot be confirmed become UNCERTAIN with an owner alert, and a person decides whether to resend. **Exactly-once delivery is not claimed.**
 
 ## Data, privacy and compliance
 
-- Retention purges expired media, images of unregistered vehicles and their plate reads, and old sessions. **Inactive-customer purging (`retention.inactive_customer_years`) is not implemented** — the setting exists but nothing acts on it; customers can be anonymised manually by the owner.
-- Retention periods and the consent notice text are placeholders pending legal review under the DPDP Act 2023.
-- GST receipt format (CGST/SGST split, SAC 999799, invoice numbering per financial year) follows common practice but **has not been reviewed by an accountant**. GST is off by default.
-- Default prices are illustrative.
+* **GO-LIVE (legal):** Retention periods, the consent notice text and what erasure must remove are placeholders pending legal review under the DPDP Act 2023 / Rules 2025. Specifically:
+  * whether plates, bills (GST record-keeping) and vehicle images may be kept after erasure;
+  * whether erased customers must be removed from backups.
+* **GO-LIVE (accounting):** The GST receipt format has not been reviewed by an accountant. GST is off by default.
+* SHOULD: Consent is recorded by staff ("counter verbal") with a notice version, but with no customer-side evidence. Consider a WhatsApp opt-in confirmation.
+* SHOULD: Audit-log IP addresses and notification history have no retention limit.
+* SHOULD: Password policy is 8 characters with letters and digits. `must_change_password` is not enforced at first login.
+* ACCEPTED: Default prices are illustrative.
 
 ## Platform and operations
 
-- Single process: web server, jobs and scheduler share one Python process. Running several web workers would duplicate the scheduler and split the WebSocket hub (see DEPLOYMENT.md).
-- SQLite is fine for one branch; PostgreSQL is supported by the code (SQLAlchemy/Alembic) but **not tested**.
-- No HTTPS, backups, monitoring or log shipping are set up (local run). `-Lan` exposes plain HTTP.
-- `setup.sh` / `start.sh` (Linux/macOS) are untested.
-- One branch per installation in the UI; the data model has `branch_id` everywhere, but multi-branch screens and per-branch staff assignment are not built.
-- The web app is one ~1 MB JavaScript bundle (≈280 kB gzipped); no route-level code splitting yet.
+* **GO-LIVE:** No HTTPS, backups, monitoring or firewall configuration (local build). `-Lan` exposes plain HTTP. See DEPLOYMENT.md and SECURITY_AUDIT.md §4.
+* **GO-LIVE:** Dependency CVE scan not run (`pip-audit`, `npm audit` need network access to advisory databases).
+* ACCEPTED (trigger: second process or branch): single process; SQLite; in-memory login throttle and WebSocket hub. PostgreSQL is supported by the code but **not tested**, and has known row-locking gaps (INFRASTRUCTURE_MIGRATION_PLAN.md).
+* ACCEPTED (trigger: second branch): one branch per installation in the UI; reports use Asia/Kolkata; the webhook acts on the first branch.
+* SHOULD: `setup.sh` / `start.sh` (Linux/macOS) are untested.
+* SHOULD: The web app is one ~1 MB bundle (≈ 284 kB gzipped).
 
 ## PRD features not built or only partly built
 
-From the requirements review ([REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md)):
+See [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). In summary, all SHOULD:
 
-- **Offline buffering (CAM-08):** no edge-side outbox and no offline queue for tablet taps; the PRD's edge/cloud split is replaced by one on-site server. WhatsApp sends give up after 3 attempts (back-offs 30 s and 120 s, so about 2.5 minutes) — an internet outage longer than that needs a manual Resend. Raise `notifications.max_attempts` (and extend `retry_backoff_seconds`) for branches with unreliable internet.
-- **Camera-down alerts (CAM-07)** appear in the app for the owner only; nothing is pushed to a phone, and counter/bay screens show no alert.
-- **Personal PINs on shared bay tablets (blueprint D19)** are not built: overrides are attributed to the logged-in tablet account, not the person.
-- **Bay occupancy detection (CAM-06)**, ONVIF discovery, OTP login, the owner's daily WhatsApp summary (NOT-08) and the WhatsApp auto-reply (D21) are not implemented.
-- No check-in/welcome message is sent when a customer is registered after the visit started.
-- Visit merge is only reachable from review-queue suggestions; exports cover visits and bills only; the bay board does not show the customer's visit count.
-- **Customer erasure** removes name and phone everywhere (including audit-log values) but keeps plate text and images on past visits — needs a legal decision.
-- Plate text of unregistered vehicles' reads stays on events/visits after their images are purged.
-- Date filters and reports always use Asia/Kolkata, ignoring the branch timezone column; the WhatsApp webhook acts on the first branch; staff email/phone and event ids are unique across branches. All fine for one Kerala branch, must change for multi-branch.
-- KPI calculations are only smoke-tested (endpoints return 200), not checked against known values. Vehicle transfer, merge, overstay alerts, camera health, retention, signed webhooks and the owner's delivery override have no dedicated tests.
-
-## UI gaps reported during development
-
-- Vehicle ownership history shows customer ids, not names.
-- The customer page has no bills list (the bills API has no customer filter).
-- Region/trigger-line editing is done on the latest snapshot, not on a live frame.
-- Message templates are editable by the owner, but there is no preview with real visit data.
+* offline buffering (CAM-08);
+* camera-down alerts pushed to phones (CAM-07);
+* personal PINs on shared bay tablets (D19);
+* bay occupancy detection (CAM-06);
+* ONVIF discovery;
+* OTP login;
+* the owner's daily WhatsApp summary (NOT-08);
+* WhatsApp auto-reply (D21);
+* a welcome message for late registration;
+* visit merge outside the review queue;
+* ownership history showing names;
+* a bills list on the customer page;
+* live-frame region editing;
+* template preview with real data.

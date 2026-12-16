@@ -170,3 +170,15 @@ def test_model_names_and_stream_urls_are_validated(tmp_path):
     with pytest.raises(ValidationFailed):
         _validate_stream_url("FILE", "http://169.254.169.254/")
     _validate_stream_url("FILE", "D:/footage/gate.mp4")
+
+
+def test_defaults_ship_only_commercially_cleared_models_and_strict_policy():
+    """Audit decision (docs/COMMERCIAL_LICENSING_AUDIT.md): the default plate detector is Apache-2.0,
+    and single-engine reads are not auto-accepted until the site calibrates the policy."""
+    from app.services.settings_service import DEFAULTS
+    from app.vision.registry import DEFAULT_MODELS, LICENCES, plate_licence_key
+
+    assert DEFAULT_MODELS["plate_detector"] == DEFAULTS["models.plate_detector"] == "tinylens-license-plate-detector-small"
+    assert LICENCES[plate_licence_key(DEFAULT_MODELS["plate_detector"])]["commercial"].startswith("cleared")
+    assert LICENCES[plate_licence_key("yolo-v9-t-640-license-plate-end2end")]["commercial"].startswith("NOT CLEARED")
+    assert DEFAULTS["recognition.uncorroborated_threshold"] == 1.0

@@ -28,7 +28,9 @@ YOLOX = {
     "yolox_s.onnx": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
     "yolox_tiny.onnx": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
 }
-PLATE_DETECTORS = ["yolo-v9-t-640-license-plate-end2end", "yolo-v9-t-384-license-plate-end2end"]
+# Licence UNCLEAR (GPL-derived training, undisclosed data): downloaded only with --include-unlicensed,
+# for evaluation/comparison. Never shipped by default (docs/COMMERCIAL_LICENSING_AUDIT.md).
+UNLICENSED_PLATE_DETECTORS = ["yolo-v9-t-640-license-plate-end2end", "yolo-v9-t-384-license-plate-end2end"]
 OCR_MODELS = ["cct-s-v2-global-model"]
 # Apache-2.0 plate detectors (D-FINE fine-tuned on Open Images), pinned to the evaluated HF commits.
 TINYLENS = {
@@ -90,16 +92,19 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             errors.append(f"{name}: {e}")
 
-    print("[2/4] Plate detectors (open-image-models)")
-    from open_image_models.detection.core.hub import download_model as download_detector
+    if "--include-unlicensed" in sys.argv:
+        print("[2/4] EVALUATION ONLY: open-image-models YOLOv9 plate detectors (weights licence UNCLEAR)")
+        from open_image_models.detection.core.hub import download_model as download_detector
 
-    for name in PLATE_DETECTORS:
-        try:
-            download_detector(name, save_directory=MODELS / "plate_detector" / name)
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{name}: {e}")
+        for name in UNLICENSED_PLATE_DETECTORS:
+            try:
+                download_detector(name, save_directory=MODELS / "plate_detector" / name)
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{name}: {e}")
+    else:
+        print("[2/4] Skipping open-image-models YOLOv9 plate detectors (licence unclear; --include-unlicensed to fetch for evaluation)")
 
-    print("[2b/4] Plate detectors (tinylens D-FINE, Apache-2.0)")
+    print("[2b/4] Plate detectors (tinylens D-FINE, Apache-2.0) - default")
     for name, url in TINYLENS.items():
         try:
             fetch(url, MODELS / "plate_detector" / name / "model.onnx")
@@ -133,6 +138,8 @@ def main() -> int:
     for key, expected in PINNED_SHA256.items():
         got = manifest.get(key, {}).get("sha256")
         if got is None:
+            if any(n in key for n in UNLICENSED_PLATE_DETECTORS) and "--include-unlicensed" not in sys.argv:
+                continue  # not requested
             errors.append(f"{key}: missing")
         elif got != expected:
             errors.append(f"{key}: SHA-256 mismatch (expected {expected[:12]}..., got {got[:12]}...). "

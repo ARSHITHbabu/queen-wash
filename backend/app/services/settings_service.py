@@ -27,11 +27,14 @@ DEFAULTS: dict[str, Any] = {
     # Corroboration: readings confirmed by fewer than min_support independent reads (other OCR engine /
     # other frames) need the stricter uncorroborated threshold. See app/domain/recognition_policy.py.
     "recognition.min_support": 2,
-    "recognition.uncorroborated_threshold": 0.97,
+    # 1.0 = strict: a single OCR engine/frame never auto-accepts. Chosen on the calibration split for the
+    # default detector; every measured wrong auto-accept came from single-engine reads
+    # (docs/ACCURACY_IMPROVEMENTS.md). Relax only after calibrating on site data.
+    "recognition.uncorroborated_threshold": 1.0,
     "recognition.unidentified_min_area_ratio": 0.08,
     # Models (must exist in ./models; see scripts/download_models.py)
     "models.vehicle_detector": "yolox_s",
-    "models.plate_detector": "yolo-v9-t-640-license-plate-end2end",
+    "models.plate_detector": "tinylens-license-plate-detector-small",  # Apache-2.0 (audit 2026-12)
     "models.ocr_model": "cct-s-v2-global-model",
     # Debounce / deduplication (CAM-05)
     "dedup.entry_seconds": 600,
