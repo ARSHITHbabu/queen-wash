@@ -55,6 +55,7 @@ DEFAULTS: dict[str, Any] = {
     "billing.gst_rate_percent": 18.0,
     "billing.sac_code": "999799",
     "billing.counter_cancel_same_day_only": True,
+    "billing.max_counter_discount_percent": 20.0,
     # Health
     "health.source_offline_seconds": 120,  # CAM-07: alert after 2 minutes
     # Retention (DPDP; pending legal review)
@@ -89,6 +90,7 @@ _NUMERIC_BOUNDS: dict[str, tuple[float, float]] = {
     "workflow.ready_delay_minutes": (0, 240),
     "notifications.max_attempts": (1, 10),
     "billing.gst_rate_percent": (0, 28),
+    "billing.max_counter_discount_percent": (0, 100),
     "health.source_offline_seconds": (30, 3600),
     "retention.media_days": (1, 3650),
     "retention.unregistered_read_days": (1, 3650),

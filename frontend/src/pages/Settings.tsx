@@ -118,6 +118,7 @@ const META: Record<string, { label: string; hint?: string }> = {
   "billing.gst_rate_percent": { label: "GST rate (%)" },
   "billing.sac_code": { label: "SAC code" },
   "billing.counter_cancel_same_day_only": { label: "Counter staff can cancel bills only on the same day" },
+  "billing.max_counter_discount_percent": { label: "Largest discount counter staff may give (%)", hint: "Bigger discounts need the owner. Every discount needs a reason." },
   "health.source_offline_seconds": { label: "Alert when a camera is silent for (seconds)" },
   "retention.media_days": { label: "Keep camera images for (days)" },
   "retention.unregistered_read_days": { label: "Keep unregistered plate reads for (days)" },

@@ -123,3 +123,12 @@ def test_production_config_rejects_placeholders():
     assert any("QW_SECRET_KEY" in p for p in probs) and any("CORS" in p for p in probs)
     ok = Settings(environment="production", secret_key="k" * 48, encryption_key="x", cookie_secure=True, cors_origins=[])
     assert ok.validate_for_runtime() == []
+
+
+def test_camera_url_masking_hides_userinfo_and_query_credentials():
+    from app.core.security import mask_secret_url as m
+
+    assert m("rtsp://admin:S3cret@192.168.1.10:554/ch1") == "rtsp://***@192.168.1.10:554/ch1"
+    masked = m("http://cam/mjpg?user=admin&pwd=S3cret")
+    assert "S3cret" not in masked and "admin" not in masked
+    assert m("C:/videos/a.mp4") == "C:/videos/a.mp4"

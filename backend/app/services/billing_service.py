@@ -183,10 +183,31 @@ class BillingService:
         return b
 
     def _require_note_for_price_change(self, visit: Visit, lines: list[dict[str, Any]]) -> None:
+        """Price controls (audit M6): a changed BASE price and every discount need a written reason;
+        counter staff may discount at most ``billing.max_counter_discount_percent`` of the bill,
+        larger discounts need the owner. ``from_price_list`` is decided here, never by the client."""
         price = self.current_prices().get(visit.vehicle_type or "OTHER")
+        gross = discount = 0
         for ln in lines:
-            if ln.get("kind", "BASE") == BillLineKind.BASE and price and int(ln.get("unit_paise", 0)) != price.amount_paise and not (ln.get("note") or "").strip():
+            kind = ln.get("kind", "BASE")
+            unit, qty = int(ln.get("unit_paise", 0)), int(ln.get("quantity", 1))
+            note = (ln.get("note") or "").strip()
+            ln["from_price_list"] = bool(kind == BillLineKind.BASE and price and unit == price.amount_paise)
+            if kind == BillLineKind.BASE and price and unit != price.amount_paise and not note:
                 raise ValidationFailed("Add a note explaining the changed price", details={"field": "note"})
+            if kind == BillLineKind.ADJUSTMENT and unit < 0 and len(note) < 3:
+                raise ValidationFailed("Add a note explaining the discount", details={"field": "note"})
+            if unit > 0:
+                gross += unit * qty
+            if kind == BillLineKind.BASE and price and unit < price.amount_paise:
+                discount += (price.amount_paise - unit) * qty
+                gross += (price.amount_paise - unit) * qty
+            if kind == BillLineKind.ADJUSTMENT and unit < 0:
+                discount += -unit * qty
+        if self.actor.role != Role.OWNER and discount:
+            limit_pct = float(self.settings.get("billing.max_counter_discount_percent"))
+            if gross <= 0 or 100 * discount / gross > limit_pct + 1e-9:
+                raise Forbidden(f"Discounts above {limit_pct:g}% of the bill need the owner")
 
     def update_lines(self, bill_id: int, lines: list[dict[str, Any]], notes: str | None = None) -> Bill:
         b = self.get(bill_id)

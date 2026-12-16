@@ -20,5 +20,5 @@ def get_media(media_id: int, cur: AnyStaff, db: DB):
     return FileResponse(
         path,
         media_type=mf.content_type,
-        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff", "Content-Disposition": "inline"},
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Disposition": "inline"},
     )

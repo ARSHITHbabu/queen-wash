@@ -27,3 +27,10 @@ frontend/dist/
 # Evaluation/training datasets (downloaded; licences in docs)
 datasets/
 *.log
+
+# Any env variant (keep the example) and stray databases
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm

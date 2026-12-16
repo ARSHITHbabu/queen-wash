@@ -79,6 +79,12 @@ def ingest_media(db: DB, file: UploadFile = File(...), x_api_key: str | None = H
     import cv2
     import numpy as np
 
+    from app.services.media_service import check_image_header
+
+    try:
+        check_image_header(data)  # refuse decompression bombs before decoding
+    except ValueError as e:
+        raise ValidationFailed(f"Not an acceptable image: {e}") from e
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise ValidationFailed("Not a decodable image")

@@ -191,3 +191,28 @@ def test_bay1_only_wash_follows_allow_bay_skip_setting(db, counter, allowed, fla
     db.commit()
     v = _walk(db, counter, v, VisitStatus.WASH_STARTED, VisitStatus.WASH_COMPLETED)
     assert v.has_flag(flag)
+
+
+def test_discounts_need_a_reason_and_counter_limit(db, owner, counter):
+    svc = VisitService(db, counter)
+    v = svc.create_manual(plate="KL07AB4444", vehicle_type="CAR", notes=None)
+    db.commit()
+    _walk(db, counter, v, VisitStatus.WASH_STARTED, VisitStatus.WASH_COMPLETED)
+    base = {"kind": "BASE", "description": "Car wash", "quantity": 1, "unit_paise": 40000, "from_price_list": True}
+    bills = BillingService(db, counter)
+    with pytest.raises(ValidationFailed):  # discount without a reason
+        bills.create(v.id, [base, {"kind": "ADJUSTMENT", "description": "Discount", "quantity": 1, "unit_paise": -4000}])
+    db.rollback()
+    with pytest.raises(Forbidden):  # zeroing the bill is beyond counter authority (audit M6)
+        bills.create(v.id, [base, {"kind": "ADJUSTMENT", "description": "Discount", "quantity": 1, "unit_paise": -40000, "note": "friend"}])
+    db.rollback()
+    with pytest.raises(Forbidden):  # same, by cutting the BASE price and claiming it is from the price list
+        bills.create(v.id, [{**base, "unit_paise": 100, "note": "regular"}])
+    db.rollback()
+    b = bills.create(v.id, [base, {"kind": "ADJUSTMENT", "description": "Loyalty", "quantity": 1, "unit_paise": -4000, "note": "10% loyalty"}])
+    db.commit()
+    assert b.total_paise == 36000
+    assert [ln.from_price_list for ln in b.lines] == [True, False]
+    BillingService(db, owner).update_lines(b.id, [base, {"kind": "ADJUSTMENT", "description": "Owner waiver", "quantity": 1, "unit_paise": -40000, "note": "complaint"}])
+    db.commit()
+    assert b.total_paise == 0  # the owner can

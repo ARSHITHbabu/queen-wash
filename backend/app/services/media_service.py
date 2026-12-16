@@ -46,6 +46,33 @@ def _sniff(head: bytes) -> str | None:
     return None
 
 
+MAX_IMAGE_PIXELS = 60_000_000
+
+
+def check_image_header(src) -> tuple[int, int]:
+    """Read only the image header and refuse oversized images BEFORE a full decode (audit L1).
+
+    A small, highly compressed PNG can declare e.g. 30000x30000 pixels and decode to gigabytes.
+    ``src`` is a path or bytes. Returns (width, height)."""
+    import io
+
+    from PIL import Image
+
+    fh = io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else open(src, "rb")  # noqa: SIM115
+    try:
+        with Image.open(fh) as im:  # lazy: parses the header only
+            w, h = im.size
+    except Image.DecompressionBombError as e:
+        raise ValueError("image resolution too large") from e
+    except Exception as e:  # noqa: BLE001
+        raise ValueError("cannot read image header") from e
+    finally:
+        fh.close()
+    if w * h > MAX_IMAGE_PIXELS:
+        raise ValueError("image resolution too large")
+    return w, h
+
+
 class MediaService:
     def __init__(self, db: Session, branch_id: int, user_id: int | None = None) -> None:
         self.db = db
@@ -112,12 +139,11 @@ class MediaService:
                     raise ValueError("no video stream")
                 mf.width, mf.height, mf.fps, mf.frame_count, mf.duration_seconds = info.width, info.height, info.fps, info.frame_count, info.duration_seconds
             else:
+                check_image_header(path)  # reject decompression bombs before decoding
                 img = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
                 if img is None:
                     raise ValueError("cannot decode image")
                 mf.height, mf.width = img.shape[:2]
-                if mf.width * mf.height > 60_000_000:
-                    raise ValueError("image resolution too large")
         except Exception as e:
             self.storage.delete(key)
             raise ValidationFailed(f"The file could not be read as {'a video' if is_video else 'an image'}: {e}") from e

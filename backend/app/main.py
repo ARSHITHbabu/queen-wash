@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.body_limit import BodyLimitMiddleware
 from app.api import errors
 from app.api.routes import admin, analytics, auth, billing, customers, ingest, media, notifications, recognition, review, sources, visits
 from app.api.ws import router as ws_router
@@ -119,6 +120,7 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json" if not s.is_production else None,
     )
     errors.install(app)
+    app.add_middleware(BodyLimitMiddleware, upload_limit=(max(s.max_video_upload_mb, s.max_image_upload_mb) + 1) << 20)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=s.cors_origins,

@@ -104,10 +104,20 @@ def decrypt_field(value: str | None) -> str | None:
 
 
 def mask_secret_url(url: str | None) -> str | None:
-    """rtsp://user:pass@host/path -> rtsp://***@host/path"""
+    """Hide credentials in a camera URL: user-info and every query value (many HTTP/MJPEG cameras
+    take ``?user=admin&pwd=...``). rtsp://u:p@host/path?pwd=x -> rtsp://***@host/path?pwd=***"""
     if not url:
         return None
-    if "@" in url and "://" in url:
-        scheme, rest = url.split("://", 1)
-        return f"{scheme}://***@{rest.split('@', 1)[1]}"
-    return url
+    if "://" not in url:
+        return url  # local file path / device index: nothing secret to hide
+    from urllib.parse import parse_qsl, urlsplit, urlunsplit
+
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return "***"
+    netloc = parts.netloc
+    if "@" in netloc:
+        netloc = "***@" + netloc.rsplit("@", 1)[1]
+    query = "&".join(f"{k}=***" for k, _ in parse_qsl(parts.query, keep_blank_values=True)) if parts.query else ""
+    return urlunsplit((parts.scheme, netloc, parts.path, query, ""))

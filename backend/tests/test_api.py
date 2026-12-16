@@ -333,3 +333,37 @@ def test_login_failures_are_indistinguishable_and_throttled_per_ip(client):
         attempt(f"spray{_}@x.y", "nope")
     r = attempt("owner@queenwash.local", "Owner@2026")
     assert r.status_code == 429  # password spraying from one address is cut off
+
+
+def test_request_body_limits_apply_before_parsing_and_auth(client):
+    big_json = b'{"login": "' + b"a" * (2 << 20) + b'", "password": "x"}'
+    r = client.post("/api/v1/auth/login", content=big_json, headers={"content-type": "application/json"})
+    assert r.status_code == 413
+    # Upload route without any credential is refused before the body is read.
+    r = client.post("/api/v1/recognition/jobs", files={"file": ("a.jpg", b"x" * 1000, "image/jpeg")})
+    assert r.status_code == 401
+
+    def chunks():  # no Content-Length: limit enforced while streaming
+        for _ in range(3):
+            yield b"z" * (1 << 20)
+
+    r = client.post("/api/v1/auth/login", content=chunks(), headers={"content-type": "application/json"})
+    assert r.status_code == 413
+
+
+def test_image_decompression_bomb_is_refused_before_decoding():
+    import io
+
+    from PIL import Image
+
+    from app.services.media_service import check_image_header
+
+    buf = io.BytesIO()
+    Image.new("1", (10000, 10000)).save(buf, "PNG")  # 100 Mpx, tiny file
+    data = buf.getvalue()
+    assert len(data) < 200_000
+    with pytest.raises(ValueError, match="too large"):
+        check_image_header(data)
+    ok = io.BytesIO()
+    Image.new("RGB", (640, 480)).save(ok, "JPEG")
+    assert check_image_header(ok.getvalue()) == (640, 480)

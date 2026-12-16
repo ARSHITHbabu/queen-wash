@@ -352,7 +352,7 @@ class AnalyticsService:
             w.writeheader()
             for r in rows:
                 # Neutralise spreadsheet formula injection.
-                w.writerow({k: ("'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v) for k, v in r.items()})
+                w.writerow({k: _cell_safe(v) for k, v in r.items()})
         return ("﻿" + buf.getvalue()).encode("utf-8")
 
     @staticmethod
@@ -365,7 +365,18 @@ class AnalyticsService:
         if rows:
             ws.append(list(rows[0].keys()))
             for r in rows:
-                ws.append([("'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v) for v in r.values()])
+                ws.append([_cell_safe(v) for v in r.values()])
         out = io.BytesIO()
         wb.save(out)
         return out.getvalue()
+
+
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r", "＝", "＋", "－", "＠")
+
+
+def _cell_safe(v: Any) -> Any:
+    """Neutralise spreadsheet formula injection: a leading quote on any text that a spreadsheet could
+    treat as a formula, including after leading whitespace/tab/CR and full-width variants (audit L6)."""
+    if isinstance(v, str) and v and (v[:1] in _FORMULA_START or v.lstrip(" \t\r\n")[:1] in _FORMULA_START):
+        return "'" + v
+    return v
