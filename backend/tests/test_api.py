@@ -271,3 +271,39 @@ def test_reads_and_websocket_not_blocked_by_a_long_write(client):
     finally:
         release.set()
         t.join()
+
+
+def test_whatsapp_webhook_requires_valid_signature_and_applies_stop(client, monkeypatch):
+    import hashlib
+    import hmac
+    import json
+
+    from app.core.db import session_factory
+    from app.models import Customer
+    from app.notifications import providers
+
+    class S:
+        whatsapp_phone_number_id, whatsapp_access_token, whatsapp_app_secret, whatsapp_api_version = "1", "t", "test-secret", "v21.0"
+
+    monkeypatch.setattr(providers, "_provider", providers.WhatsAppCloudProvider(S()))
+    login(client, "counter")
+    r = client.post(
+        "/api/v1/registrations",
+        json={"phone": "9847055555", "name": "Webhook", "whatsapp_consent": True, "plate": "KL07AB5555", "vehicle_type": "CAR"},
+        headers=H,
+    )
+    assert r.status_code in (200, 201), r.text
+    body = json.dumps({"entry": [{"changes": [{"value": {"messages": [{"id": "wamid.1", "from": "919847055555", "text": {"body": "STOP"}}]}}]}]}).encode()
+    good = "sha256=" + hmac.new(b"test-secret", body, hashlib.sha256).hexdigest()
+    url = "/api/v1/webhooks/whatsapp"
+    ctype = {"content-type": "application/json"}
+    assert client.post(url, content=body, headers=ctype).status_code == 403  # unsigned
+    assert client.post(url, content=body, headers={**ctype, "x-hub-signature-256": "sha256=" + "0" * 64}).status_code == 403
+    tampered = body.replace(b"STOP", b"STAR")
+    assert client.post(url, content=tampered, headers={**ctype, "x-hub-signature-256": good}).status_code == 403
+    with session_factory()() as s:
+        assert s.query(Customer).filter_by(name="Webhook").one().whatsapp_consent is True  # nothing applied yet
+    r = client.post(url, content=body, headers={**ctype, "x-hub-signature-256": good})
+    assert r.status_code == 200, r.text
+    with session_factory()() as s:
+        assert s.query(Customer).filter_by(name="Webhook").one().whatsapp_consent is False

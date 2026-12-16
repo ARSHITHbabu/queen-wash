@@ -1,4 +1,5 @@
-"""Data retention (PRD 6.5): delete expired images, unregistered plate reads and stale sessions.
+"""Data retention (PRD 6.5): delete expired images, unregistered plate reads, stale sessions,
+and erase customers inactive for ``retention.inactive_customer_years``.
 
 Raw video is never stored by live streams; uploaded test media expire after ``retention.upload_days``.
 Bills are never deleted (tax law). Defaults are pending legal review (blueprint C11).
@@ -9,11 +10,13 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.models import MediaFile, PlateRead, RecognitionEvent, UserSession, Visit
+from app.services.context import Actor
+from app.services.customer_service import CustomerService
 from app.services.settings_service import SettingsService
 from app.storage.backend import get_storage
 
@@ -38,12 +41,22 @@ class RetentionService:
             storage_deleted += 1
 
         # Unregistered plate reads: images removed after N days (visit rows stay for accounts).
+        # Only events that still have a live image are scanned, so the hourly run does not
+        # re-read every old event forever.
         cutoff = now - timedelta(days=int(self.settings.get("retention.unregistered_read_days")))
         unregistered = 0
+        live_media = (
+            select(MediaFile.id)
+            .where(
+                MediaFile.deleted_at.is_(None),
+                or_(MediaFile.id == RecognitionEvent.snapshot_media_id, MediaFile.id == RecognitionEvent.plate_crop_media_id),
+            )
+            .exists()
+        )
         rows = self.db.execute(
             select(RecognitionEvent)
             .outerjoin(Visit, Visit.id == RecognitionEvent.visit_id)
-            .where(RecognitionEvent.branch_id == self.branch_id, RecognitionEvent.received_at < cutoff, Visit.customer_id.is_(None))
+            .where(RecognitionEvent.branch_id == self.branch_id, RecognitionEvent.received_at < cutoff, Visit.customer_id.is_(None), live_media)
         ).scalars()
         for ev in rows:
             for mid in (ev.snapshot_media_id, ev.plate_crop_media_id):
@@ -53,7 +66,8 @@ class RetentionService:
                     unregistered += 1
         pr = self.db.execute(delete(PlateRead).where(PlateRead.branch_id == self.branch_id, PlateRead.created_at < cutoff)).rowcount or 0
         sessions = self.db.execute(delete(UserSession).where(UserSession.expires_at < now - timedelta(days=7))).rowcount or 0
-        result = {"media_expired": storage_deleted, "unregistered_images": unregistered, "frame_reads": pr, "sessions": sessions}
+        inactive = CustomerService(self.db, Actor.system(self.branch_id, "retention")).purge_inactive(int(self.settings.get("retention.inactive_customer_years")))
+        result = {"media_expired": storage_deleted, "unregistered_images": unregistered, "frame_reads": pr, "sessions": sessions, "inactive_customers_erased": inactive}
         if any(result.values()):
             log.info("retention run: %s", result)
         return result

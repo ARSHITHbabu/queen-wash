@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import func, or_, select
@@ -13,6 +14,7 @@ from app.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
 from app.core.events import emit
 from app.domain import plates
 from app.domain.enums import (
+    OPEN_STATUSES,
     ConsentAction,
     ConsentMethod,
     ConsentPurpose,
@@ -209,7 +211,40 @@ class CustomerService:
             raise Forbidden("Only the owner can delete customer data")
         if not reason:
             raise ValidationFailed("A reason is required")
-        c = self.get(customer_id)
+        return self._erase(self.get(customer_id), reason)
+
+    def purge_inactive(self, years: int, *, limit: int = 200) -> int:
+        """Retention (PRD 6.5): erase customers with no visit for ``years`` years.
+
+        Activity = latest visit arrival, or the registration date when there is none. Customers
+        with an open visit are never touched. Runs as the system actor; every erasure is audited
+        with the retention reason, exactly like a manual erasure."""
+        if not self.actor.is_system:
+            raise Forbidden("Retention purge runs only as the system scheduler")
+        cutoff = utcnow() - timedelta(days=365 * int(years))
+        last_visit = (
+            select(Visit.customer_id, func.max(Visit.arrived_at).label("last"))
+            .where(Visit.branch_id == self.branch_id, Visit.customer_id.is_not(None))
+            .group_by(Visit.customer_id)
+            .subquery()
+        )
+        open_visit = select(Visit.id).where(Visit.customer_id == Customer.id, Visit.status.in_(OPEN_STATUSES)).exists()
+        rows = self.db.scalars(
+            select(Customer)
+            .outerjoin(last_visit, last_visit.c.customer_id == Customer.id)
+            .where(
+                Customer.branch_id == self.branch_id,
+                Customer.anonymised_at.is_(None),
+                func.coalesce(last_visit.c.last, Customer.created_at) < cutoff,
+                ~open_visit,
+            )
+            .limit(limit)
+        ).all()
+        for c in rows:
+            self._erase(c, f"retention: no visit for {years} year(s)")
+        return len(rows)
+
+    def _erase(self, c: Customer, reason: str) -> Customer:
         if c.anonymised_at:
             return c
         old = {"name_present": bool(c.name), "phone_present": bool(c.phone)}  # never the values themselves
