@@ -1,0 +1,46 @@
+{
+  "(rapidocr wheel)/ch_ppocr_mobile_v2.0_cls_mobile.onnx": {
+    "bytes": 585532,
+    "sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "(rapidocr wheel)/PP-OCRv6_det_small.onnx": {
+    "bytes": 9929594,
+    "sha256": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f"
+  },
+  "(rapidocr wheel)/PP-OCRv6_rec_small.onnx": {
+    "bytes": 21234383,
+    "sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+  },
+  "ocr/fast_plate_ocr/cct-s-v2-global-model/cct_s_v2_global.onnx": {
+    "bytes": 5262230,
+    "sha256": "384bbbd2cea3ef54761d3df70822ef3a349ee1a112aeafddbe0e3ba06bc6e47b"
+  },
+  "ocr/fast_plate_ocr/cct-s-v2-global-model/cct_s_v2_global_plate_config.yaml": {
+    "bytes": 1725,
+    "sha256": "0335c74a305173bb6f393efed0fde03cadeaa0b649ed8e19f431016d8232d0a6"
+  },
+  "plate_detector/tinylens-license-plate-detector-base/model.onnx": {
+    "bytes": 44697034,
+    "sha256": "7d39a2fb552c5c36f61af8c8618a74a77ea058dca48b38612d784389e1fd50e0"
+  },
+  "plate_detector/tinylens-license-plate-detector-small/model.onnx": {
+    "bytes": 17973932,
+    "sha256": "c30c931be34b0ac05ef02595030b6a5a2877a8adecb7c062a703457e2145a2f0"
+  },
+  "plate_detector/yolo-v9-t-384-license-plate-end2end/yolo-v9-t-384-license-plates-end2end.onnx": {
+    "bytes": 7771218,
+    "sha256": "888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8"
+  },
+  "plate_detector/yolo-v9-t-640-license-plate-end2end/yolo-v9-t-640-license-plates-end2end.onnx": {
+    "bytes": 7835770,
+    "sha256": "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076"
+  },
+  "vehicle/yolox_s.onnx": {
+    "bytes": 35858002,
+    "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+  },
+  "vehicle/yolox_tiny.onnx": {
+    "bytes": 20219662,
+    "sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7"
+  }
+}

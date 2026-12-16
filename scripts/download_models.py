@@ -3,6 +3,7 @@
 Models (see docs/MODEL_SELECTION.md and docs/LICENCES.md):
   vehicle/yolox_s.onnx, yolox_tiny.onnx  Megvii YOLOX, Apache-2.0 (official ONNX release assets)
   plate_detector/<name>/                  open-image-models YOLOv9 plate detector (weights licence UNCLEAR)
+  plate_detector/tinylens-*/              tinylens D-FINE plate detectors, Apache-2.0 (HF commit-pinned)
   ocr/fast_plate_ocr/<name>/              fast-plate-ocr CCT global model, MIT
   (bundled)                               RapidOCR PP-OCRv6 det/rec ONNX, Apache-2.0 (shipped inside the rapidocr wheel)
 
@@ -29,6 +30,11 @@ YOLOX = {
 }
 PLATE_DETECTORS = ["yolo-v9-t-640-license-plate-end2end", "yolo-v9-t-384-license-plate-end2end"]
 OCR_MODELS = ["cct-s-v2-global-model"]
+# Apache-2.0 plate detectors (D-FINE fine-tuned on Open Images), pinned to the evaluated HF commits.
+TINYLENS = {
+    "tinylens-license-plate-detector-small": "https://huggingface.co/tinylens/license-plate-detector-small/resolve/1b6f82f3be16c1fa1214576807721202275357e7/onnx/model.onnx",
+    "tinylens-license-plate-detector-base": "https://huggingface.co/tinylens/license-plate-detector-base/resolve/ed709402b28728add4d6a39d64850ad4ba4b4865/onnx/model.onnx",
+}
 
 
 # SHA-256 of the exact files that were evaluated (docs/evaluation). A mismatch means the upstream
@@ -41,6 +47,8 @@ PINNED_SHA256 = {
     "ocr/fast_plate_ocr/cct-s-v2-global-model/cct_s_v2_global_plate_config.yaml": "0335c74a305173bb6f393efed0fde03cadeaa0b649ed8e19f431016d8232d0a6",
     "plate_detector/yolo-v9-t-384-license-plate-end2end/yolo-v9-t-384-license-plates-end2end.onnx": "888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8",
     "plate_detector/yolo-v9-t-640-license-plate-end2end/yolo-v9-t-640-license-plates-end2end.onnx": "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076",
+    "plate_detector/tinylens-license-plate-detector-small/model.onnx": "c30c931be34b0ac05ef02595030b6a5a2877a8adecb7c062a703457e2145a2f0",
+    "plate_detector/tinylens-license-plate-detector-base/model.onnx": "7d39a2fb552c5c36f61af8c8618a74a77ea058dca48b38612d784389e1fd50e0",
     "vehicle/yolox_s.onnx": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
     "vehicle/yolox_tiny.onnx": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
 }
@@ -88,6 +96,13 @@ def main() -> int:
     for name in PLATE_DETECTORS:
         try:
             download_detector(name, save_directory=MODELS / "plate_detector" / name)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{name}: {e}")
+
+    print("[2b/4] Plate detectors (tinylens D-FINE, Apache-2.0)")
+    for name, url in TINYLENS.items():
+        try:
+            fetch(url, MODELS / "plate_detector" / name / "model.onnx")
         except Exception as e:  # noqa: BLE001
             errors.append(f"{name}: {e}")
 
