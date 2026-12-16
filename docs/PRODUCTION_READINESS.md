@@ -1,69 +1,101 @@
-# Production readiness checklist
+# Production readiness
 
-Audience: the owner and the engineer signing off go-live. Status key: ✅ done and verified in this build · 🟡 implemented, needs verification in the real environment · ❌ not done (blocker or required task) · ➖ decision for the business.
+* **Assessed:** 2026-12-16, after the technical audit (branch `audit-improvements`).
+* **Status values:**
+  * **READY:** verified by tests or measurement in this repository.
+  * **CONDITIONAL:** implemented, but proof depends on the site, an account or a decision.
+  * **NOT READY:** missing, failing or unvalidated.
+* **Passing automated tests is not production acceptance.** Nothing here has run at Queen Wash.
 
-## Blockers (must be resolved before commercial use)
+## Overall verdict
 
-| # | Item | Status | Notes |
-|---|---|---|---|
-| B1 | Plate-detector weights licence | ❌ | Weights licence unclear (MODEL_SELECTION.md). Obtain clarification or replace. |
-| B2 | Recognition accuracy on the branch's own cameras | ❌ | Only measured on ~30 internet photos. Collect and label real footage, evaluate on a held-out set, set the acceptance thresholds from that wrong-accept rate. |
-| B3 | HTTPS | ❌ | Required for `QW_COOKIE_SECURE=true`; the app refuses to start in production without it set. |
-| B4 | Real WhatsApp provider tested | ❌ | Cloud API code exists, untested. Templates need Meta approval. |
-| B5 | Legal review: DPDP consent notice, retention periods, CCTV signage | ➖ | Placeholders in Settings. |
-| B6 | Backups configured and a restore tested | ❌ | See DEPLOYMENT.md §7. |
+**Not ready for commercial delivery.**
 
-## Security controls
+* **Resolved in this audit:** the critical licensing blocker. Every default model is now permissively licensed.
+* **Still open, and these are critical for a paying client:**
+  1. **Site-specific validation:** recognition has never been measured on Queen Wash cameras, Kerala plates in the bays, night, or foam.
+  2. **WhatsApp** has never been run against Meta; it is simulated.
+  3. **No real CCTV camera** has been connected.
+  4. **Legal and accounting review:** the DPDP notice, retention and erasure scope, and the GST receipt.
+  5. **Deployment security:** TLS, firewall, backups and a CVE scan.
+* **Pilot:** the application **is suitable for a supervised on-site pilot.** Strict mode means staff confirm reads, so a wrong automatic identification is very unlikely (0 of 487 held-out images). The pilot is how items 1–3 get closed.
 
-| Control | Status | Evidence |
+## 1. Application readiness
+
+| Item | Status | Evidence |
 |---|---|---|
-| Passwords hashed with Argon2id; strength check; lockout after 5 failures | ✅ | `core/security.py`, `services/auth_service.py`; tests `test_lockout_after_repeated_failures`, `test_wrong_password_is_generic` |
-| Server-side sessions, revocable; logout revokes; password change revokes other sessions | ✅ | `test_logout_revokes_session`, `test_password_change_revokes_other_sessions` |
-| httpOnly, SameSite=Strict session cookie; `Secure` flag in production | ✅ / 🟡 | `test_session_cookie_flags`; Secure only meaningful behind HTTPS |
-| CSRF defence for cookie-authenticated writes | ✅ | `test_csrf_header_required_for_cookie_writes` |
-| Role-based access in API and services (OWNER/COUNTER/BAY) | ✅ | `test_role_permissions`, `test_bay_staff_cannot_deliver` and others |
-| Data minimisation: BAY sees masked phones and no bills | ✅ | `test_bay_role_sees_masked_phone` |
-| Secrets never returned by the API (password hashes, API key hashes, stream URLs) | ✅ | `test_secrets_never_returned` |
-| Camera stream URLs encrypted at rest | ✅ | Fernet, `QW_ENCRYPTION_KEY` |
-| Upload validation (content sniffing, size limit, decode check) | ✅ | `test_media_requires_auth_and_rejects_fake_images` |
-| Media only served to logged-in staff, `private` caching | ✅ | same test |
-| Security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy) | ✅ | `test_security_headers` |
-| WebSocket requires a session and checks Origin | ✅ | `test_websocket_requires_session` |
-| Edge ingest: per-source API keys, stored hashed, shown once, rotatable | ✅ | `test_external_ingest_with_api_key` |
-| WhatsApp webhook signature verification (HMAC-SHA256) and constant-time verify token | 🟡 | Implemented; not exercised against Meta |
-| Production start refuses missing secret/encryption key or insecure cookies; dev accounts refused | ✅ | `core/config.py validate_for_runtime`, `bootstrap.py`; owner creation script tested in production mode |
-| Model files verified against pinned SHA-256 on setup | ✅ | `scripts/download_models.py` |
-| Audit log of staff changes (before/after, user, IP) | ✅ | Settings → Audit log; `test_correct_plate_records_audit` |
-| Rate limiting beyond login lockout | ❌ | Add at the reverse proxy (e.g. Caddy/nginx limits) |
-| TLS, firewall, OS hardening, disk encryption on the server | ❌ | Deployment environment |
-| Camera network isolation (VLAN, no internet exposure, changed default camera passwords) | ❌ | Deployment environment |
-| Penetration test / dependency vulnerability scan | ❌ | Run `pip-audit` and `npm audit` in CI; external test before go-live |
-| Secrets in a secrets manager instead of `.env` | ➖ | `.env` is acceptable on a locked-down single server |
+| Frontend: 14 pages, 3 roles, mobile layout, session expiry, reconnection | READY | Browser suite: 146 passed / 0 failed / 1 not tested, with 0 console, page or request errors (BROWSER_TEST_RESULTS.md) |
+| Backend and business logic: visits, bays, billing, review queue, customers, analytics | READY | 118 fast backend tests, plus slow tests and demos (TEST_REPORT.md) |
+| Architecture | READY for one branch | ARCHITECTURE_REVIEW.md. Modular monolith with replaceable seams. |
+| PRD features not built (offline buffering, OTP, PINs, bay occupancy, owner summary, etc.) | NOT READY | KNOWN_LIMITATIONS.md |
 
-## Reliability and operations
+## 2. AI readiness
 
-| Item | Status | Notes |
+| Item | Status | Evidence |
 |---|---|---|
-| Data persists across restarts | ✅ | `test_data_persists_across_restart`; demo scenario K |
-| Schema migrations run automatically and are reversible | ✅ | `test_policy_and_migrations.py` (upgrade/downgrade matches models) |
-| Jobs survive restarts (re-queued) | 🟡 | Implemented in `jobs/runner.py`; not covered by a test |
-| Notification outbox with retries; consent re-checked at send time | ✅ | `test_notifications.py`; demo scenario I |
-| Camera offline alerts (no events/heartbeat for 2 min) | 🟡 | Implemented; only tested with virtual/external sources |
-| Health page (DB latency, storage, models, jobs, scheduler, sources, alerts) | ✅ | System Health page; `/api/v1/system/health` |
-| Run as a service with automatic restart | ❌ | NSSM / systemd (DEPLOYMENT.md §3) |
-| External monitoring / alerting (uptime, disk space) | ❌ | e.g. uptime check on `/api/v1/health` |
-| Log rotation / shipping | ❌ | Logs go to stdout and an in-memory buffer shown on the Health page |
-| PostgreSQL tested | ❌ | Optional for one branch |
-| Load test with the real number of cameras | ❌ | Measure CPU per camera on the branch hardware |
+| Licensed, local, CPU pipeline with real confidences; no fabricated or corrected plates | READY | COMMERCIAL_LICENSING_AUDIT.md; tests |
+| Wrong automatic identification | READY on available data | Strict default: 0 of 487 held-out images (95 % upper bound 0.61 %) |
+| Auto-accept rate | CONDITIONAL | About 4 % on single phone photos. Most vehicles need one-tap staff confirmation. Video is expected to be higher; unmeasured. |
+| Read accuracy on Indian plates | CONDITIONAL | Exact read in 45 % of Bapatla test images; the plate is found in 85 % |
+| Efficiency | CONDITIONAL | About 2 analysed frames/s per 4-core laptop CPU (MULTI_CAMERA_PERFORMANCE.md) |
 
-## Business configuration before go-live
+## 3. Infrastructure readiness
+
+| Item | Status | Evidence |
+|---|---|---|
+| Actual CCTV (RTSP) | NOT READY | Code and timeout tests only. No real camera connected. |
+| Production database | READY for one branch (SQLite WAL) | PostgreSQL supported by the code but untested, with known locking gaps (INFRASTRUCTURE_MIGRATION_PLAN.md) |
+| Production storage | CONDITIONAL | Local disk via `StorageBackend`. Backups not automated or tested. |
+| Deployment (TLS, firewall, service supervision, monitoring) | NOT READY | DEPLOYMENT.md lists the steps; none performed |
+| Hardware for 3–6 cameras | NOT READY | The reference laptop handles about 1–2 cameras (HARDWARE_REQUIREMENTS.md) |
+
+## 4. Operational readiness
+
+| Item | Status | Evidence |
+|---|---|---|
+| Real staff workflows: counter check-in, bay tablets, review queue, billing, delivery | READY (tested in browser) | Not yet tried by real staff |
+| Multiple vehicles at once | READY | Concurrency fix and regression test; per-plate debounce; open-visit matching |
+| Manual fallbacks: AI off, unreadable plates, manual entry, merges | READY | Tests; recognition can be switched off |
+| Business failures: camera down (5 s detection, alert), internet down (WhatsApp retry, UNCERTAIN state), server restart (persisted jobs) | READY (code) | No real outage rehearsed. Camera workers need a manual restart after a server restart. |
+| Review workload under strict mode | CONDITIONAL | About 80 % of reads need a tap on photo data. Needs measurement on site. |
+
+## 5. Security and privacy readiness
+
+| Item | Status | Evidence |
+|---|---|---|
+| Application security controls | READY | SECURITY_AUDIT.md: 2 High and 6 Medium findings fixed or mitigated, with regression tests |
+| DPDP mechanics: consent record, opt-out, export, erasure, retention | READY (code) | Tests |
+| DPDP legal scope (notice text, retention periods, what erasure must remove, backups) | NOT READY | Legal review |
+| Open items: password policy (L8), consent evidence (I7), PostgreSQL races (L11, PostgreSQL only), CVE scan | NOT READY | SECURITY_AUDIT.md |
+| Deployment controls (TLS, firewall, disk encryption, kiosk tablets) | NOT READY | Cannot be validated without the site |
+
+## 6. Commercial licensing readiness
+
+| Item | Status | Evidence |
+|---|---|---|
+| Every default model has a permissive licence for code and weights | READY | YOLOX Apache-2.0, tinylens-small Apache-2.0, fast-plate-ocr MIT, PP-OCRv6 Apache-2.0 |
+| Unclear-licence model excluded from the default and from default downloads | READY | Test `test_defaults_ship_only_commercially_cleared_models_and_strict_policy` |
+| Software packages: no GPL/AGPL shipped; MPL used unmodified | READY | SOFTWARE_AND_MODEL_BILL_OF_MATERIALS.md |
+| Datasets: only CC BY 4.0 data used, for evaluation only | READY | DATASET_EVALUATION.md |
+| Notices file in the delivered product | NOT READY | Generate from bom.json plus LICENCES.md |
+| Legal confirmation (tinylens provenance from a new publisher) | NOT READY | Recommended before contract |
+
+## 7. Site-specific readiness
 
 | Item | Status |
 |---|---|
-| Real prices per vehicle type | ➖ (defaults are illustrative) |
-| GSTIN, business name/address, receipt footer | ➖ |
-| Whether GST applies; receipt format reviewed by an accountant | ➖ |
-| Message template wording (English/Malayalam) and Meta approval | ➖ |
-| Overstay thresholds, ready delay, opening hours | ➖ |
-| Staff accounts created; development accounts disabled; owner password ≥12 chars | ❌ |
-| Staff training: review queue, manual check-in when cameras/AI are down | ❌ |
+| Validation with actual Queen Wash footage | **NOT READY: none exists** |
+| Camera placement, plate size, angles | NOT READY. Guidance in DEPLOYMENT.md and HARDWARE_REQUIREMENTS.md. |
+| Lighting: night, IR, glare; water and foam on plates | NOT READY |
+| Real traffic patterns: queue lengths, idle time (motion-gating benefit), peak load | NOT READY |
+| Staff acceptance of the review workload | NOT READY |
+
+## Steps to commercial readiness
+
+1. Install the cameras per the placement guidance. Run `bench_streams.py` on the chosen PC.
+2. Run a supervised pilot of 2–4 weeks with consented capture. Label at least 500 passages and run `eval_dataset.py` on them.
+3. Calibrate the acceptance policy to the owner's wrong-accept target. Fine-tune the OCR on Kerala crops if the review rate is too high.
+4. Get WhatsApp Business verification and template approval. Test sends, the webhook and STOP live.
+5. Complete the legal review (DPDP) and the accountant review (GST). Raise the password policy. Add the notices file.
+6. Set up TLS, the firewall, automated backups with a tested restore, and a CVE scan. Soak-test for several days.
+7. Hold a go-live review against this document.

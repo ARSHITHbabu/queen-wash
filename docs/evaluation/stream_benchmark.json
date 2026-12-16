@@ -1,0 +1,402 @@
+{
+  "runs": {
+    "traffic_tinylens_small": {
+      "generated_at": "2026-12-16T15:57:40.354177+00:00",
+      "machine": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "logical_cpus": 8,
+        "physical_cpus": 4,
+        "ram_gb": 31.7
+      },
+      "video": {
+        "file": "kochi_traffic_cc0.webm",
+        "sample_fps": 5.0
+      },
+      "model_load_seconds": 1.45,
+      "rss_mb_after_model_load": 169.0,
+      "duration_seconds_per_config": 40.0,
+      "results": [
+        {
+          "streams": 1,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 40.4,
+          "total_frames": 82,
+          "total_fps": 2.03,
+          "per_stream_fps_min": 2.03,
+          "per_stream_fps_mean": 2.03,
+          "frame_latency_ms_median": 402.0,
+          "frame_latency_ms_p95": 547.5,
+          "system_cpu_pct_mean": 69.9,
+          "process_cpu_pct_mean": 55.8,
+          "rss_mb_max": 658.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 2,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.6,
+          "total_frames": 98,
+          "total_fps": 2.36,
+          "per_stream_fps_min": 1.18,
+          "per_stream_fps_mean": 1.18,
+          "frame_latency_ms_median": 660.3,
+          "frame_latency_ms_p95": 868.5,
+          "system_cpu_pct_mean": 89.7,
+          "process_cpu_pct_mean": 73.3,
+          "rss_mb_max": 1017.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 3,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.8,
+          "total_frames": 101,
+          "total_fps": 2.42,
+          "per_stream_fps_min": 0.79,
+          "per_stream_fps_mean": 0.81,
+          "frame_latency_ms_median": 1062.1,
+          "frame_latency_ms_p95": 1313.5,
+          "system_cpu_pct_mean": 93.5,
+          "process_cpu_pct_mean": 72.2,
+          "rss_mb_max": 1133.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 4,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 42.4,
+          "total_frames": 108,
+          "total_fps": 2.54,
+          "per_stream_fps_min": 0.64,
+          "per_stream_fps_mean": 0.64,
+          "frame_latency_ms_median": 1395.2,
+          "frame_latency_ms_p95": 1577.5,
+          "system_cpu_pct_mean": 90.6,
+          "process_cpu_pct_mean": 73.7,
+          "rss_mb_max": 1386.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 6,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 42.8,
+          "total_frames": 113,
+          "total_fps": 2.64,
+          "per_stream_fps_min": 0.42,
+          "per_stream_fps_mean": 0.44,
+          "frame_latency_ms_median": 2099.8,
+          "frame_latency_ms_p95": 2256.8,
+          "system_cpu_pct_mean": 89.3,
+          "process_cpu_pct_mean": 74.4,
+          "rss_mb_max": 1873.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 1,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 40.3,
+          "total_frames": 78,
+          "total_fps": 1.93,
+          "per_stream_fps_min": 1.93,
+          "per_stream_fps_mean": 1.93,
+          "frame_latency_ms_median": 393.9,
+          "frame_latency_ms_p95": 602.0,
+          "system_cpu_pct_mean": 72.1,
+          "process_cpu_pct_mean": 55.4,
+          "rss_mb_max": 728.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 2,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 40.7,
+          "total_frames": 113,
+          "total_fps": 2.77,
+          "per_stream_fps_min": 1.37,
+          "per_stream_fps_mean": 1.39,
+          "frame_latency_ms_median": 550.3,
+          "frame_latency_ms_p95": 797.1,
+          "system_cpu_pct_mean": 87.9,
+          "process_cpu_pct_mean": 73.8,
+          "rss_mb_max": 1055.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 3,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 43.1,
+          "total_frames": 126,
+          "total_fps": 2.92,
+          "per_stream_fps_min": 0.97,
+          "per_stream_fps_mean": 0.97,
+          "frame_latency_ms_median": 784.0,
+          "frame_latency_ms_p95": 998.1,
+          "system_cpu_pct_mean": 99.1,
+          "process_cpu_pct_mean": 84.9,
+          "rss_mb_max": 1517.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 4,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.5,
+          "total_frames": 136,
+          "total_fps": 3.28,
+          "per_stream_fps_min": 0.8,
+          "per_stream_fps_mean": 0.82,
+          "frame_latency_ms_median": 986.3,
+          "frame_latency_ms_p95": 1231.7,
+          "system_cpu_pct_mean": 99.8,
+          "process_cpu_pct_mean": 85.5,
+          "rss_mb_max": 1629.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 6,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.3,
+          "total_frames": 142,
+          "total_fps": 3.44,
+          "per_stream_fps_min": 0.56,
+          "per_stream_fps_mean": 0.57,
+          "frame_latency_ms_median": 1420.9,
+          "frame_latency_ms_p95": 1744.0,
+          "system_cpu_pct_mean": 100.0,
+          "process_cpu_pct_mean": 85.5,
+          "rss_mb_max": 2240.0,
+          "threads_per_session": 4
+        }
+      ]
+    },
+    "plates720p_tinylens_small": {
+      "generated_at": "2026-12-16T16:03:18.340853+00:00",
+      "machine": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "logical_cpus": 8,
+        "physical_cpus": 4,
+        "ram_gb": 31.7
+      },
+      "video": {
+        "file": "bapatla_plates_720p.avi",
+        "sample_fps": 5.0
+      },
+      "model_load_seconds": 1.41,
+      "rss_mb_after_model_load": 170.0,
+      "duration_seconds_per_config": 40.0,
+      "results": [
+        {
+          "streams": 1,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.3,
+          "total_frames": 61,
+          "total_fps": 1.48,
+          "per_stream_fps_min": 1.48,
+          "per_stream_fps_mean": 1.48,
+          "frame_latency_ms_median": 456.2,
+          "frame_latency_ms_p95": 1441.0,
+          "system_cpu_pct_mean": 81.5,
+          "process_cpu_pct_mean": 65.4,
+          "rss_mb_max": 522.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 2,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.2,
+          "total_frames": 66,
+          "total_fps": 1.6,
+          "per_stream_fps_min": 0.8,
+          "per_stream_fps_mean": 0.8,
+          "frame_latency_ms_median": 863.7,
+          "frame_latency_ms_p95": 3253.4,
+          "system_cpu_pct_mean": 81.2,
+          "process_cpu_pct_mean": 67.5,
+          "rss_mb_max": 525.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 4,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.5,
+          "total_frames": 60,
+          "total_fps": 1.45,
+          "per_stream_fps_min": 0.36,
+          "per_stream_fps_mean": 0.36,
+          "frame_latency_ms_median": 1547.4,
+          "frame_latency_ms_p95": 6505.6,
+          "system_cpu_pct_mean": 80.6,
+          "process_cpu_pct_mean": 66.9,
+          "rss_mb_max": 576.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 6,
+          "mode": "locked",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 42.0,
+          "total_frames": 57,
+          "total_fps": 1.36,
+          "per_stream_fps_min": 0.21,
+          "per_stream_fps_mean": 0.23,
+          "frame_latency_ms_median": 1948.7,
+          "frame_latency_ms_p95": 9834.7,
+          "system_cpu_pct_mean": 79.8,
+          "process_cpu_pct_mean": 65.5,
+          "rss_mb_max": 610.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 1,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.6,
+          "total_frames": 63,
+          "total_fps": 1.51,
+          "per_stream_fps_min": 1.51,
+          "per_stream_fps_mean": 1.51,
+          "frame_latency_ms_median": 439.1,
+          "frame_latency_ms_p95": 1240.3,
+          "system_cpu_pct_mean": 80.0,
+          "process_cpu_pct_mean": 66.7,
+          "rss_mb_max": 573.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 2,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 40.8,
+          "total_frames": 87,
+          "total_fps": 2.13,
+          "per_stream_fps_min": 1.03,
+          "per_stream_fps_mean": 1.06,
+          "frame_latency_ms_median": 663.2,
+          "frame_latency_ms_p95": 2550.7,
+          "system_cpu_pct_mean": 96.8,
+          "process_cpu_pct_mean": 82.7,
+          "rss_mb_max": 732.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 4,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 42.6,
+          "total_frames": 72,
+          "total_fps": 1.69,
+          "per_stream_fps_min": 0.42,
+          "per_stream_fps_mean": 0.42,
+          "frame_latency_ms_median": 1683.2,
+          "frame_latency_ms_p95": 5267.5,
+          "system_cpu_pct_mean": 99.8,
+          "process_cpu_pct_mean": 85.3,
+          "rss_mb_max": 1202.0,
+          "threads_per_session": 4
+        },
+        {
+          "streams": 6,
+          "mode": "parallel",
+          "models": {
+            "vehicle_detector": "yolox_s",
+            "plate_detector": "tinylens-license-plate-detector-small",
+            "ocr_model": "cct-s-v2-global-model"
+          },
+          "wall_seconds": 41.9,
+          "total_frames": 75,
+          "total_fps": 1.79,
+          "per_stream_fps_min": 0.29,
+          "per_stream_fps_mean": 0.3,
+          "frame_latency_ms_median": 1755.1,
+          "frame_latency_ms_p95": 7769.2,
+          "system_cpu_pct_mean": 100.0,
+          "process_cpu_pct_mean": 86.1,
+          "rss_mb_max": 1597.0,
+          "threads_per_session": 4
+        }
+      ]
+    }
+  }
+}

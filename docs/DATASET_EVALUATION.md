@@ -71,4 +71,65 @@ All metrics are per image.
 
 ## 5. Results
 
-Filled in from `evaluation/dataset_eval.json`. See §5.1 onwards.
+The report run was on 2026-12-16; the data is in `evaluation/dataset_eval.json`. The ingredients common to every configuration are:
+
+* the same images;
+* YOLOX-S vehicle detection;
+* both OCR engines;
+* 4 ONNX Runtime threads.
+
+Only the plate detector and the acceptance policy vary. Percentages are per image.
+
+### 5.1 Recognition quality (independent of the acceptance policy)
+
+| Detector | Split | Plate found | Exact (any read) | Mean character accuracy | No read |
+|---|---|---|---|---|---|
+| yolo-v9-t-640 (pre-audit) | calibration | 78.3 % | 43.1 % | 0.605 | 22.2 % |
+| yolo-v9-t-640 (pre-audit) | test | 77.8 % | 42.9 % | 0.602 | 22.8 % |
+| **tinylens-small (adopted)** | calibration | **86.4 %** | **47.8 %** | **0.673** | **15.0 %** |
+| **tinylens-small (adopted)** | test | **85.2 %** | **45.0 %** | **0.651** | **16.0 %** |
+
+tinylens-small finds plates in about 7–8 points more images and gives more exact reads, on both splits.
+
+### 5.2 Automatic acceptance under each policy
+
+| Detector | Policy | Split | Auto-accepted correctly (95 % CI) | **Wrong accepts** (95 % upper bound, per image) | Unverifiable | To review |
+|---|---|---|---|---|---|---|
+| yolo-v9 | pre-audit (0.85; support 2 or ≥ 0.97) | calibration | 37.8 % (32.9–42.9) | **12** (5.34 %) | 21 | 34.2 % |
+| yolo-v9 | pre-audit | test | 36.8 % (32.6–41.1) | **23** (6.62 %) | 24 | 34.1 % |
+| yolo-v9 | pre-audit + format gate | calibration | 37.8 % | 0 (0.83 %) | 18 | 37.8 % |
+| yolo-v9 | pre-audit + format gate | test | 35.9 % (31.8–40.3) | **10** (3.46 %) | 18 | 37.8 % |
+| tinylens-small | pre-audit | calibration | 37.5 % | **16** (6.67 %) | 20 | 40.8 % |
+| tinylens-small | pre-audit | test | 37.2 % | **29** (8.03 %) | 28 | 38.8 % |
+| tinylens-small | pre-audit + format gate | calibration | 37.5 % | **3** (2.14 %) | 17 | 44.7 % |
+| tinylens-small | pre-audit + format gate | test | 36.8 % (32.6–41.1) | **10** (3.46 %) | 18 | 43.7 % |
+| yolo-v9 | **shipped: 0.85, strict, gate** | calibration | 4.7 % (3.0–7.4) | 0 (0.83 %) | 3 | 72.5 % |
+| yolo-v9 | shipped | test | 4.9 % (3.3–7.2) | 0 (0.61 %) | 1 | 72.1 % |
+| **tinylens-small** | **shipped: 0.85, strict, gate** | calibration | 4.4 % (2.8–7.1) | **0** (0.83 %) | 2 | 80.3 % |
+| **tinylens-small** | **shipped** | **test** | **4.1 % (2.7–6.3)** | **0** (0.61 %) | 1 | 79.7 % |
+
+**Calibration-selected policies** (chosen on calibration only, maximising correct accepts with zero wrong):
+
+* For yolo-v9: threshold 0.95, support 2 or ≥ 0.97, format gate.
+* For tinylens-small: threshold 0.95, **strict** (no single-engine acceptance), minimum character probability 0.6, format gate.
+* The shipped default (0.85, strict, gate) lies on the same zero-wrong plateau of the calibration grid. It is simpler, as it needs no character-probability gate.
+
+### 5.3 What the results show
+
+1. **The pre-audit acceptance policy was unsafe on real Indian plates.** About 5–8 % of images produced a wrong automatic identification. Phase 1's "0 wrong accepts" came from 29 images and did not hold.
+2. **Every wrong accept, for both detectors and both splits, came from a single OCR engine** (RapidOCR alone, at ≥ 0.97 confidence). Reads confirmed by two engines produced **0 wrong accepts in every configuration**.
+3. **The price of safety is a high review rate** on this data. Only about 4–5 % of images are auto-accepted in strict mode. About 80 % go to one-tap staff confirmation, where the suggestions include the read text. On video, support also accumulates across frames, so strict mode is expected to accept more there. That is **unmeasured**, because there is no labelled site video.
+4. **tinylens-small against yolo-v9:**
+   * Better plate finding and exact reads.
+   * The same wrong-accept count on test under the gated policy.
+   * 0 wrong under the shipped policy.
+   * Slightly fewer strict-mode auto-accepts (20 against 24 on test, with overlapping intervals).
+   * Its 3 calibration wrong accepts under the gated policy are what made calibration choose strict mode for it.
+5. **tinylens-base** was not evaluated on the full dataset: the CPU time was not available. Its latency is in BENCHMARK_RESULTS.md.
+
+## 6. What a real evaluation for Queen Wash needs
+
+* **Footage:** 500 or more consented reads from the actual bay cameras, covering day, night, rain and foam.
+* **Labels:** one label per vehicle passage, with all visible plates labelled.
+* **Split:** by day and by vehicle. Use the calibration split to choose the policy; report on a held-out week.
+* **Re-run:** `scripts/eval_dataset.py` with a manifest of that data (same format as `datasets/bapatla_zenodo/manifest.jsonl`). Raise auto-acceptance (relax strict mode) only if the 95 % upper bound on wrong accepts meets the owner's target.
