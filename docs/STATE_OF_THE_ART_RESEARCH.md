@@ -1,0 +1,31 @@
+# State-of-the-art research (December 2026)
+
+* **Research date:** 2026-12-16. Facts were checked against primary sources (PyPI JSON, GitHub issues and licences, Hugging Face cards and API, vendor pages) on that date.
+* **Full evidence and source URLs:** [research/models_and_licences.md](research/models_and_licences.md), [research/tracking_video_edge.md](research/tracking_video_edge.md), [research/datasets_survey.md](research/datasets_survey.md).
+* **Marking:** anything marked **UNVERIFIED** could not be confirmed from a primary source. Vendor-reported accuracy is labelled as such. None of it was reproduced here except where stated.
+
+## 1. Summary of what changed since the original model selection
+
+| Topic | Finding (2026-12-16) | Consequence for Queen Wash |
+|---|---|---|
+| Plate detector `yolo-v9-t-640-license-plate-end2end` | The maintainer still declines to state a weights licence (issues #14, #20, #22, #32; last statement 2026-11-13). Trained with a fork of GPL-3.0 WongKinYiu/yolov9 on about 11k undisclosed web-scraped images. | **Commercial blocker.** It cannot ship in a commercial product as is. |
+| Permissive plate detectors | `tinylens/license-plate-detector-small` and `-base` (published 2026-12-05): D-FINE (Apache-2.0), base checkpoint `ustc-community/dfine-*` (Apache-2.0), trained only on Open Images V7 (boxes CC BY 4.0, images CC BY 2.0). ONNX provided. | The first fully documented permissive plate detector found. Evaluated in BENCHMARK_RESULTS.md / DATASET_EVALUATION.md. **Caveat:** brand-new publisher with few downloads, so provenance is documented but not independently corroborated. |
+| Other plate detectors on HF | Most are Ultralytics-trained (**AGPL-3.0**, whatever the card's tag says), lack a licence tag, or use non-commercial data (CCPD, cc-by-nc). `autolane/yolox-s-alpr` is Apache, but its US dataset licence is unverified. | Rejected or not preferred (see the research file, §2). |
+| fast-plate-ocr | 1.1.0 is still the latest release. The maintainer states that the weights are MIT (#97–#99). India is **not** among the 66 regions of the v2 models ("expect the performance to be poor", #89). New architecture announced, no ETA. | Retain (licence OK), but it explains much of the measured error on Indian plates. Fine-tuning on Kerala crops is the main accuracy lever. |
+| PP-OCRv6 | Official Apache-2.0 ONNX recognisers released 2026-06 (tiny 1.1M, small 5.2M, medium 19M parameters). RapidOCR 3.10.1 uses small. | Retain small. Medium is an option if CPU allows (not benchmarked). |
+| India-specific OCR | `Awiros/anpr-ocr` (Apache-2.0 repo licence): PP-OCRv5-server architecture, 37M parameters, 1- and 2-row Indian plates, **98.42 % vendor-reported** on its own held-out set. No ONNX; the licences of its public seed data are unverified. | **Research required:** ONNX conversion and a CPU cost test. Not adopted in this audit. |
+| Vehicle detectors | YOLOX-S (Apache) remains clean. RF-DETR N/S/M/L (Apache; other sizes PML-1.0), D-FINE (Apache), RT-DETRv2 (Apache) and PicoDet (Apache) are clean alternatives. DEIMv2 is **non-commercial**. Ultralytics YOLOv8/11/26 is **AGPL-3.0**. | Retain YOLOX-S. Nothing justifies a swap without site data. |
+| Trackers | ByteTrack and OC-SORT (MIT upstream) are the CPU-friendly state of the art for motion-only tracking. `boxmot` is AGPL-3.0. `norfair` 2.3 pins `numpy<2`. The `trackers` package pulls full `opencv-python`. | Retain the in-house ByteTrack-style tracker, with the gap-aware fix (TRACKING_EVALUATION.md). |
+| Cross-camera Re-ID | VeRi-776 (the standard vehicle Re-ID dataset) is non-commercial. | Retain plate-based cross-camera matching. |
+| CPU acceleration | The i7-1165G7 has AVX-512 + VNNI, so INT8 should help. `onnxruntime-ep-openvino` 1.9.0 (2026-12-15) installs alongside ORT 1.32. The legacy `onnxruntime-openvino`/`-directml` wheels overwrite ORT. No published YOLOX INT8 numbers exist for this CPU. | **Research required:** INT8 QDQ and an OpenVINO-EP trial on site hardware. Not done in this audit. |
+| Video ingest | OpenCV's FFmpeg backend defaults to 30 s open and read timeouts (verified in source). | **Fixed:** 5 s timeouts, TCP transport, measured 30.0 s → 5.1 s to fail on a dead camera. |
+| Calibration | Literature: temperature scaling or isotonic regression on held-out data; pick thresholds by the Clopper–Pearson upper bound on the wrong-accept rate. A zero-error claim of ≤ 1 % needs ≥ 300 accepted reads. | Applied: separate calibration and test splits, with upper bounds reported. |
+| Commercial ANPR | Plate Recognizer (Snapshot $50/mo for 50k lookups; Stream $35/camera/mo; on-prem SDK needs internet every 30 days), Rekor Scout ($12–72/camera/mo), Sighthound (quote-based, 2020 price $29/camera/mo), Hikvision and Dahua ANPR cameras (edge; India pricing **UNVERIFIED**). All accuracy claims are vendor-reported. No published India accuracy figures. | Approach F in ANPR_APPROACH_COMPARISON.md. |
+| Indian datasets | Only Bapatla (Zenodo 13954136, CC BY 4.0) is cleanly licensed and usable. It is mostly Andhra Pradesh two-wheelers from phones, with **no Kerala cars**. Other Indian sets are NC/ND or have unverified sources. | Evaluation uses Bapatla only (DATASET_EVALUATION.md). Consented site capture is the real fix. |
+| Privacy law | DPDP Rules 2025 notified November 2025, with phased commencement to about 2027-05 (per-phase dates **UNVERIFIED**; PIB returned 403). No source addresses number plates specifically. | Plates linked to customers are treated as personal data (inference). See SECURITY_AUDIT.md. |
+
+## 2. What the research does *not* support
+
+* **No public benchmark** reports accuracy on Kerala plates, car-wash camera angles, wet or foam-covered plates, or night IR. Every published accuracy number in this space comes from a different distribution. Site data is required to make any accuracy claim for Queen Wash.
+* **No source** provides CPU latency for the candidate detectors on this exact CPU. All latencies in BENCHMARK_RESULTS.md are measured here.
+* **The legal question is unresolved.** Whether GPL-3.0 training code makes exported weights GPL is unsettled. The audit takes the conservative position (blocker) rather than resolving it. This is not legal advice.
