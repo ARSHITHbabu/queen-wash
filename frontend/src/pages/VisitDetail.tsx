@@ -20,14 +20,28 @@ export default function VisitDetail() {
   const { id } = useParams();
   const { can } = useAuth();
   const loc = useLocation();
-  const visit = useQuery({ queryKey: ["visit", Number(id)], queryFn: () => api.get<VD>(`/visits/${id}`) });
-  const events = useQuery({ queryKey: ["events", "visit", Number(id)], queryFn: () => api.get<Page<RecognitionEvent>>("/recognition/events", { visit_id: id, limit: 50 }) });
+  const validId = /^[1-9]\d{0,9}$/.test(id ?? "");
+  const visit = useQuery({ queryKey: ["visit", Number(id)], queryFn: () => api.get<VD>(`/visits/${id}`), enabled: validId });
+  const events = useQuery({
+    queryKey: ["events", "visit", Number(id)],
+    queryFn: () => api.get<Page<RecognitionEvent>>("/recognition/events", { visit_id: id, limit: 50 }),
+    enabled: validId,
+  });
   const [modal, setModal] = useState<null | "status" | "plate" | "details" | "register">(null);
 
   useEffect(() => {
     if (loc.hash === "#bill") document.getElementById("bill")?.scrollIntoView({ behavior: "smooth" });
   }, [loc.hash, visit.data]);
 
+  if (!validId)
+    return (
+      <div className="flex flex-col gap-4">
+        <Link to="/visits" className="muted inline-flex items-center gap-1 text-sm hover:underline">
+          <ArrowLeft className="h-4 w-4" /> Visits
+        </Link>
+        <Empty>Visit not found. Check the link or search for the visit on the Visits page.</Empty>
+      </div>
+    );
   if (visit.isLoading) return <Spinner />;
   if (visit.error) return <ErrorBox error={visit.error} />;
   const v = visit.data!;

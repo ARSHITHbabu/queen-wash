@@ -903,7 +903,7 @@ def t_not_found(browser, run: Run) -> None:
         page.goto(BASE + "/visits/abc")
         settle(page)
         body = main_text(page)
-        run.check("/visits/abc (non-numeric id) shows an error, not a blank page", bool(page.get_by_role("alert").count()) and len(body) > 5, body[:120])
+        run.check("/visits/abc (non-numeric id) shows a readable 'not found' message, not a raw validation error", "Visit not found" in body and "int_parsing" not in body and "valid integer" not in body, body[:120])
         run.shot(page, "not_found_visit")
     finally:
         ctx.close()
