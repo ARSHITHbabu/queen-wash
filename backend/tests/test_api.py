@@ -316,3 +316,20 @@ def test_whatsapp_webhook_requires_valid_signature_and_applies_stop(client, monk
     assert r.status_code == 200, r.text
     with session_factory()() as s:
         assert s.query(Customer).filter_by(name="Webhook").one().whatsapp_consent is False
+
+
+def test_login_failures_are_indistinguishable_and_throttled_per_ip(client):
+    def attempt(login, pw):
+        return client.post("/api/v1/auth/login", json={"login": login, "password": pw})
+
+    unknown = attempt("nobody@x.y", "nope")
+    wrong = attempt("owner@queenwash.local", "nope")
+    for _ in range(5):
+        attempt("bay@queenwash.local", "nope")
+    locked = attempt("bay@queenwash.local", "Bay@2026")  # correct password, but locked
+    assert unknown.status_code == wrong.status_code == locked.status_code == 401
+    assert unknown.json()["title"] == wrong.json()["title"] == locked.json()["title"]  # no account enumeration
+    for _ in range(20):
+        attempt(f"spray{_}@x.y", "nope")
+    r = attempt("owner@queenwash.local", "Owner@2026")
+    assert r.status_code == 429  # password spraying from one address is cut off

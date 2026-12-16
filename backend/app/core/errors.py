@@ -42,6 +42,11 @@ class Unauthorized(AppError):
     code = "unauthorized"
 
 
+class TooManyRequests(AppError):
+    status_code = 429
+    code = "too_many_requests"
+
+
 class InvalidTransition(AppError):
     status_code = 409
     code = "invalid_transition"

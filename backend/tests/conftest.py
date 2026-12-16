@@ -102,3 +102,12 @@ class Clock:
 @pytest.fixture()
 def clock() -> Clock:
     return Clock()
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_throttle():
+    from app.services.auth_service import _ip_throttle
+
+    _ip_throttle.reset()
+    yield
+    _ip_throttle.reset()
