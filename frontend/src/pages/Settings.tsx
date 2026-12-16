@@ -95,6 +95,7 @@ const META: Record<string, { label: string; hint?: string }> = {
   "recognition.video_sample_fps": { label: "Video sampling rate (frames/second)" },
   "recognition.unidentified_min_frames": { label: "Frames before an unidentified vehicle is recorded" },
   "recognition.create_unidentified_visits": { label: "Create visits for vehicles without a readable plate" },
+  "recognition.motion_gating": { label: "Skip analysis of unchanging camera frames (saves CPU; at most 2 s delay)" },
   "recognition.unidentified_min_area_ratio": { label: "Minimum size for unidentified vehicles" },
   "recognition.ocr_engines": { label: "OCR engines (JSON list)" },
   "models.vehicle_detector": { label: "Vehicle detector model", hint: "Must exist in the models folder; reload models after changing." },

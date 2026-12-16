@@ -21,6 +21,7 @@ from app.domain.enums import EventMethod, ProcessingMode, SourceKind, SourceStat
 from app.ingest.sources import StreamFrameSource, VideoFrameSource
 from app.models import InputSource
 from app.services.settings_service import SettingsService
+from app.vision.motion import MotionGate
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class StreamWorker(threading.Thread):
         self._stop = threading.Event()
         self.frames = 0
         self.events = 0
+        self.skipped_frames = 0  # frames skipped by motion gating
         self.last_error: str | None = None
         self.started_at = time.time()
 
@@ -65,6 +67,7 @@ class StreamWorker(threading.Thread):
             device_index = src.device_index
             roi, line = src.roi, src.trigger_line
             fps = float(src.sample_fps or 3.0)
+            gating = bool(settings.get("recognition.motion_gating"))
             rules = EmitRules(
                 unidentified_min_frames=int(settings.get("recognition.unidentified_min_frames")),
                 unidentified_min_area_ratio=float(settings.get("recognition.unidentified_min_area_ratio")),
@@ -86,6 +89,7 @@ class StreamWorker(threading.Thread):
             else:
                 reader = StreamFrameSource(url or "", sample_fps=fps)
             proc = TrackingProcessor(analyzer, roi=roi, trigger_line=line, sample_fps=fps, rules=rules, prefix=f"S{self.source_id}-{int(time.time())}-")
+            gate = MotionGate() if gating else None
             last_beat = 0.0
             stream_start = datetime.now(timezone.utc)
             try:
@@ -94,8 +98,12 @@ class StreamWorker(threading.Thread):
                         break
                     if kind == SourceKind.FILE:  # replay recorded footage at real speed
                         time.sleep(1.0 / fps)
-                    _, finished = proc.process(frame)
-                    self.frames += 1
+                    if gate is not None and not gate.should_analyse(frame.image, time.monotonic(), active_tracks=bool(proc.tracker.tracks)):
+                        self.skipped_frames += 1
+                        finished = []
+                    else:
+                        _, finished = proc.process(frame)
+                        self.frames += 1
                     if time.time() - last_beat > 10:
                         last_beat = time.time()
                         self._set_status(SourceStatus.ONLINE, None, seen=True)
@@ -156,7 +164,7 @@ class StreamManager:
         w = self.workers.get(source_id)
         if not w:
             return None
-        return {"running": w.is_alive(), "frames": w.frames, "events": w.events, "last_error": w.last_error, "uptime_seconds": round(time.time() - w.started_at)}
+        return {"running": w.is_alive(), "frames": w.frames, "skipped_frames": w.skipped_frames, "events": w.events, "last_error": w.last_error, "uptime_seconds": round(time.time() - w.started_at)}
 
     def stop_all(self) -> None:
         for sid in list(self.workers):

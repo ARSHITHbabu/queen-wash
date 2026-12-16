@@ -21,6 +21,8 @@ DEFAULTS: dict[str, Any] = {
     "recognition.video_sample_fps": 5.0,
     "recognition.unidentified_min_frames": 3,
     "recognition.create_unidentified_visits": True,
+    # Live streams: skip full analysis of unchanging frames when no vehicle is tracked (app/vision/motion.py).
+    "recognition.motion_gating": True,
     "recognition.ocr_engines": ["fast_plate_ocr", "rapidocr"],
     "recognition.enabled": True,  # Scenario J: AI can be switched off, manual mode remains
     "recognition.min_agreement": 0.6,  # share of valid reads (frames x engines) agreeing with the chosen plate
