@@ -1,4 +1,4 @@
-"""Negative-result experiment: Hungarian vs greedy association (see docs/TRACKING_EVALUATION.md). Not used by the app."""
+"""Negative-result experiment: Hungarian vs greedy association (see docs/TRACKING_EVALUATION.md). Not used by the app; needs scipy (pip install scipy), which is not a project dependency."""
 import sys, runpy, numpy as np
 sys.path.insert(0, "backend"); sys.path.insert(0, "scripts")
 from scipy.optimize import linear_sum_assignment
