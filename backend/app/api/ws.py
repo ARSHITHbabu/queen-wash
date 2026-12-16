@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
@@ -17,6 +18,7 @@ from app.services.auth_service import AuthService
 
 log = logging.getLogger(__name__)
 router = APIRouter()
+REVALIDATE_SECONDS = 30.0
 
 
 @router.websocket("/ws")
@@ -54,11 +56,21 @@ async def websocket(ws: WebSocket):
             await ws.send_text(msg)
 
     sender = asyncio.create_task(pump())
+    last_check = time.monotonic()
     try:
         while True:
             # Clients send "ping" keepalives; anything else is ignored.
             text = await ws.receive_text()
             if text == "ping":
+                # Re-validate the session at most every 30 s, so a logged-out, disabled or
+                # password-changed account stops receiving live data (audit L3).
+                if time.monotonic() - last_check >= REVALIDATE_SECONDS:
+                    last_check = time.monotonic()
+                    try:
+                        await run_in_threadpool(_auth)
+                    except AppError:
+                        await ws.close(code=4401)
+                        break
                 await ws.send_text('{"topic":"pong"}')
     except WebSocketDisconnect:
         pass

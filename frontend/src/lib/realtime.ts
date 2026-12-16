@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
+import { api } from "../api/client";
 
 export type LiveState = "connecting" | "live" | "offline";
 
@@ -73,7 +74,13 @@ export function connectLive(qc: QueryClient, setState: (s: LiveState) => void): 
     ws.onclose = (ev) => {
       window.clearInterval(pingTimer);
       setState("offline");
-      if (stopped || ev.code === 4401) return;
+      if (ev.code === 4401) {
+        // Session ended (logout elsewhere, password change, account disabled): a REST call gets the
+        // 401 and the normal unauthorized handler returns the user to the sign-in page.
+        void api.get("/auth/me").catch(() => undefined);
+        return;
+      }
+      if (stopped) return;
       retry += 1;
       retryTimer = window.setTimeout(open, Math.min(15000, 500 * 2 ** Math.min(retry, 5)));
     };

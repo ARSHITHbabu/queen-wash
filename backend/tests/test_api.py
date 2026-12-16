@@ -376,3 +376,23 @@ def test_image_decompression_bomb_is_refused_before_decoding():
     ok = io.BytesIO()
     Image.new("RGB", (640, 480)).save(ok, "JPEG")
     assert check_image_header(ok.getvalue()) == (640, 480)
+
+
+def test_websocket_closes_after_logout(client, monkeypatch):
+    from starlette.websockets import WebSocketDisconnect
+
+    from app.api import ws as ws_mod
+
+    monkeypatch.setattr(ws_mod, "REVALIDATE_SECONDS", 0.0)
+    login(client, "counter")
+    with client.websocket_connect("/api/v1/ws") as ws:
+        assert ws.receive_json()["topic"] == "hello"
+        ws.send_text("ping")
+        assert ws.receive_json()["topic"] == "pong"
+        other = TestClient(client.app)
+        other.cookies.update(client.cookies)
+        assert other.post("/api/v1/auth/logout", headers=H).status_code == 200
+        ws.send_text("ping")
+        with pytest.raises(WebSocketDisconnect) as e:
+            ws.receive_json()
+        assert e.value.code == 4401
