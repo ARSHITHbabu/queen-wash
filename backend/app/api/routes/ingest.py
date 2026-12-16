@@ -6,6 +6,8 @@ payload is overridden by the one bound to the API key.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, File, Header, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -54,6 +56,10 @@ def ingest_event(body: RecognitionEventIn, db: DB, x_api_key: str | None = Heade
     if body.method in (RecognitionMethod.MANUAL, RecognitionMethod.SIMULATED):
         body.method = RecognitionMethod.EXTERNAL_DEVICE
     body.job_id = None
+    # A device clock (or a leaked key) must not post events from the future: later genuine events
+    # would then look "late" and stop moving the vehicle (audit L4). Buffered past events are fine.
+    if body.captured_at > datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValidationFailed("captured_at is in the future; check the device clock (NTP)")
     for field in ("snapshot_media_id", "plate_crop_media_id"):
         mid = getattr(body, field)
         if mid is not None:

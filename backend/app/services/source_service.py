@@ -202,9 +202,14 @@ class SourceService:
 
     def heartbeat(self, source: InputSource, status: str | None = None, message: str | None = None) -> None:
         source.last_seen_at = utcnow()
-        new_status = status if status in SourceStatus.__members__ else SourceStatus.ONLINE
+        # A device may only report its health (ONLINE / ERROR), not DISABLED/IDLE (owner decisions),
+        # and only a healthy heartbeat clears the camera-down alert (audit L4).
+        new_status = status if status in (SourceStatus.ONLINE, SourceStatus.ERROR) else SourceStatus.ONLINE
+        if source.status == SourceStatus.DISABLED:
+            new_status = SourceStatus.DISABLED
         if source.status != new_status:
             source.status = new_status
             emit(self.db, "source.status", {"id": source.id, "status": new_status}, self.branch_id)
-        source.status_message = message
-        AlertService(self.db, self.branch_id).resolve_by_key(f"source-down:{source.id}")
+        source.status_message = (message or "")[:500] or None
+        if new_status == SourceStatus.ONLINE:
+            AlertService(self.db, self.branch_id).resolve_by_key(f"source-down:{source.id}")

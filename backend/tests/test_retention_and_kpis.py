@@ -157,3 +157,26 @@ def test_kpis_match_hand_computed_values(db, counter):
     assert k["utilisation"]["wash_line_pct"] == round(100 * 86 / 780, 1)  # 11.0
     # Visits outside the range are not counted.
     assert AnalyticsService(db, counter.branch_id).kpis(date(2026, 12, 11), date(2026, 12, 11))["arrivals"] == 0
+
+
+def test_passerby_plate_text_is_removed_after_the_retention_period(db, counter, sources):
+    from app.models import RecognitionEvent
+
+    old = RecognitionEvent(
+        branch_id=counter.branch_id, event_uid="t-passerby-1", source_id=sources["CAM-1"].id, source_role="ENTRY", event_type="PLATE", method="ANPR",
+        origin="AUTOMATIC", plate_raw="KL07ZZ9999", plate_canonical="KL07ZZ9999", captured_at=utcnow() - timedelta(days=40),
+        received_at=utcnow() - timedelta(days=40), processing_status="IGNORED", outcome="ignored KL07ZZ9999",
+    )
+    recent = RecognitionEvent(
+        branch_id=counter.branch_id, event_uid="t-passerby-2", source_id=sources["CAM-1"].id, source_role="ENTRY", event_type="PLATE", method="ANPR",
+        origin="AUTOMATIC", plate_raw="KL07ZZ8888", plate_canonical="KL07ZZ8888", captured_at=utcnow(), received_at=utcnow(), processing_status="IGNORED",
+    )
+    db.add_all([old, recent])
+    db.commit()
+    res = RetentionService(db, counter.branch_id).run()  # default unregistered_read_days = 30
+    db.commit()
+    db.refresh(old)
+    db.refresh(recent)
+    assert res["passerby_plates"] == 1
+    assert old.plate_raw is None and old.plate_canonical is None and "KL07ZZ9999" not in (old.outcome or "")
+    assert recent.plate_canonical == "KL07ZZ8888"

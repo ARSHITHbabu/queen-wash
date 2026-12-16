@@ -187,3 +187,22 @@ def test_whatsapp_provider_classifies_network_errors(monkeypatch):
     assert not r.ok and r.ambiguous  # may have been sent: staff decide
     monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(503, text="unavailable"))
     assert prov.send_template(**kw).ambiguous
+
+
+def test_erasure_removes_phone_from_status_payloads_and_unmatched_replies(db, counter, owner):
+    import json
+
+    from app.models import InboundMessage, NotificationEvent
+
+    c, v = _ready_visit(db, counter)
+    NotificationService(db, owner).dispatch_due()
+    db.commit()
+    (n,) = _ready_msgs(db)
+    db.add(NotificationEvent(branch_id=c.branch_id, notification_id=n.id, status="DELIVERED", detail="webhook", payload={"recipient_id": "919847012345"}))
+    db.add(InboundMessage(branch_id=c.branch_id, provider_message_id="x-unmatched", from_phone=c.phone, body="who is this?", matched_customer_id=None))
+    db.commit()
+    CustomerService(db, owner).anonymise(c.id, "customer request")
+    db.commit()
+    payloads = json.dumps([e.payload for e in db.scalars(select(NotificationEvent))])
+    assert "9847012345" not in payloads
+    assert all(m.from_phone is None for m in db.scalars(select(InboundMessage)))

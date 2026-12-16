@@ -64,10 +64,27 @@ class RetentionService:
                 if mf and mf.deleted_at is None:
                     self._delete_media(mf)
                     unregistered += 1
+        # Plate text of reads that never became part of a visit and match no registered vehicle
+        # (passers-by, ignored/duplicate detections) is removed on the same schedule as their
+        # images (audit M5). Plates on visits are business records: kept (legal decision pending).
+        passerby = 0
+        for ev in self.db.scalars(
+            select(RecognitionEvent).where(
+                RecognitionEvent.branch_id == self.branch_id,
+                RecognitionEvent.received_at < cutoff,
+                RecognitionEvent.visit_id.is_(None),
+                RecognitionEvent.matched_vehicle_id.is_(None),
+                or_(RecognitionEvent.plate_raw.is_not(None), RecognitionEvent.plate_canonical.is_not(None), RecognitionEvent.corrected_plate.is_not(None)),
+            )
+        ):
+            ev.plate_raw = ev.plate_canonical = ev.plate_display = ev.corrected_plate = None
+            ev.plate_candidates = ev.alternatives = None
+            ev.outcome = "[plate text removed by retention]"
+            passerby += 1
         pr = self.db.execute(delete(PlateRead).where(PlateRead.branch_id == self.branch_id, PlateRead.created_at < cutoff)).rowcount or 0
         sessions = self.db.execute(delete(UserSession).where(UserSession.expires_at < now - timedelta(days=7))).rowcount or 0
         inactive = CustomerService(self.db, Actor.system(self.branch_id, "retention")).purge_inactive(int(self.settings.get("retention.inactive_customer_years")))
-        result = {"media_expired": storage_deleted, "unregistered_images": unregistered, "frame_reads": pr, "sessions": sessions, "inactive_customers_erased": inactive}
+        result = {"media_expired": storage_deleted, "unregistered_images": unregistered, "passerby_plates": passerby, "frame_reads": pr, "sessions": sessions, "inactive_customers_erased": inactive}
         if any(result.values()):
             log.info("retention run: %s", result)
         return result

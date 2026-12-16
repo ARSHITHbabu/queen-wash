@@ -155,6 +155,15 @@ def test_external_ingest_with_api_key(client):
     r3 = anon.post("/api/v1/ingest/events", json=forged, headers={"X-API-Key": key})
     assert r3.status_code == 200, r3.text
     assert r3.json()["processing_status"] != "APPLIED"
+    from datetime import timedelta
+
+    future = {**ev, "event_uid": "edge-0004", "captured_at": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat()}
+    assert anon.post("/api/v1/ingest/events", json=future, headers={"X-API-Key": key}).status_code == 422
+    # Heartbeats cannot disable/idle a source; only health statuses are accepted.
+    anon.post("/api/v1/ingest/heartbeat", json={"status": "DISABLED"}, headers={"X-API-Key": key})
+    login(client, "owner")
+    edge = next(x for x in client.get("/api/v1/sources").json() if x["code"] == "EDGE-1")
+    assert edge["status"] == "ONLINE"
 
 
 def test_media_requires_auth_and_rejects_fake_images(client):

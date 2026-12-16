@@ -31,6 +31,7 @@ from app.models import (
     Customer,
     InboundMessage,
     Notification,
+    NotificationEvent,
     Vehicle,
     VehicleOwnership,
     Visit,
@@ -249,6 +250,7 @@ class CustomerService:
             return c
         old = {"name_present": bool(c.name), "phone_present": bool(c.phone)}  # never the values themselves
         self._record_consent(c, ConsentAction.WITHDRAW, ConsentMethod.ANONYMISATION)
+        phone_before = c.phone
         c.name, c.phone, c.notes = None, None, None
         c.whatsapp_consent = False
         c.marketing_consent = False
@@ -262,7 +264,17 @@ class CustomerService:
             n.to_phone = None
             n.rendered_body = "[removed on customer data erasure]"
             n.params = []
-        for m in self.db.scalars(select(InboundMessage).where(InboundMessage.matched_customer_id == c.id)):
+        notif_ids = list(
+            self.db.scalars(select(Notification.id).where(Notification.customer_id == c.id))
+        )
+        if notif_ids:
+            # Provider status payloads carry the recipient's number (WhatsApp `recipient_id`).
+            for ev in self.db.scalars(select(NotificationEvent).where(NotificationEvent.notification_id.in_(notif_ids))):
+                ev.payload, ev.detail = None, ("[removed on customer data erasure]" if ev.detail else None)
+        inbound = InboundMessage.matched_customer_id == c.id
+        if phone_before:
+            inbound = or_(inbound, InboundMessage.from_phone == phone_before)  # also replies never matched to the record
+        for m in self.db.scalars(select(InboundMessage).where(InboundMessage.branch_id == self.branch_id, inbound)):
             m.from_phone, m.body = None, "[removed]"
         redacted = audit_service.redact_personal_data(self.db, self.branch_id, "customer", c.id)
         audit_service.record(self.db, self.actor, "customer.anonymise", "customer", c.id, old=old, new={"anonymised": True, "audit_rows_redacted": redacted}, reason=reason)
