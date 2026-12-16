@@ -182,3 +182,12 @@ def test_defaults_ship_only_commercially_cleared_models_and_strict_policy():
     assert LICENCES[plate_licence_key(DEFAULT_MODELS["plate_detector"])]["commercial"].startswith("cleared")
     assert LICENCES[plate_licence_key("yolo-v9-t-640-license-plate-end2end")]["commercial"].startswith("NOT CLEARED")
     assert DEFAULTS["recognition.uncorroborated_threshold"] == 1.0
+
+
+def test_strict_mode_rejects_single_engine_reads_even_at_confidence_one():
+    from app.domain.recognition_policy import AcceptancePolicy, decide
+
+    strict = AcceptancePolicy(uncorroborated_threshold=1.0)
+    single = decide(confident_format=True, confidence=1.0, agreement=None, support=1, manual=False, policy=strict)
+    both = decide(confident_format=True, confidence=0.9, agreement=None, support=2, manual=False, policy=strict)
+    assert not single.accepted and both.accepted

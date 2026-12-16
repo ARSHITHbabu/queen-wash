@@ -1,0 +1,1573 @@
+{
+  "generated_at": "2026-12-16T15:40:32.165751+00:00",
+  "split_rule": "sha256('qw-split-v1:'+group) % 100 < 40 -> calibration, else test",
+  "items_total": 858,
+  "items_excluded_non_indian_or_invalid_label": 11,
+  "split_sizes": {
+    "calibration": 360,
+    "test": 487
+  },
+  "groups": {
+    "calibration": 214,
+    "test": 297
+  },
+  "group_overlap_between_splits": 0,
+  "configs": {
+    "current": {
+      "meta": {
+        "config": "current",
+        "models": {
+          "vehicle_detector": "yolox_s",
+          "plate_detector": "yolo-v9-t-640-license-plate-end2end",
+          "ocr_model": "cct-s-v2-global-model"
+        },
+        "threads": 4,
+        "model_load_seconds": 1.66,
+        "machine": "Windows-11-10.0.26300-SP0",
+        "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "started": "2026-12-16T14:46:49.863774+00:00"
+      },
+      "calibrated_policy": {
+        "name": "calibrated on calibration split",
+        "threshold": 0.95,
+        "min_support": 2,
+        "uncorroborated": 0.97,
+        "min_char": null,
+        "format_gate": true
+      },
+      "results": {
+        "current (pre-audit) policy | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.7833,
+          "exact_any_read": 0.4306,
+          "exact_top_read": 0.3833,
+          "mean_char_accuracy": 0.6052,
+          "auto_accept_correct": 136,
+          "auto_accept_rate": 0.3778,
+          "auto_accept_rate_95ci": [
+            0.3292,
+            0.4289
+          ],
+          "wrong_accepts": 12,
+          "wrong_accept_per_image": 0.03333,
+          "wrong_accept_95_upper": 0.05345,
+          "unverifiable_accepts": 21,
+          "review_rate": 0.3417,
+          "no_read_rate": 0.2222,
+          "pipeline_ms_median": 1139.8,
+          "pipeline_ms_p95": 3025.1,
+          "decode_ms_median": 113.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4306,
+              "auto_accept_rate": 0.3778,
+              "wrong_accepts": 12,
+              "unverifiable_accepts": 21,
+              "review_rate": 0.3417,
+              "pipeline_ms_median": 1139.8
+            }
+          }
+        },
+        "current (pre-audit) policy | test": {
+          "n": 487,
+          "plate_found_rate": 0.7782,
+          "exact_any_read": 0.4292,
+          "exact_top_read": 0.3943,
+          "mean_char_accuracy": 0.6016,
+          "auto_accept_correct": 179,
+          "auto_accept_rate": 0.3676,
+          "auto_accept_rate_95ci": [
+            0.3259,
+            0.4113
+          ],
+          "wrong_accepts": 23,
+          "wrong_accept_per_image": 0.04723,
+          "wrong_accept_95_upper": 0.06625,
+          "unverifiable_accepts": 24,
+          "review_rate": 0.3409,
+          "no_read_rate": 0.2279,
+          "pipeline_ms_median": 1088.6,
+          "pipeline_ms_p95": 2865.2,
+          "decode_ms_median": 116.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4292,
+              "auto_accept_rate": 0.3676,
+              "wrong_accepts": 23,
+              "unverifiable_accepts": 24,
+              "review_rate": 0.3409,
+              "pipeline_ms_median": 1088.6
+            }
+          },
+          "wrong_accept_examples": [
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (112).jpg",
+              "label": "AP39NA6326",
+              "accepted": [
+                "AP39NA63"
+              ],
+              "wrong": [
+                "AP39NA63"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (129).jpg",
+              "label": "AP28AW3712",
+              "accepted": [
+                "AP28AW3712",
+                "AP28AW712",
+                "AP39BR6267"
+              ],
+              "wrong": [
+                "AP28AW712"
+              ],
+              "unverifiable": [
+                "AP39BR6267"
+              ]
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (156).jpg",
+              "label": "AP39CR6683",
+              "accepted": [
+                "AP39CR66"
+              ],
+              "wrong": [
+                "AP39CR66"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (181).jpg",
+              "label": "AP07BT8675",
+              "accepted": [
+                "AP07BT867",
+                "AP07BT8675"
+              ],
+              "wrong": [
+                "AP07BT867"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (23).jpg",
+              "label": "AP07CS1434",
+              "accepted": [
+                "AP07CS1431"
+              ],
+              "wrong": [
+                "AP07CS1431"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (243).jpg",
+              "label": "AP39CD1876",
+              "accepted": [
+                "AR39CD1876"
+              ],
+              "wrong": [
+                "AR39CD1876"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (268).jpg",
+              "label": "AP07DL1976",
+              "accepted": [
+                "AP07DL19",
+                "AP07DL1976"
+              ],
+              "wrong": [
+                "AP07DL19"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (444).jpg",
+              "label": "AP07AU2130",
+              "accepted": [
+                "AP07AU1302"
+              ],
+              "wrong": [
+                "AP07AU1302"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (455).jpg",
+              "label": "AP07AZ5506",
+              "accepted": [
+                "AP075506"
+              ],
+              "wrong": [
+                "AP075506"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (512).jpg",
+              "label": "AP27BG0552",
+              "accepted": [
+                "AP27BG055"
+              ],
+              "wrong": [
+                "AP27BG055"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (514).jpg",
+              "label": "AP16CS0533",
+              "accepted": [
+                "AP16CS9533"
+              ],
+              "wrong": [
+                "AP16CS9533"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (516).jpg",
+              "label": "AP16DA8035",
+              "accepted": [
+                "AP16DA833"
+              ],
+              "wrong": [
+                "AP16DA833"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (531).jpg",
+              "label": "TS28D8281",
+              "accepted": [
+                "TS280828"
+              ],
+              "wrong": [
+                "TS280828"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (593).jpg",
+              "label": "AP27BD3013",
+              "accepted": [
+                "AP27BP3013"
+              ],
+              "wrong": [
+                "AP27BP3013"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (600).jpg",
+              "label": "AP39BY8856",
+              "accepted": [
+                "AP39BY8656"
+              ],
+              "wrong": [
+                "AP39BY8656"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (621).jpg",
+              "label": "AP27AY6602",
+              "accepted": [
+                "AP27AY660"
+              ],
+              "wrong": [
+                "AP27AY660"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (666).jpg",
+              "label": "AP07BJ0544",
+              "accepted": [
+                "AP07BJJ0544"
+              ],
+              "wrong": [
+                "AP07BJJ0544"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (693).jpg",
+              "label": "TS08D6526",
+              "accepted": [
+                "TS08N6526"
+              ],
+              "wrong": [
+                "TS08N6526"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (724).jpg",
+              "label": "AP07CZ2306",
+              "accepted": [
+                "AP07CZ230"
+              ],
+              "wrong": [
+                "AP07CZ230"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (787).jpg",
+              "label": "AP37CW1676",
+              "accepted": [
+                "AP37CH1676"
+              ],
+              "wrong": [
+                "AP37CH1676"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (797).jpg",
+              "label": "AP39HX0140",
+              "accepted": [
+                "AP39HX014"
+              ],
+              "wrong": [
+                "AP39HX014"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (809).jpg",
+              "label": "AP07DF7624",
+              "accepted": [
+                "AP07DF7624",
+                "AP07F7624"
+              ],
+              "wrong": [
+                "AP07F7624"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (810).jpg",
+              "label": "AP39HS8064",
+              "accepted": [
+                "AP398064",
+                "AP39HS8064"
+              ],
+              "wrong": [
+                "AP398064"
+              ],
+              "unverifiable": []
+            }
+          ]
+        },
+        "pre-audit thresholds + format gate | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.7833,
+          "exact_any_read": 0.4306,
+          "exact_top_read": 0.3833,
+          "mean_char_accuracy": 0.6052,
+          "auto_accept_correct": 136,
+          "auto_accept_rate": 0.3778,
+          "auto_accept_rate_95ci": [
+            0.3292,
+            0.4289
+          ],
+          "wrong_accepts": 0,
+          "wrong_accept_per_image": 0.0,
+          "wrong_accept_95_upper": 0.00829,
+          "unverifiable_accepts": 18,
+          "review_rate": 0.3778,
+          "no_read_rate": 0.2222,
+          "pipeline_ms_median": 1139.8,
+          "pipeline_ms_p95": 3025.1,
+          "decode_ms_median": 113.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4306,
+              "auto_accept_rate": 0.3778,
+              "wrong_accepts": 0,
+              "unverifiable_accepts": 18,
+              "review_rate": 0.3778,
+              "pipeline_ms_median": 1139.8
+            }
+          }
+        },
+        "pre-audit thresholds + format gate | test": {
+          "n": 487,
+          "plate_found_rate": 0.7782,
+          "exact_any_read": 0.4292,
+          "exact_top_read": 0.3943,
+          "mean_char_accuracy": 0.6016,
+          "auto_accept_correct": 175,
+          "auto_accept_rate": 0.3593,
+          "auto_accept_rate_95ci": [
+            0.318,
+            0.4029
+          ],
+          "wrong_accepts": 10,
+          "wrong_accept_per_image": 0.02053,
+          "wrong_accept_95_upper": 0.03458,
+          "unverifiable_accepts": 18,
+          "review_rate": 0.3778,
+          "no_read_rate": 0.2279,
+          "pipeline_ms_median": 1088.6,
+          "pipeline_ms_p95": 2865.2,
+          "decode_ms_median": 116.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4292,
+              "auto_accept_rate": 0.3593,
+              "wrong_accepts": 10,
+              "unverifiable_accepts": 18,
+              "review_rate": 0.3778,
+              "pipeline_ms_median": 1088.6
+            }
+          },
+          "wrong_accept_examples": [
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (23).jpg",
+              "label": "AP07CS1434",
+              "accepted": [
+                "AP07CS1431"
+              ],
+              "wrong": [
+                "AP07CS1431"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (243).jpg",
+              "label": "AP39CD1876",
+              "accepted": [
+                "AR39CD1876"
+              ],
+              "wrong": [
+                "AR39CD1876"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (444).jpg",
+              "label": "AP07AU2130",
+              "accepted": [
+                "AP07AU1302"
+              ],
+              "wrong": [
+                "AP07AU1302"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (514).jpg",
+              "label": "AP16CS0533",
+              "accepted": [
+                "AP16CS9533"
+              ],
+              "wrong": [
+                "AP16CS9533"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (593).jpg",
+              "label": "AP27BD3013",
+              "accepted": [
+                "AP27BP3013"
+              ],
+              "wrong": [
+                "AP27BP3013"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (600).jpg",
+              "label": "AP39BY8856",
+              "accepted": [
+                "AP39BY8656"
+              ],
+              "wrong": [
+                "AP39BY8656"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (666).jpg",
+              "label": "AP07BJ0544",
+              "accepted": [
+                "AP07BJJ0544"
+              ],
+              "wrong": [
+                "AP07BJJ0544"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (693).jpg",
+              "label": "TS08D6526",
+              "accepted": [
+                "TS08N6526"
+              ],
+              "wrong": [
+                "TS08N6526"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (787).jpg",
+              "label": "AP37CW1676",
+              "accepted": [
+                "AP37CH1676"
+              ],
+              "wrong": [
+                "AP37CH1676"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (809).jpg",
+              "label": "AP07DF7624",
+              "accepted": [
+                "AP07DF7624",
+                "AP07F7624"
+              ],
+              "wrong": [
+                "AP07F7624"
+              ],
+              "unverifiable": []
+            }
+          ]
+        },
+        "calibrated on calibration split | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.7833,
+          "exact_any_read": 0.4306,
+          "exact_top_read": 0.3833,
+          "mean_char_accuracy": 0.6052,
+          "auto_accept_correct": 136,
+          "auto_accept_rate": 0.3778,
+          "auto_accept_rate_95ci": [
+            0.3292,
+            0.4289
+          ],
+          "wrong_accepts": 0,
+          "wrong_accept_per_image": 0.0,
+          "wrong_accept_95_upper": 0.00829,
+          "unverifiable_accepts": 17,
+          "review_rate": 0.3806,
+          "no_read_rate": 0.2222,
+          "pipeline_ms_median": 1139.8,
+          "pipeline_ms_p95": 3025.1,
+          "decode_ms_median": 113.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4306,
+              "auto_accept_rate": 0.3778,
+              "wrong_accepts": 0,
+              "unverifiable_accepts": 17,
+              "review_rate": 0.3806,
+              "pipeline_ms_median": 1139.8
+            }
+          }
+        },
+        "calibrated on calibration split | test": {
+          "n": 487,
+          "plate_found_rate": 0.7782,
+          "exact_any_read": 0.4292,
+          "exact_top_read": 0.3943,
+          "mean_char_accuracy": 0.6016,
+          "auto_accept_correct": 174,
+          "auto_accept_rate": 0.3573,
+          "auto_accept_rate_95ci": [
+            0.316,
+            0.4008
+          ],
+          "wrong_accepts": 10,
+          "wrong_accept_per_image": 0.02053,
+          "wrong_accept_95_upper": 0.03458,
+          "unverifiable_accepts": 18,
+          "review_rate": 0.3799,
+          "no_read_rate": 0.2279,
+          "pipeline_ms_median": 1088.6,
+          "pipeline_ms_p95": 2865.2,
+          "decode_ms_median": 116.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4292,
+              "auto_accept_rate": 0.3573,
+              "wrong_accepts": 10,
+              "unverifiable_accepts": 18,
+              "review_rate": 0.3799,
+              "pipeline_ms_median": 1088.6
+            }
+          },
+          "wrong_accept_examples": [
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (23).jpg",
+              "label": "AP07CS1434",
+              "accepted": [
+                "AP07CS1431"
+              ],
+              "wrong": [
+                "AP07CS1431"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (243).jpg",
+              "label": "AP39CD1876",
+              "accepted": [
+                "AR39CD1876"
+              ],
+              "wrong": [
+                "AR39CD1876"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (444).jpg",
+              "label": "AP07AU2130",
+              "accepted": [
+                "AP07AU1302"
+              ],
+              "wrong": [
+                "AP07AU1302"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (514).jpg",
+              "label": "AP16CS0533",
+              "accepted": [
+                "AP16CS9533"
+              ],
+              "wrong": [
+                "AP16CS9533"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (593).jpg",
+              "label": "AP27BD3013",
+              "accepted": [
+                "AP27BP3013"
+              ],
+              "wrong": [
+                "AP27BP3013"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (600).jpg",
+              "label": "AP39BY8856",
+              "accepted": [
+                "AP39BY8656"
+              ],
+              "wrong": [
+                "AP39BY8656"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (666).jpg",
+              "label": "AP07BJ0544",
+              "accepted": [
+                "AP07BJJ0544"
+              ],
+              "wrong": [
+                "AP07BJJ0544"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (693).jpg",
+              "label": "TS08D6526",
+              "accepted": [
+                "TS08N6526"
+              ],
+              "wrong": [
+                "TS08N6526"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (787).jpg",
+              "label": "AP37CW1676",
+              "accepted": [
+                "AP37CH1676"
+              ],
+              "wrong": [
+                "AP37CH1676"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (809).jpg",
+              "label": "AP07DF7624",
+              "accepted": [
+                "AP07DF7624",
+                "AP07F7624"
+              ],
+              "wrong": [
+                "AP07F7624"
+              ],
+              "unverifiable": []
+            }
+          ]
+        }
+      },
+      "calibration_grid_top10": [
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 136,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 18,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 136,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 18,
+          "n": 360
+        },
+        {
+          "threshold": 0.9,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 136,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 18,
+          "n": 360
+        },
+        {
+          "threshold": 0.93,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 136,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.95,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 136,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 135,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 135,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.9,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 135,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.93,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 135,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        },
+        {
+          "threshold": 0.95,
+          "min_support": 2,
+          "uncorroborated": 0.97,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 135,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 17,
+          "n": 360
+        }
+      ]
+    },
+    "tinylens_small": {
+      "meta": {
+        "config": "tinylens_small",
+        "models": {
+          "vehicle_detector": "yolox_s",
+          "plate_detector": "tinylens-license-plate-detector-small",
+          "ocr_model": "cct-s-v2-global-model"
+        },
+        "threads": 4,
+        "model_load_seconds": 3.07,
+        "machine": "Windows-11-10.0.26300-SP0",
+        "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "started": "2026-12-16T15:07:33.696891+00:00"
+      },
+      "calibrated_policy": {
+        "name": "calibrated on calibration split",
+        "threshold": 0.95,
+        "min_support": 2,
+        "uncorroborated": 1.01,
+        "min_char": 0.6,
+        "format_gate": true
+      },
+      "results": {
+        "current (pre-audit) policy | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.8639,
+          "exact_any_read": 0.4778,
+          "exact_top_read": 0.4222,
+          "mean_char_accuracy": 0.6735,
+          "auto_accept_correct": 135,
+          "auto_accept_rate": 0.375,
+          "auto_accept_rate_95ci": [
+            0.3266,
+            0.4261
+          ],
+          "wrong_accepts": 16,
+          "wrong_accept_per_image": 0.04444,
+          "wrong_accept_95_upper": 0.06672,
+          "unverifiable_accepts": 20,
+          "review_rate": 0.4083,
+          "no_read_rate": 0.15,
+          "pipeline_ms_median": 1764.2,
+          "pipeline_ms_p95": 5510.6,
+          "decode_ms_median": 172.2,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4778,
+              "auto_accept_rate": 0.375,
+              "wrong_accepts": 16,
+              "unverifiable_accepts": 20,
+              "review_rate": 0.4083,
+              "pipeline_ms_median": 1764.2
+            }
+          }
+        },
+        "current (pre-audit) policy | test": {
+          "n": 487,
+          "plate_found_rate": 0.8522,
+          "exact_any_read": 0.4497,
+          "exact_top_read": 0.3963,
+          "mean_char_accuracy": 0.651,
+          "auto_accept_correct": 181,
+          "auto_accept_rate": 0.3717,
+          "auto_accept_rate_95ci": [
+            0.3299,
+            0.4154
+          ],
+          "wrong_accepts": 29,
+          "wrong_accept_per_image": 0.05955,
+          "wrong_accept_95_upper": 0.08031,
+          "unverifiable_accepts": 28,
+          "review_rate": 0.3881,
+          "no_read_rate": 0.1602,
+          "pipeline_ms_median": 1733.5,
+          "pipeline_ms_p95": 4434.7,
+          "decode_ms_median": 169.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4497,
+              "auto_accept_rate": 0.3717,
+              "wrong_accepts": 29,
+              "unverifiable_accepts": 28,
+              "review_rate": 0.3881,
+              "pipeline_ms_median": 1733.5
+            }
+          },
+          "wrong_accept_examples": [
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (129).jpg",
+              "label": "AP28AW3712",
+              "accepted": [
+                "AP28AW3712",
+                "AP28AW712",
+                "AP39BR6267"
+              ],
+              "wrong": [
+                "AP28AW712"
+              ],
+              "unverifiable": [
+                "AP39BR6267"
+              ]
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (156).jpg",
+              "label": "AP39CR6683",
+              "accepted": [
+                "AP39CR66"
+              ],
+              "wrong": [
+                "AP39CR66"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (181).jpg",
+              "label": "AP07BT8675",
+              "accepted": [
+                "AP07BT867",
+                "AP07BT8675"
+              ],
+              "wrong": [
+                "AP07BT867"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (23).jpg",
+              "label": "AP07CS1434",
+              "accepted": [
+                "AP07CS1431"
+              ],
+              "wrong": [
+                "AP07CS1431"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (243).jpg",
+              "label": "AP39CD1876",
+              "accepted": [
+                "AR39CD1876"
+              ],
+              "wrong": [
+                "AR39CD1876"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (272).jpg",
+              "label": "AP39SW0661",
+              "accepted": [
+                "AP39SH0661"
+              ],
+              "wrong": [
+                "AP39SH0661"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (28).jpg",
+              "label": "AP16EY6379",
+              "accepted": [
+                "AP16EY637"
+              ],
+              "wrong": [
+                "AP16EY637"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (293).jpg",
+              "label": "AP27AY8878",
+              "accepted": [
+                "AP27Y887"
+              ],
+              "wrong": [
+                "AP27Y887"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (367).jpg",
+              "label": "AP39EW8360",
+              "accepted": [
+                "AP39EW836"
+              ],
+              "wrong": [
+                "AP39EW836"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (444).jpg",
+              "label": "AP07AU2130",
+              "accepted": [
+                "AP07AU1302"
+              ],
+              "wrong": [
+                "AP07AU1302"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (455).jpg",
+              "label": "AP07AZ5506",
+              "accepted": [
+                "AP075506"
+              ],
+              "wrong": [
+                "AP075506"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (51).jpg",
+              "label": "AP40CN7064",
+              "accepted": [
+                "AP04UCN7064"
+              ],
+              "wrong": [
+                "AP04UCN7064"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (512).jpg",
+              "label": "AP27BG0552",
+              "accepted": [
+                "AP27BG05"
+              ],
+              "wrong": [
+                "AP27BG05"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (514).jpg",
+              "label": "AP16CS0533",
+              "accepted": [
+                "AP16CS9533"
+              ],
+              "wrong": [
+                "AP16CS9533"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (516).jpg",
+              "label": "AP16DA8035",
+              "accepted": [
+                "AP16DA803"
+              ],
+              "wrong": [
+                "AP16DA803"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (546).jpg",
+              "label": "AP23S5742",
+              "accepted": [
+                "AP235742"
+              ],
+              "wrong": [
+                "AP235742"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (557).jpg",
+              "label": "AP27AT1297",
+              "accepted": [
+                "AP27AT297"
+              ],
+              "wrong": [
+                "AP27AT297"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (593).jpg",
+              "label": "AP27BD3013",
+              "accepted": [
+                "AP27BP3013"
+              ],
+              "wrong": [
+                "AP27BP3013"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (596).jpg",
+              "label": "AP07BN4554",
+              "accepted": [
+                "AP07BN455",
+                "AP07BN4554"
+              ],
+              "wrong": [
+                "AP07BN455"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (621).jpg",
+              "label": "AP27AY6602",
+              "accepted": [
+                "AP27AY660"
+              ],
+              "wrong": [
+                "AP27AY660"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (651).jpg",
+              "label": "AP39RV3259",
+              "accepted": [
+                "AP39RV325"
+              ],
+              "wrong": [
+                "AP39RV325"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (666).jpg",
+              "label": "AP07BJ0544",
+              "accepted": [
+                "AP07BJJ0544"
+              ],
+              "wrong": [
+                "AP07BJJ0544"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (724).jpg",
+              "label": "AP07CZ2306",
+              "accepted": [
+                "AP07CZ236"
+              ],
+              "wrong": [
+                "AP07CZ236"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (754).jpg",
+              "label": "AP39FF3282",
+              "accepted": [
+                "AP39FF328"
+              ],
+              "wrong": [
+                "AP39FF328"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (787).jpg",
+              "label": "AP37CW1676",
+              "accepted": [
+                "AP37CH1676"
+              ],
+              "wrong": [
+                "AP37CH1676"
+              ],
+              "unverifiable": []
+            }
+          ]
+        },
+        "pre-audit thresholds + format gate | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.8639,
+          "exact_any_read": 0.4778,
+          "exact_top_read": 0.4222,
+          "mean_char_accuracy": 0.6735,
+          "auto_accept_correct": 135,
+          "auto_accept_rate": 0.375,
+          "auto_accept_rate_95ci": [
+            0.3266,
+            0.4261
+          ],
+          "wrong_accepts": 3,
+          "wrong_accept_per_image": 0.00833,
+          "wrong_accept_95_upper": 0.0214,
+          "unverifiable_accepts": 17,
+          "review_rate": 0.4472,
+          "no_read_rate": 0.15,
+          "pipeline_ms_median": 1764.2,
+          "pipeline_ms_p95": 5510.6,
+          "decode_ms_median": 172.2,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4778,
+              "auto_accept_rate": 0.375,
+              "wrong_accepts": 3,
+              "unverifiable_accepts": 17,
+              "review_rate": 0.4472,
+              "pipeline_ms_median": 1764.2
+            }
+          }
+        },
+        "pre-audit thresholds + format gate | test": {
+          "n": 487,
+          "plate_found_rate": 0.8522,
+          "exact_any_read": 0.4497,
+          "exact_top_read": 0.3963,
+          "mean_char_accuracy": 0.651,
+          "auto_accept_correct": 179,
+          "auto_accept_rate": 0.3676,
+          "auto_accept_rate_95ci": [
+            0.3259,
+            0.4113
+          ],
+          "wrong_accepts": 10,
+          "wrong_accept_per_image": 0.02053,
+          "wrong_accept_95_upper": 0.03458,
+          "unverifiable_accepts": 18,
+          "review_rate": 0.4374,
+          "no_read_rate": 0.1602,
+          "pipeline_ms_median": 1733.5,
+          "pipeline_ms_p95": 4434.7,
+          "decode_ms_median": 169.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4497,
+              "auto_accept_rate": 0.3676,
+              "wrong_accepts": 10,
+              "unverifiable_accepts": 18,
+              "review_rate": 0.4374,
+              "pipeline_ms_median": 1733.5
+            }
+          },
+          "wrong_accept_examples": [
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (23).jpg",
+              "label": "AP07CS1434",
+              "accepted": [
+                "AP07CS1431"
+              ],
+              "wrong": [
+                "AP07CS1431"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (243).jpg",
+              "label": "AP39CD1876",
+              "accepted": [
+                "AR39CD1876"
+              ],
+              "wrong": [
+                "AR39CD1876"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (272).jpg",
+              "label": "AP39SW0661",
+              "accepted": [
+                "AP39SH0661"
+              ],
+              "wrong": [
+                "AP39SH0661"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (444).jpg",
+              "label": "AP07AU2130",
+              "accepted": [
+                "AP07AU1302"
+              ],
+              "wrong": [
+                "AP07AU1302"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (51).jpg",
+              "label": "AP40CN7064",
+              "accepted": [
+                "AP04UCN7064"
+              ],
+              "wrong": [
+                "AP04UCN7064"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (514).jpg",
+              "label": "AP16CS0533",
+              "accepted": [
+                "AP16CS9533"
+              ],
+              "wrong": [
+                "AP16CS9533"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (593).jpg",
+              "label": "AP27BD3013",
+              "accepted": [
+                "AP27BP3013"
+              ],
+              "wrong": [
+                "AP27BP3013"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (666).jpg",
+              "label": "AP07BJ0544",
+              "accepted": [
+                "AP07BJJ0544"
+              ],
+              "wrong": [
+                "AP07BJJ0544"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (787).jpg",
+              "label": "AP37CW1676",
+              "accepted": [
+                "AP37CH1676"
+              ],
+              "wrong": [
+                "AP37CH1676"
+              ],
+              "unverifiable": []
+            },
+            {
+              "id": "bapatla_zenodo/raw/extracted/images/y (809).jpg",
+              "label": "AP07DF7624",
+              "accepted": [
+                "AP07DF7624",
+                "AP07F7624"
+              ],
+              "wrong": [
+                "AP07F7624"
+              ],
+              "unverifiable": []
+            }
+          ]
+        },
+        "calibrated on calibration split | calibration": {
+          "n": 360,
+          "plate_found_rate": 0.8639,
+          "exact_any_read": 0.4778,
+          "exact_top_read": 0.4222,
+          "mean_char_accuracy": 0.6735,
+          "auto_accept_correct": 16,
+          "auto_accept_rate": 0.0444,
+          "auto_accept_rate_95ci": [
+            0.0275,
+            0.071
+          ],
+          "wrong_accepts": 0,
+          "wrong_accept_per_image": 0.0,
+          "wrong_accept_95_upper": 0.00829,
+          "unverifiable_accepts": 2,
+          "review_rate": 0.8028,
+          "no_read_rate": 0.15,
+          "pipeline_ms_median": 1764.2,
+          "pipeline_ms_p95": 5510.6,
+          "decode_ms_median": 172.2,
+          "by_subset": {
+            "captured_phone": {
+              "n": 360,
+              "exact_any_read": 0.4778,
+              "auto_accept_rate": 0.0444,
+              "wrong_accepts": 0,
+              "unverifiable_accepts": 2,
+              "review_rate": 0.8028,
+              "pipeline_ms_median": 1764.2
+            }
+          }
+        },
+        "calibrated on calibration split | test": {
+          "n": 487,
+          "plate_found_rate": 0.8522,
+          "exact_any_read": 0.4497,
+          "exact_top_read": 0.3963,
+          "mean_char_accuracy": 0.651,
+          "auto_accept_correct": 17,
+          "auto_accept_rate": 0.0349,
+          "auto_accept_rate_95ci": [
+            0.0219,
+            0.0552
+          ],
+          "wrong_accepts": 0,
+          "wrong_accept_per_image": 0.0,
+          "wrong_accept_95_upper": 0.00613,
+          "unverifiable_accepts": 1,
+          "review_rate": 0.8029,
+          "no_read_rate": 0.1602,
+          "pipeline_ms_median": 1733.5,
+          "pipeline_ms_p95": 4434.7,
+          "decode_ms_median": 169.5,
+          "by_subset": {
+            "captured_phone": {
+              "n": 487,
+              "exact_any_read": 0.4497,
+              "auto_accept_rate": 0.0349,
+              "wrong_accepts": 0,
+              "unverifiable_accepts": 1,
+              "review_rate": 0.8029,
+              "pipeline_ms_median": 1733.5
+            }
+          },
+          "wrong_accept_examples": []
+        }
+      },
+      "calibration_grid_top10": [
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": null,
+          "format_gate": false,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.5,
+          "format_gate": false,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.6,
+          "format_gate": false,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.8,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.6,
+          "format_gate": true,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": null,
+          "format_gate": false,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": null,
+          "format_gate": true,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.5,
+          "format_gate": false,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        },
+        {
+          "threshold": 0.85,
+          "min_support": 2,
+          "uncorroborated": 1.01,
+          "min_char": 0.5,
+          "format_gate": true,
+          "auto_accept_correct": 16,
+          "wrong_accepts": 0,
+          "unverifiable_accepts": 2,
+          "n": 360
+        }
+      ]
+    }
+  }
+}

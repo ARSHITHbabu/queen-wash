@@ -60,7 +60,9 @@ def decide(
     if agreement is not None and agreement < policy.min_agreement:
         return AcceptanceDecision(False, f"readings disagree (agreement {agreement:.0%})")
     # support=None means the producer does not report it (e.g. an external ANPR camera).
-    if support is not None and support < policy.min_support and confidence < policy.uncorroborated_threshold:
+    # uncorroborated_threshold >= 1.0 is "strict mode": a single engine/frame never auto-accepts,
+    # whatever its score (some engines report exactly 1.0).
+    if support is not None and support < policy.min_support and (policy.uncorroborated_threshold >= 1.0 or confidence < policy.uncorroborated_threshold):
         return AcceptanceDecision(
             False,
             f"only {support} independent reading(s) of this plate and confidence {confidence:.2f} is below {policy.uncorroborated_threshold:.2f}",

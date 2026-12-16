@@ -201,7 +201,7 @@ def accepted(read: dict, p: dict) -> bool:
     sup = support_of(read)
     if conf < p["threshold"]:
         return False
-    if sup < p["min_support"] and conf < p["uncorroborated"]:
+    if sup < p["min_support"] and (p["uncorroborated"] >= 1.0 or conf < p["uncorroborated"]):  # >= 1.0 = strict (as the app)
         return False
     if p.get("min_char") is not None:
         mcs = [e["min_char"] for e in read.get("engines", []) if e.get("min_char") is not None and e["canonical"] == read["canonical"]]
