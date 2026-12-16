@@ -216,6 +216,10 @@ class AuthService:
             u.password_hash = hash_password(data["password"])
             u.must_change_password = False
             new["password"] = "(changed)"
+            if u.locked_until or u.failed_logins:
+                # A password reset is also the owner's way to unlock a locked-out account.
+                u.locked_until, u.failed_logins = None, 0
+                new["unlocked"] = True
             for sess in self.db.scalars(select(UserSession).where(UserSession.user_id == u.id, UserSession.revoked_at.is_(None))):
                 if sess.id != keep_session_id:
                     sess.revoked_at = utcnow()

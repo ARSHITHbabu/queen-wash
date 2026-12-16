@@ -354,6 +354,16 @@ def test_login_failures_are_indistinguishable_and_throttled_per_ip(client):
     assert r.status_code == 429  # password spraying from one address is cut off
 
 
+def test_owner_password_reset_unlocks_a_locked_account(client):
+    for _ in range(5):
+        client.post("/api/v1/auth/login", json={"login": "bay@queenwash.local", "password": "nope"})
+    assert client.post("/api/v1/auth/login", json={"login": "bay@queenwash.local", "password": "Bay@2026"}).status_code == 401
+    login(client, "owner")
+    bay_id = next(u["id"] for u in client.get("/api/v1/users").json() if u["email"] == "bay@queenwash.local")
+    assert client.patch(f"/api/v1/users/{bay_id}", headers=H, json={"password": "NewBay@20261"}).status_code == 200
+    assert client.post("/api/v1/auth/login", json={"login": "bay@queenwash.local", "password": "NewBay@20261"}).status_code == 200
+
+
 def test_request_body_limits_apply_before_parsing_and_auth(client):
     big_json = b'{"login": "' + b"a" * (2 << 20) + b'", "password": "x"}'
     r = client.post("/api/v1/auth/login", content=big_json, headers={"content-type": "application/json"})
