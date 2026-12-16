@@ -6,10 +6,11 @@ import asyncio
 import logging
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import SESSION_COOKIE
 from app.core.config import get_settings
-from app.core.db import session_factory
+from app.core.db import read_session_factory
 from app.core.errors import AppError
 from app.realtime.hub import Client, hub
 from app.services.auth_service import AuthService
@@ -27,15 +28,21 @@ async def websocket(ws: WebSocket):
         await ws.close(code=4403)
         return
     token = ws.cookies.get(SESSION_COOKIE)  # cookie only: tokens in URLs leak into logs
-    db = session_factory()()
+
+    def _auth() -> Client:
+        # Blocking DB work must not run on the event loop (it would stall every request).
+        db = read_session_factory()()
+        try:
+            user, _ = AuthService(db).authenticate(token)
+            return Client(user_id=user.id, role=user.role, branch_id=user.branch_id)
+        finally:
+            db.close()
+
     try:
-        user, _ = AuthService(db).authenticate(token)
-        client = Client(user_id=user.id, role=user.role, branch_id=user.branch_id)
+        client = await run_in_threadpool(_auth)
     except AppError:
         await ws.close(code=4401)
         return
-    finally:
-        db.close()
 
     await ws.accept()
     hub.register(client)

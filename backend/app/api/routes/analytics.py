@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Query
 from fastapi.responses import Response
 
-from app.api.deps import DB, AnyStaff, Owner
+from app.api.deps import DB, AnyStaff, Owner, WriteDB
 from app.core.clock import today
 from app.core.errors import ValidationFailed
 from app.services import audit_service
@@ -43,7 +43,7 @@ def charts(cur: Owner, db: DB, start: date | None = None, end: date | None = Non
 
 @router.get("/export")
 def export(
-    cur: Owner, db: DB, dataset: str = Query("visits", pattern="^(visits|bills)$"), fmt: str = Query("csv", pattern="^(csv|xlsx)$"),
+    cur: Owner, db: WriteDB, dataset: str = Query("visits", pattern="^(visits|bills)$"), fmt: str = Query("csv", pattern="^(csv|xlsx)$"),
     start: date | None = None, end: date | None = None,
 ):
     s, e = _range(start, end)

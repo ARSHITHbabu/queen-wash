@@ -6,6 +6,7 @@ import json
 import logging
 import uuid
 
+from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
@@ -127,6 +128,11 @@ async def whatsapp_webhook(request: Request, db: DB):
     if not provider.verify_signature(raw, request.headers.get("x-hub-signature-256")):
         raise Forbidden("Invalid signature")
     payload = json.loads(raw or b"{}")
+    # Signature checked on the event loop; the blocking DB work runs in the thread pool.
+    return await run_in_threadpool(_apply_webhook, db, provider, payload)
+
+
+def _apply_webhook(db, provider, payload: dict) -> dict:
     branch_id = db.scalar(select(Branch.id).order_by(Branch.id).limit(1))
     svc = NotificationService(db, Actor.system(branch_id, "whatsapp-webhook"))
     for entry in payload.get("entry", []):

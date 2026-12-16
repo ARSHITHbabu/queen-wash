@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
-from app.core.db import get_db
+from app.core.db import get_db, get_write_db
 from app.core.errors import Forbidden, Unauthorized
 from app.domain.enums import Role
 from app.models import User, UserSession
@@ -19,7 +19,8 @@ SESSION_COOKIE = "qw_session"
 CSRF_HEADER = "x-requested-with"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
-DB = Annotated[Session, Depends(get_db)]
+DB = Annotated[Session, Depends(get_db)]  # read-only for GET/HEAD, write session otherwise
+WriteDB = Annotated[Session, Depends(get_write_db)]  # GET routes that must write (audited exports)
 
 
 @dataclass

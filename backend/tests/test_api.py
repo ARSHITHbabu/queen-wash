@@ -235,3 +235,39 @@ def test_password_change_revokes_other_sessions(client):
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {other}"}).status_code == 401
     r = client.post("/api/v1/auth/login", json={"login": "counter@queenwash.local", "password": "NewPass2027"})
     assert r.status_code == 200
+
+
+def test_reads_and_websocket_not_blocked_by_a_long_write(client):
+    """Regression: every request used to take SQLite's write lock (BEGIN IMMEDIATE), so one slow
+    writer (e.g. a recognition job) stalled all page loads and the WebSocket handshake."""
+    import threading
+    import time
+
+    from sqlalchemy import text
+
+    from app.core.db import session_factory
+
+    login(client, "counter")
+    held, release = threading.Event(), threading.Event()
+
+    def writer():
+        s = session_factory()()
+        s.execute(text("UPDATE branches SET name = name"))  # takes the write lock
+        held.set()
+        release.wait(10)
+        s.rollback()
+        s.close()
+
+    t = threading.Thread(target=writer)
+    t.start()
+    try:
+        assert held.wait(5)
+        t0 = time.perf_counter()
+        for path in ("/api/v1/visits/board", "/api/v1/settings", "/api/v1/analytics/live", "/api/v1/auth/me"):
+            assert client.get(path).status_code == 200, path
+        with client.websocket_connect("/api/v1/ws") as ws:
+            assert ws.receive_json()["topic"] == "hello"
+        assert time.perf_counter() - t0 < 3, "reads waited for the writer"
+    finally:
+        release.set()
+        t.join()

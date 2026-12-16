@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
-from app.api.deps import DB, AnyStaff, CounterUp, Owner
+from app.api.deps import DB, AnyStaff, CounterUp, Owner, WriteDB
 from app.api.serialize import cols, customer_out, vehicle_out, visits_out
 from app.domain.enums import ConsentMethod
 from app.models import Customer
@@ -104,7 +104,7 @@ def anonymise(customer_id: int, body: ReasonIn, cur: Owner, db: DB):
 
 
 @router.get("/customers/{customer_id}/export")
-def export_customer(customer_id: int, cur: Owner, db: DB):
+def export_customer(customer_id: int, cur: Owner, db: WriteDB):
     data = CustomerService(db, cur.actor).export_data(customer_id)
     db.commit()  # export is audited
     return data
