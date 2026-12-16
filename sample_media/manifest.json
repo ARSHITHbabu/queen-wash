@@ -1,0 +1,596 @@
+{
+  "note": "Openly licensed test media from Wikimedia Commons. Ground-truth plates were transcribed by eye from the photos (not from file metadata) and must be treated as approximate labels. Images show real vehicles: use only as internal test fixtures; do not republish. Attribution required per licence.",
+  "items": [
+    {
+      "file": "images/kl_plate_crop_kodungallur.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kerala_Vehicle_Number_plate_Kodungallur_SRTO.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Kerala_Vehicle_Number_plate_Kodungallur_SRTO.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "MythEdit",
+      "expected_plates": [
+        "KL47F7878"
+      ],
+      "description": "plate crop, white HSRP, single line",
+      "tags": [
+        "plate_only",
+        "kerala",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_car_pink_patrol_kollam.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pink_police_patrol_at_Kollam.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Pink_police_patrol_at_Kollam.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Kannan Shanmugam, Shanmugam Studio, Kollam",
+      "expected_plates": [
+        "KL01BY8401"
+      ],
+      "description": "car front; street scene with several vehicles whose plates are not readable",
+      "tags": [
+        "car",
+        "kerala",
+        "multi_vehicle",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_lorry_fire_engine_night.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kerala_Fire_and_Rescue_Services_Ashok_Leyland_fire_engine_standby_during_a_festival.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Kerala_Fire_and_Rescue_Services_Ashok_Leyland_fire_engine_standby_during_a_festival.jpg",
+      "licence": "CC BY 2.0",
+      "author": "shankar s.",
+      "expected_plates": [
+        "KL01BV4102"
+      ],
+      "description": "fire engine (lorry), night, yellow two-line plate; ambulance behind",
+      "tags": [
+        "lorry",
+        "kerala",
+        "night",
+        "two_line",
+        "yellow",
+        "multi_vehicle"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_auto_two_line.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Passenger_auto_travel_in_Kerala.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Passenger_auto_travel_in_Kerala.jpg",
+      "licence": "CC BY 2.0",
+      "author": "Christopher Michel",
+      "expected_plates": [
+        "KL07AA8514"
+      ],
+      "description": "autorickshaw, side plate, yellow two-line, colour graded",
+      "tags": [
+        "auto",
+        "kerala",
+        "two_line",
+        "yellow"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_car_after_flood.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Car_after_flood.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Car_after_flood.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Sreerag S J",
+      "expected_plates": [
+        "KL03P9794"
+      ],
+      "description": "car covered in mud, white HSRP",
+      "tags": [
+        "car",
+        "kerala",
+        "dirty",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_car_two_line_old.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:%E0%B4%B1%E0%B5%8B%E0%B4%A1%E0%B5%8D_8z.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/%E0%B4%B1%E0%B5%8B%E0%B4%A1%E0%B5%8D_8z.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Anish nellickal",
+      "expected_plates": [
+        "KL11K432"
+      ],
+      "description": "car with old-style two-line plate",
+      "tags": [
+        "car",
+        "kerala",
+        "two_line",
+        "multi_vehicle"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_lorry_side_plate.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:%E0%B4%9F%E0%B5%8D%E0%B4%B0%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%8D1_.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/7/78/%E0%B4%9F%E0%B5%8D%E0%B4%B0%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%8D1_.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Anish nellickal",
+      "expected_plates": [
+        "KL54C892"
+      ],
+      "description": "goods lorry, yellow two-line plate on body side, small in frame",
+      "tags": [
+        "lorry",
+        "kerala",
+        "two_line",
+        "yellow",
+        "small_plate"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_jeep_painted_plate.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:MahindraMajor.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/MahindraMajor.jpg",
+      "licence": "CC BY 2.0",
+      "author": "Abdulla Al Muhairi",
+      "expected_plates": [
+        "KL14C1580"
+      ],
+      "description": "jeep front, old painted single-line plate",
+      "tags": [
+        "car",
+        "kerala",
+        "single_line",
+        "non_standard_font"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_taxi_ambassador_grille.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:License_plate_of_Kerala,_India.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/License_plate_of_Kerala%2C_India.jpg",
+      "licence": "CC BY 2.0",
+      "author": "Lian Chang",
+      "expected_plates": [
+        "KL06D827"
+      ],
+      "description": "yellow taxi plate with 'KERALA TAMILNADU' header text (distractor)",
+      "tags": [
+        "car",
+        "kerala",
+        "yellow",
+        "distractor_text"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_ev_bus_green.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Electric_bus_KSRTC.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Electric_bus_KSRTC.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Navaneeth Krishnan S",
+      "expected_plates": [],
+      "description": "electric bus, green two-line plate; exact text NOT confirmed (excluded from accuracy scoring)",
+      "tags": [
+        "bus",
+        "kerala",
+        "green",
+        "two_line",
+        "ev",
+        "unverified_text"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_street_temple_buses.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Street_before_padmanabhaswami_temple_02.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Street_before_padmanabhaswami_temple_02.JPG",
+      "licence": "CC BY-SA 3.0",
+      "author": "Jithindop",
+      "expected_plates": [
+        "KL07AS6100"
+      ],
+      "description": "street with buses and cars; one small readable yellow bus plate",
+      "tags": [
+        "bus",
+        "kerala",
+        "multi_vehicle",
+        "small_plate"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/kl_double_decker_bus.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Double_Decker_Bus_Angamaly_BUS_STAND.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Double_Decker_Bus_Angamaly_BUS_STAND.JPG",
+      "licence": "CC BY-SA 3.0",
+      "author": "Ranjithsiji",
+      "expected_plates": [
+        "KL159051"
+      ],
+      "description": "double-decker bus front, yellow two-line plate",
+      "tags": [
+        "bus",
+        "kerala",
+        "two_line",
+        "yellow"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ts_nexon_ev_green.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Tata_Nexon_EV_in_Hyderabad_01.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Tata_Nexon_EV_in_Hyderabad_01.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Rajasekhar1961",
+      "expected_plates": [
+        "TS08HM2223"
+      ],
+      "description": "EV rear close-up, green HSRP",
+      "tags": [
+        "car",
+        "green",
+        "ev",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/jh_xuv400_ev_redacted.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2023_Mahindra_XUV_400_EL_EV_,_Ashiana_Brahmananda,_Jamshedpur,_Jharkhand,_India_(_Ank_Kumar,_Infosys_Limited_)_01.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/2023_Mahindra_XUV_400_EL_EV_%2C_Ashiana_Brahmananda%2C_Jamshedpur%2C_Jharkhand%2C_India_%28_Ank_Kumar%2C_Infosys_Limited_%29_01.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Ank Kumar",
+      "expected_plates": [],
+      "description": "green plate with last digits blurred by uploader: recognition-failure / manual review test",
+      "tags": [
+        "car",
+        "green",
+        "ev",
+        "redacted",
+        "failure_case"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/pb_bullet_two_line.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bullet-Royal_with_Punjab_licence_plate_(9436959716).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Bullet-Royal_with_Punjab_licence_plate_%289436959716%29.jpg",
+      "licence": "CC BY 2.0",
+      "author": "Vikramdeep Sidhu",
+      "expected_plates": [
+        "PB03W7632"
+      ],
+      "description": "motorcycle rear, white two-line plate",
+      "tags": [
+        "bike",
+        "two_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ap_scooter_italic_two_line.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:A_Licensed_Number_Plate_in_Andhra_Pradesh_01.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/A_Licensed_Number_Plate_in_Andhra_Pradesh_01.JPG",
+      "licence": "CC BY-SA 3.0",
+      "author": "Adityamadhav83",
+      "expected_plates": [
+        "AP05BV7917"
+      ],
+      "description": "scooter rear plate, two-line decorative italic font",
+      "tags": [
+        "bike",
+        "two_line",
+        "non_standard_font"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ka_bike_two_line_1991.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_registration_1991.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Indian_registration_1991.jpg",
+      "licence": "Public domain",
+      "author": "Krokodyl",
+      "expected_plates": [
+        "KA29R8522"
+      ],
+      "description": "two-line bike plate with Kannada header and footer text",
+      "tags": [
+        "bike",
+        "two_line",
+        "distractor_text",
+        "plate_only"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/gj_enfield_front.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Royal_Enfield_Classic_350_Head_Light.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Royal_Enfield_Classic_350_Head_Light.JPG",
+      "licence": "CC BY-SA 3.0",
+      "author": "Tirthrajnbarot",
+      "expected_plates": [
+        "GJ01NC2394"
+      ],
+      "description": "motorcycle front plate, single line",
+      "tags": [
+        "bike",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ap_auto_painted_two_line.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:India_license_plate_of_an_Auto_Rickshaw_at_Nizampet.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/India_license_plate_of_an_Auto_Rickshaw_at_Nizampet.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Adityamadhav83",
+      "expected_plates": [
+        "AP13V7951"
+      ],
+      "description": "auto rear, number painted on yellow body, two lines",
+      "tags": [
+        "auto",
+        "two_line",
+        "yellow",
+        "non_standard_font"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/dl_two_wheeler_crop_worn.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:DL_TWO_WHEEL.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/DL_TWO_WHEEL.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Shaggydishu",
+      "expected_plates": [
+        "DL02SN6252"
+      ],
+      "description": "worn cracked HSRP crop, single line",
+      "tags": [
+        "plate_only",
+        "single_line",
+        "damaged"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/wb_ambassador_and_bus.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ambassador_Car_-_Hindustan_Motors_-_WB-04-C-3337_-_Nadia_2014-11-28_9960.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Ambassador_Car_-_Hindustan_Motors_-_WB-04-C-3337_-_Nadia_2014-11-28_9960.jpg",
+      "licence": "CC BY 3.0",
+      "author": "Biswarup Ganguly",
+      "expected_plates": [
+        "WB04C3337",
+        "WB513398"
+      ],
+      "description": "car with yellow plate, bus behind with second yellow plate, motorcycle",
+      "tags": [
+        "car",
+        "bus",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/tn_taxi_parking_two_cars.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:CallTaxi-TamilNadu2.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/CallTaxi-TamilNadu2.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "PageImp",
+      "expected_plates": [
+        "TN59AQ1515"
+      ],
+      "description": "taxi rear yellow plate; second car behind with partly legible plate",
+      "tags": [
+        "car",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/wb_private_bus.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kolkata-Berhampore_Private_Bus_-_WB-19-D-2688_-_Phulia_-_NH-34_-_Nadia_2014-11-28_9956.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Kolkata-Berhampore_Private_Bus_-_WB-19-D-2688_-_Phulia_-_NH-34_-_Nadia_2014-11-28_9956.JPG",
+      "licence": "CC BY 3.0",
+      "author": "Biswarup Ganguly",
+      "expected_plates": [
+        "WB19D2688"
+      ],
+      "description": "bus front three-quarter, yellow single-line",
+      "tags": [
+        "bus",
+        "yellow",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ap_van_junction.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Balacheruvu_Junction_in_Kakinada.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Balacheruvu_Junction_in_Kakinada.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Adityamadhav83",
+      "expected_plates": [
+        "AP05TC3390"
+      ],
+      "description": "van rear yellow plate; moving auto with unreadable plate",
+      "tags": [
+        "van",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/tn_tempo_van.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Truck_1.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Truck_1.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Gausanchennai",
+      "expected_plates": [
+        "TN09AV1872"
+      ],
+      "description": "tempo van front, yellow single-line",
+      "tags": [
+        "van",
+        "yellow",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/ts_honda_jazz.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Honda_Jazz_India.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Honda_Jazz_India.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Nikhilb239",
+      "expected_plates": [
+        "TS02EH8889"
+      ],
+      "description": "car front three-quarter, white HSRP",
+      "tags": [
+        "car",
+        "single_line"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/up_mercedes_rear_glare.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mercedes_Kanpur.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Mercedes_Kanpur.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Carwell India",
+      "expected_plates": [
+        "UP78EY0099"
+      ],
+      "description": "car rear with brake-light glare",
+      "tags": [
+        "car",
+        "single_line",
+        "glare"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/dl_skoda_highway_angle.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Skoda_Rapid_on_highway.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Skoda_Rapid_on_highway.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Alishahessle",
+      "expected_plates": [
+        "DL08CAK4510"
+      ],
+      "description": "car at an angle on highway (perspective)",
+      "tags": [
+        "car",
+        "single_line",
+        "perspective"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/wb_hsrp_closeup_angle.jpg",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Indian_Vehicle_Registration_Plate_-_Kolkata_2011-07-29_4088.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Indian_Vehicle_Registration_Plate_-_Kolkata_2011-07-29_4088.JPG",
+      "licence": "CC BY 3.0",
+      "author": "Biswarup Ganguly",
+      "expected_plates": [
+        "WB06F5977"
+      ],
+      "description": "HSRP close-up on car, angled",
+      "tags": [
+        "car",
+        "single_line",
+        "perspective"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "images/bh_series_diagram.png",
+      "kind": "image",
+      "source_page": "https://commons.wikimedia.org/wiki/File:BH-_Series_number_plate.png",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/BH-_Series_number_plate.png",
+      "licence": "CC BY-SA 4.0",
+      "author": "TangoCharli34",
+      "expected_plates": [
+        "21BH2345AA"
+      ],
+      "description": "synthetic BH-series diagram (300x82); text not verified; no real BH photo was found on Commons",
+      "tags": [
+        "plate_only",
+        "bh_series",
+        "synthetic",
+        "unverified_text"
+      ],
+      "modified": "Wikimedia 1920 px thumbnail (or original if narrower)"
+    },
+    {
+      "file": "videos/kochi_traffic_cc0.webm",
+      "kind": "video",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Kochi_traffic_20260903_182015.webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Kochi_traffic_20260903_182015.webm",
+      "licence": "CC0",
+      "author": "L. Shyamal",
+      "expected_plates": [],
+      "description": "Elevated view of Kochi bridge traffic (cars, two-wheelers, autos, lorry). Plates too small to read: vehicle detection & tracking test only.",
+      "tags": [
+        "video",
+        "tracking",
+        "multi_vehicle",
+        "kerala"
+      ],
+      "modified": "none"
+    },
+    {
+      "file": "videos/kurtc_volvo_bus_thiruvalla.webm",
+      "kind": "video",
+      "source_page": "https://commons.wikimedia.org/wiki/File:VOLVO_8400_Bus_of_KURTC_departing_from_KSRTC_Thiruvalla.webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/VOLVO_8400_Bus_of_KURTC_departing_from_KSRTC_Thiruvalla.webm",
+      "licence": "CC BY-SA 4.0",
+      "author": "Editor8220",
+      "expected_plates": [],
+      "description": "Kerala bus departing; small yellow KL plate on the front (text not verified).",
+      "tags": [
+        "video",
+        "bus",
+        "kerala",
+        "tracking"
+      ],
+      "modified": "none"
+    }
+  ]
+}

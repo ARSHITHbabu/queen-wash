@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Design tokens. Light by default; dark follows the OS unless the user picks a theme. */
+@theme {
+  --color-brand: #0f4c81;
+  --color-brand-600: #0d4170;
+  --color-brand-50: #eaf2fa;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --border: #dfe4ea;
+  --text: #17212b;
+  --muted: #5d6b7a;
+  --focus: #2563eb;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419;
+    --panel: #171e26;
+    --panel-2: #1d2630;
+    --border: #2c3845;
+    --text: #e6ebf0;
+    --muted: #9aa8b6;
+    --focus: #60a5fa;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1419;
+  --panel: #171e26;
+  --panel-2: #1d2630;
+  --border: #2c3845;
+  --text: #e6ebf0;
+  --muted: #9aa8b6;
+  --focus: #60a5fa;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+.muted {
+  color: var(--muted);
+}
+.plate {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+input,
+select,
+textarea {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+table {
+  border-collapse: collapse;
+}
+
+/* Receipts: printable 80 mm thermal or A4. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #000;
+    background: #fff;
+  }
+  .print-80mm {
+    width: 72mm;
+    font-size: 11px;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

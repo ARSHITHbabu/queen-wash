@@ -1,0 +1,29 @@
+# Secrets - never commit
+.env
+backend/.env
+
+# Runtime data (database, uploaded media, logs)
+data/
+demo_data/
+demo_data_server.log
+
+# Downloaded model weights and sample media (fetched by setup.ps1)
+models/*
+!models/README.md
+sample_media/images/
+sample_media/videos/
+sample_media/demo_videos/*.webm
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Evaluation/training datasets (downloaded; licences in docs)
+datasets/
+*.log

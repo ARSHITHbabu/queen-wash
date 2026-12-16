@@ -1,0 +1,1899 @@
+{
+  "summary": {
+    "generated_at": "2026-12-15T21:03:58.303829+00:00",
+    "machine": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+      "python": "3.12.10"
+    },
+    "models": {
+      "vehicle_detector": "yolox_s",
+      "plate_detector": "yolo-v9-t-640-license-plate-end2end",
+      "ocr_model": "cct-s-v2-global-model"
+    },
+    "model_load_seconds": 2.38,
+    "threshold": 0.85,
+    "images_evaluated": 30,
+    "labelled_images": 28,
+    "expected_plates": 29,
+    "plate_recall": 0.828,
+    "auto_accept_recall": 0.828,
+    "wrong_auto_accepts": 1,
+    "min_support": 2,
+    "uncorroborated_threshold": 0.97,
+    "corroborated_auto_accept_recall": 0.759,
+    "wrong_corroborated_auto_accepts": 0,
+    "mean_char_accuracy": 0.884,
+    "latency_ms_median": 1385.3,
+    "latency_ms_p90": 2688.6
+  },
+  "images": [
+    {
+      "file": "images/kl_plate_crop_kodungallur.jpg",
+      "expected": [
+        "KL47F7878"
+      ],
+      "tags": [
+        "plate_only",
+        "kerala",
+        "single_line"
+      ],
+      "latency_ms": 5594.6,
+      "size": [
+        2560,
+        610
+      ],
+      "reads": [
+        {
+          "raw": "KL47F7878",
+          "engine": "fast_plate_ocr",
+          "canonical": "KL47F7878",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9855,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL47F7878",
+              0.985
+            ],
+            [
+              "rapidocr",
+              "IND",
+              1.0
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": null
+        }
+      ],
+      "corroborated_hits": [
+        "KL47F7878"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL47F7878"
+      ],
+      "auto_hits": [
+        "KL47F7878"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_car_pink_patrol_kollam.jpg",
+      "expected": [
+        "KL01BY8401"
+      ],
+      "tags": [
+        "car",
+        "kerala",
+        "multi_vehicle",
+        "single_line"
+      ],
+      "latency_ms": 1261.9,
+      "size": [
+        2560,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "KL01BY8401",
+          "engine": "fast_plate_ocr",
+          "canonical": "KL01BY8401",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9862,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL01BY8401",
+              0.986
+            ],
+            [
+              "rapidocr",
+              "KL01BY8401",
+              0.973
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8341
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BUS"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BUS"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        }
+      ],
+      "corroborated_hits": [
+        "KL01BY8401"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL01BY8401"
+      ],
+      "auto_hits": [
+        "KL01BY8401"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_lorry_fire_engine_night.jpg",
+      "expected": [
+        "KL01BV4102"
+      ],
+      "tags": [
+        "lorry",
+        "kerala",
+        "night",
+        "two_line",
+        "yellow",
+        "multi_vehicle"
+      ],
+      "latency_ms": 998.7,
+      "size": [
+        2560,
+        1700
+      ],
+      "reads": [
+        {
+          "raw": "KL01BV4102",
+          "engine": "rapidocr",
+          "canonical": "KL01BV4102",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9999,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL01BV4102",
+              0.954
+            ],
+            [
+              "rapidocr",
+              "KL01BV4102",
+              1.0
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.85
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        }
+      ],
+      "corroborated_hits": [
+        "KL01BV4102"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL01BV4102"
+      ],
+      "auto_hits": [
+        "KL01BV4102"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_auto_two_line.jpg",
+      "expected": [
+        "KL07AA8514"
+      ],
+      "tags": [
+        "auto",
+        "kerala",
+        "two_line",
+        "yellow"
+      ],
+      "latency_ms": 1050.2,
+      "size": [
+        1280,
+        853
+      ],
+      "reads": [
+        {
+          "raw": "KL07AA8514",
+          "engine": "fast_plate_ocr",
+          "canonical": "KL07AA8514",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9945,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL07AA8514",
+              0.994
+            ],
+            [
+              "rapidocr",
+              "KL07AA8514",
+              0.991
+            ]
+          ],
+          "vehicle": "LORRY",
+          "plate_det_conf": 0.7978
+        }
+      ],
+      "corroborated_hits": [
+        "KL07AA8514"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL07AA8514"
+      ],
+      "auto_hits": [
+        "KL07AA8514"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_car_after_flood.jpg",
+      "expected": [
+        "KL03P9794"
+      ],
+      "tags": [
+        "car",
+        "kerala",
+        "dirty",
+        "single_line"
+      ],
+      "latency_ms": 1488.0,
+      "size": [
+        2560,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "KL03P9794IND",
+          "engine": "rapidocr",
+          "canonical": "KL03P9794",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9984,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KLO3P979",
+              0.973
+            ],
+            [
+              "rapidocr",
+              "KL03P9794IND",
+              0.998
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8713
+        }
+      ],
+      "corroborated_hits": [
+        "KL03P9794"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL03P9794"
+      ],
+      "auto_hits": [
+        "KL03P9794"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_car_two_line_old.jpg",
+      "expected": [
+        "KL11K432"
+      ],
+      "tags": [
+        "car",
+        "kerala",
+        "two_line",
+        "multi_vehicle"
+      ],
+      "latency_ms": 1864.4,
+      "size": [
+        2048,
+        1536
+      ],
+      "reads": [
+        {
+          "raw": "KL11K",
+          "engine": "fast_plate_ocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 0.698,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL11K",
+              0.698
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.6778
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        0.625
+      ]
+    },
+    {
+      "file": "images/kl_lorry_side_plate.jpg",
+      "expected": [
+        "KL54C892"
+      ],
+      "tags": [
+        "lorry",
+        "kerala",
+        "two_line",
+        "yellow",
+        "small_plate"
+      ],
+      "latency_ms": 752.3,
+      "size": [
+        2560,
+        1920
+      ],
+      "reads": [
+        {
+          "raw": "KL54C892",
+          "engine": "fast_plate_ocr",
+          "canonical": "KL54C892",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9981,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL54C892",
+              0.998
+            ],
+            [
+              "rapidocr",
+              "KL54C892",
+              0.991
+            ]
+          ],
+          "vehicle": "LORRY",
+          "plate_det_conf": 0.6277
+        }
+      ],
+      "corroborated_hits": [
+        "KL54C892"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL54C892"
+      ],
+      "auto_hits": [
+        "KL54C892"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_jeep_painted_plate.jpg",
+      "expected": [
+        "KL14C1580"
+      ],
+      "tags": [
+        "car",
+        "kerala",
+        "single_line",
+        "non_standard_font"
+      ],
+      "latency_ms": 311.7,
+      "size": [
+        1920,
+        2560
+      ],
+      "reads": [
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        0.0
+      ]
+    },
+    {
+      "file": "images/kl_taxi_ambassador_grille.jpg",
+      "expected": [
+        "KL06D827"
+      ],
+      "tags": [
+        "car",
+        "kerala",
+        "yellow",
+        "distractor_text"
+      ],
+      "latency_ms": 2090.7,
+      "size": [
+        1920,
+        1261
+      ],
+      "reads": [
+        {
+          "raw": "KL6D827",
+          "engine": "rapidocr",
+          "canonical": "KL06D827",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 1.0,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL6D827",
+              1.0
+            ],
+            [
+              "rapidocr",
+              "KL6D827",
+              1.0
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.8501
+        }
+      ],
+      "corroborated_hits": [
+        "KL06D827"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL06D827"
+      ],
+      "auto_hits": [
+        "KL06D827"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_ev_bus_green.jpg",
+      "expected": [],
+      "tags": [
+        "bus",
+        "kerala",
+        "green",
+        "two_line",
+        "ev",
+        "unverified_text"
+      ],
+      "latency_ms": 803.0,
+      "size": [
+        1920,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "KL01",
+          "engine": "rapidocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 0.9614,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL0000339",
+              0.386
+            ],
+            [
+              "rapidocr",
+              "KL01",
+              0.961
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.5994
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BIKE"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BIKE"
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": []
+    },
+    {
+      "file": "images/kl_street_temple_buses.jpg",
+      "expected": [
+        "KL07AS6100"
+      ],
+      "tags": [
+        "bus",
+        "kerala",
+        "multi_vehicle",
+        "small_plate"
+      ],
+      "latency_ms": 2560.2,
+      "size": [
+        1920,
+        1280
+      ],
+      "reads": [
+        {
+          "raw": "KL07AS6100",
+          "engine": "rapidocr",
+          "canonical": "KL07AS6100",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9798,
+          "support": 4,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL07AS6100",
+              0.939
+            ],
+            [
+              "rapidocr",
+              "KL07AS6100",
+              0.955
+            ],
+            [
+              "fast_plate_ocr",
+              "KL07AS6100",
+              0.727
+            ],
+            [
+              "rapidocr",
+              "KL07AS6100",
+              0.98
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.8207
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BUS"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        }
+      ],
+      "corroborated_hits": [
+        "KL07AS6100"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL07AS6100"
+      ],
+      "auto_hits": [
+        "KL07AS6100"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/kl_double_decker_bus.jpg",
+      "expected": [
+        "KL159051"
+      ],
+      "tags": [
+        "bus",
+        "kerala",
+        "two_line",
+        "yellow"
+      ],
+      "latency_ms": 734.0,
+      "size": [
+        1920,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "KL159051",
+          "engine": "rapidocr",
+          "canonical": "KL159051",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9993,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "KL159051",
+              0.999
+            ],
+            [
+              "rapidocr",
+              "KL159051",
+              0.999
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.8291
+        }
+      ],
+      "corroborated_hits": [
+        "KL159051"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KL159051"
+      ],
+      "auto_hits": [
+        "KL159051"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/ts_nexon_ev_green.jpg",
+      "expected": [
+        "TS08HM2223"
+      ],
+      "tags": [
+        "car",
+        "green",
+        "ev",
+        "single_line"
+      ],
+      "latency_ms": 1744.2,
+      "size": [
+        1920,
+        1920
+      ],
+      "reads": [
+        {
+          "raw": "TS08HM2223",
+          "engine": "rapidocr",
+          "canonical": "TS08HM2223",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9417,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "TSO8HM2223",
+              0.957
+            ],
+            [
+              "rapidocr",
+              "TS08HM2223",
+              0.942
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.6984
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [
+        "TS08HM2223"
+      ],
+      "auto_hits": [
+        "TS08HM2223"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/jh_xuv400_ev_redacted.jpg",
+      "expected": [],
+      "tags": [
+        "car",
+        "green",
+        "ev",
+        "redacted",
+        "failure_case"
+      ],
+      "latency_ms": 1144.4,
+      "size": [
+        1920,
+        1920
+      ],
+      "reads": [
+        {
+          "raw": "JH05DM",
+          "engine": "rapidocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 0.9732,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "JH05DM",
+              0.957
+            ],
+            [
+              "rapidocr",
+              "JH05DM",
+              0.973
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8732
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": []
+    },
+    {
+      "file": "images/pb_bullet_two_line.jpg",
+      "expected": [
+        "PB03W7632"
+      ],
+      "tags": [
+        "bike",
+        "two_line"
+      ],
+      "latency_ms": 815.2,
+      "size": [
+        1871,
+        2560
+      ],
+      "reads": [
+        {
+          "raw": "PB03W7632",
+          "engine": "rapidocr",
+          "canonical": "PB03W7632",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9936,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "PB03W763",
+              0.951
+            ],
+            [
+              "rapidocr",
+              "PB03W7632",
+              0.994
+            ]
+          ],
+          "vehicle": "BIKE",
+          "plate_det_conf": 0.9139
+        }
+      ],
+      "corroborated_hits": [
+        "PB03W7632"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "PB03W7632"
+      ],
+      "auto_hits": [
+        "PB03W7632"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/ap_scooter_italic_two_line.jpg",
+      "expected": [
+        "AP05BV7917"
+      ],
+      "tags": [
+        "bike",
+        "two_line",
+        "non_standard_font"
+      ],
+      "latency_ms": 2600.6,
+      "size": [
+        1920,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "9",
+          "engine": "rapidocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 1.0,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "1737191",
+              0.284
+            ],
+            [
+              "rapidocr",
+              "9",
+              1.0
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.8395
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        0.1
+      ]
+    },
+    {
+      "file": "images/ka_bike_two_line_1991.jpg",
+      "expected": [
+        "KA29R8522"
+      ],
+      "tags": [
+        "bike",
+        "two_line",
+        "distractor_text",
+        "plate_only"
+      ],
+      "latency_ms": 2033.6,
+      "size": [
+        1920,
+        942
+      ],
+      "reads": [
+        {
+          "raw": "KA29R8522",
+          "engine": "rapidocr",
+          "canonical": "KA29R8522",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9996,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "8522",
+              1.0
+            ],
+            [
+              "rapidocr",
+              "KA29R8522",
+              1.0
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": null
+        }
+      ],
+      "corroborated_hits": [
+        "KA29R8522"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "KA29R8522"
+      ],
+      "auto_hits": [
+        "KA29R8522"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/gj_enfield_front.jpg",
+      "expected": [
+        "GJ01NC2394"
+      ],
+      "tags": [
+        "bike",
+        "single_line"
+      ],
+      "latency_ms": 351.0,
+      "size": [
+        1920,
+        1079
+      ],
+      "reads": [
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BIKE"
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        0.0
+      ]
+    },
+    {
+      "file": "images/ap_auto_painted_two_line.jpg",
+      "expected": [
+        "AP13V7951"
+      ],
+      "tags": [
+        "auto",
+        "two_line",
+        "yellow",
+        "non_standard_font"
+      ],
+      "latency_ms": 775.6,
+      "size": [
+        1920,
+        2560
+      ],
+      "reads": [
+        {
+          "raw": "AP13V7951",
+          "engine": "rapidocr",
+          "canonical": "AP13V7951",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9932,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "AP13V795",
+              0.756
+            ],
+            [
+              "rapidocr",
+              "AP13V7951",
+              0.993
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.9324
+        }
+      ],
+      "corroborated_hits": [
+        "AP13V7951"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "AP13V7951"
+      ],
+      "auto_hits": [
+        "AP13V7951"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/dl_two_wheeler_crop_worn.jpg",
+      "expected": [
+        "DL02SN6252"
+      ],
+      "tags": [
+        "plate_only",
+        "single_line",
+        "damaged"
+      ],
+      "latency_ms": 2688.6,
+      "size": [
+        1920,
+        359
+      ],
+      "reads": [
+        {
+          "raw": "DL2SN625",
+          "engine": "fast_plate_ocr",
+          "canonical": "DL02SN625",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9219,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "DL2SN625",
+              0.922
+            ],
+            [
+              "rapidocr",
+              "2",
+              1.0
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.7211
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [],
+      "auto_hits": [],
+      "wrong_auto_accepts": [
+        "DL02SN625"
+      ],
+      "char_accuracy": [
+        0.9
+      ]
+    },
+    {
+      "file": "images/wb_ambassador_and_bus.jpg",
+      "expected": [
+        "WB04C3337",
+        "WB513398"
+      ],
+      "tags": [
+        "car",
+        "bus",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "latency_ms": 4760.8,
+      "size": [
+        1920,
+        1275
+      ],
+      "reads": [
+        {
+          "raw": "WB04C3337",
+          "engine": "rapidocr",
+          "canonical": "WB04C3337",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9838,
+          "support": 3,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "WB04C3337",
+              0.853
+            ],
+            [
+              "rapidocr",
+              "WB04C3337",
+              0.984
+            ],
+            [
+              "fast_plate_ocr",
+              "W1D4C3337",
+              0.709
+            ],
+            [
+              "rapidocr",
+              "WB04C3337",
+              0.968
+            ]
+          ],
+          "vehicle": "LORRY",
+          "plate_det_conf": 0.8923
+        },
+        {
+          "raw": "WB513398",
+          "engine": "rapidocr",
+          "canonical": "WB513398",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.997,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "WB51339",
+              0.951
+            ],
+            [
+              "rapidocr",
+              "WB513398",
+              0.994
+            ],
+            [
+              "fast_plate_ocr",
+              "WB51339",
+              0.936
+            ],
+            [
+              "rapidocr",
+              "WB513398",
+              0.997
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.8243
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BIKE"
+        }
+      ],
+      "corroborated_hits": [
+        "WB04C3337",
+        "WB513398"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "WB04C3337",
+        "WB513398"
+      ],
+      "auto_hits": [
+        "WB04C3337",
+        "WB513398"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "file": "images/tn_taxi_parking_two_cars.jpg",
+      "expected": [
+        "TN59AQ1515"
+      ],
+      "tags": [
+        "car",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "latency_ms": 3498.1,
+      "size": [
+        1920,
+        1080
+      ],
+      "reads": [
+        {
+          "raw": "TN59AQ1515",
+          "engine": "rapidocr",
+          "canonical": "TN59AQ1515",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9611,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "AA4155",
+              0.456
+            ],
+            [
+              "rapidocr",
+              "TN59AQ1515",
+              0.961
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8977
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": "N116647",
+          "engine": "fast_plate_ocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 0.8139,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "N116647",
+              0.814
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.814
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "CAR"
+        },
+        {
+          "raw": "3116647",
+          "engine": "fast_plate_ocr",
+          "canonical": null,
+          "valid": false,
+          "confident_format": false,
+          "confidence": 0.6869,
+          "support": 0,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "3116647",
+              0.687
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.7797
+        }
+      ],
+      "corroborated_hits": [],
+      "wrong_corroborated": [],
+      "hits": [
+        "TN59AQ1515"
+      ],
+      "auto_hits": [
+        "TN59AQ1515"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/wb_private_bus.jpg",
+      "expected": [
+        "WB19D2688"
+      ],
+      "tags": [
+        "bus",
+        "yellow",
+        "single_line"
+      ],
+      "latency_ms": 970.6,
+      "size": [
+        1920,
+        1275
+      ],
+      "reads": [
+        {
+          "raw": "WB19D2688",
+          "engine": "rapidocr",
+          "canonical": "WB19D2688",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9999,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "WB19D2688",
+              1.0
+            ],
+            [
+              "rapidocr",
+              "WB19D2688",
+              1.0
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.8465
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BUS"
+        }
+      ],
+      "corroborated_hits": [
+        "WB19D2688"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "WB19D2688"
+      ],
+      "auto_hits": [
+        "WB19D2688"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/ap_van_junction.jpg",
+      "expected": [
+        "AP05TC3390"
+      ],
+      "tags": [
+        "van",
+        "multi_vehicle",
+        "yellow"
+      ],
+      "latency_ms": 1306.7,
+      "size": [
+        1600,
+        1200
+      ],
+      "reads": [
+        {
+          "raw": "AP5TC3390",
+          "engine": "fast_plate_ocr",
+          "canonical": "AP05TC3390",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9915,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "AP5TC3390",
+              0.992
+            ],
+            [
+              "rapidocr",
+              "AP5TC339",
+              0.973
+            ]
+          ],
+          "vehicle": "BUS",
+          "plate_det_conf": 0.832
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "LORRY"
+        },
+        {
+          "raw": null,
+          "canonical": null,
+          "confidence": null,
+          "valid": false,
+          "vehicle": "BIKE"
+        }
+      ],
+      "corroborated_hits": [
+        "AP05TC3390"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "AP05TC3390"
+      ],
+      "auto_hits": [
+        "AP05TC3390"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/tn_tempo_van.jpg",
+      "expected": [
+        "TN09AV1872"
+      ],
+      "tags": [
+        "van",
+        "yellow",
+        "single_line"
+      ],
+      "latency_ms": 1738.1,
+      "size": [
+        1920,
+        1440
+      ],
+      "reads": [
+        {
+          "raw": "TN09AV1872",
+          "engine": "rapidocr",
+          "canonical": "TN09AV1872",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9975,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "TN09AV1872",
+              0.991
+            ],
+            [
+              "rapidocr",
+              "TN09AV1872",
+              0.998
+            ]
+          ],
+          "vehicle": "LORRY",
+          "plate_det_conf": 0.8953
+        }
+      ],
+      "corroborated_hits": [
+        "TN09AV1872"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "TN09AV1872"
+      ],
+      "auto_hits": [
+        "TN09AV1872"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/ts_honda_jazz.jpg",
+      "expected": [
+        "TS02EH8889"
+      ],
+      "tags": [
+        "car",
+        "single_line"
+      ],
+      "latency_ms": 1219.1,
+      "size": [
+        1920,
+        1280
+      ],
+      "reads": [
+        {
+          "raw": "TS02EH8889IND",
+          "engine": "rapidocr",
+          "canonical": "TS02EH8889",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9884,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "TSO2EH8889",
+              0.968
+            ],
+            [
+              "rapidocr",
+              "TS02EH8889IND",
+              0.988
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8942
+        }
+      ],
+      "corroborated_hits": [
+        "TS02EH8889"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "TS02EH8889"
+      ],
+      "auto_hits": [
+        "TS02EH8889"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/up_mercedes_rear_glare.jpg",
+      "expected": [
+        "UP78EY0099"
+      ],
+      "tags": [
+        "car",
+        "single_line",
+        "glare"
+      ],
+      "latency_ms": 1440.5,
+      "size": [
+        1920,
+        1348
+      ],
+      "reads": [
+        {
+          "raw": "UP78EY0099",
+          "engine": "rapidocr",
+          "canonical": "UP78EY0099",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9995,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "U718E1015",
+              0.41
+            ],
+            [
+              "rapidocr",
+              "UP78EY0099",
+              0.999
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.8643
+        }
+      ],
+      "corroborated_hits": [
+        "UP78EY0099"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "UP78EY0099"
+      ],
+      "auto_hits": [
+        "UP78EY0099"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/dl_skoda_highway_angle.jpg",
+      "expected": [
+        "DL08CAK4510"
+      ],
+      "tags": [
+        "car",
+        "single_line",
+        "perspective"
+      ],
+      "latency_ms": 1330.1,
+      "size": [
+        1920,
+        1201
+      ],
+      "reads": [
+        {
+          "raw": "DL8CAK4510",
+          "engine": "rapidocr",
+          "canonical": "DL08CAK4510",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.938,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "DL8CAK451",
+              0.762
+            ],
+            [
+              "rapidocr",
+              "DL8CAK4510",
+              0.938
+            ],
+            [
+              "fast_plate_ocr",
+              "DL8CA4451",
+              0.811
+            ],
+            [
+              "rapidocr",
+              "DL8CAK4510",
+              0.934
+            ]
+          ],
+          "vehicle": "CAR",
+          "plate_det_conf": 0.9099
+        }
+      ],
+      "corroborated_hits": [
+        "DL08CAK4510"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "DL08CAK4510"
+      ],
+      "auto_hits": [
+        "DL08CAK4510"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/wb_hsrp_closeup_angle.jpg",
+      "expected": [
+        "WB06F5977"
+      ],
+      "tags": [
+        "car",
+        "single_line",
+        "perspective"
+      ],
+      "latency_ms": 2343.8,
+      "size": [
+        1920,
+        1275
+      ],
+      "reads": [
+        {
+          "raw": "WB06F5977IND",
+          "engine": "rapidocr",
+          "canonical": "WB06F5977",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9894,
+          "support": 1,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "WBO6F597",
+              0.946
+            ],
+            [
+              "rapidocr",
+              "WB06F5977IND",
+              0.989
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.812
+        }
+      ],
+      "corroborated_hits": [
+        "WB06F5977"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "WB06F5977"
+      ],
+      "auto_hits": [
+        "WB06F5977"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    },
+    {
+      "file": "images/bh_series_diagram.png",
+      "expected": [
+        "21BH2345AA"
+      ],
+      "tags": [
+        "plate_only",
+        "bh_series",
+        "synthetic",
+        "unverified_text"
+      ],
+      "latency_ms": 1503.0,
+      "size": [
+        300,
+        82
+      ],
+      "reads": [
+        {
+          "raw": "21BH2345AA",
+          "engine": "fast_plate_ocr",
+          "canonical": "21BH2345AA",
+          "valid": true,
+          "confident_format": true,
+          "confidence": 0.9999,
+          "support": 2,
+          "all_engines": [
+            [
+              "fast_plate_ocr",
+              "21BH2345AA",
+              1.0
+            ],
+            [
+              "rapidocr",
+              "IND21BH2345AA",
+              0.991
+            ]
+          ],
+          "vehicle": null,
+          "plate_det_conf": 0.8903
+        }
+      ],
+      "corroborated_hits": [
+        "21BH2345AA"
+      ],
+      "wrong_corroborated": [],
+      "hits": [
+        "21BH2345AA"
+      ],
+      "auto_hits": [
+        "21BH2345AA"
+      ],
+      "wrong_auto_accepts": [],
+      "char_accuracy": [
+        1.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Queen Wash backend - runtime dependencies (pinned; tested on Windows 11, Python 3.12, CPU only)
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn[standard]==0.57.0
+python-multipart==0.0.34
+pydantic==2.14.4
+pydantic-settings==2.16.4
+# SQLAlchemy is installed WITHOUT its optional C extensions by setup.ps1 (DISABLE_SQLALCHEMY_CEXT=1),
+# because Windows Smart App Control blocks the unsigned compiled modules on some machines.
+SQLAlchemy==2.1.10
+alembic==1.20.1
+PyJWT==2.15.1
+argon2-cffi==25.1.0
+cryptography==51.0.1
+httpx==0.29.0
+openpyxl==3.1.5
+tzdata==2026.6
+# Vision / AI (CPU)
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0
+open-image-models==0.6.0
+fast-plate-ocr==1.1.0
+rapidocr==3.10.1
+pillow==13.0.0
+# Bundles a current MSVC runtime inside the venv (onnxruntime crashes with old system runtimes)
+msvc-runtime==14.51.36231; sys_platform == "win32"

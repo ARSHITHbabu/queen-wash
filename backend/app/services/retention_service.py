@@ -1,0 +1,59 @@
+"""Data retention (PRD 6.5): delete expired images, unregistered plate reads and stale sessions.
+
+Raw video is never stored by live streams; uploaded test media expire after ``retention.upload_days``.
+Bills are never deleted (tax law). Defaults are pending legal review (blueprint C11).
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import timedelta
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.core.clock import utcnow
+from app.models import MediaFile, PlateRead, RecognitionEvent, UserSession, Visit
+from app.services.settings_service import SettingsService
+from app.storage.backend import get_storage
+
+log = logging.getLogger(__name__)
+
+
+class RetentionService:
+    def __init__(self, db: Session, branch_id: int) -> None:
+        self.db = db
+        self.branch_id = branch_id
+        self.settings = SettingsService(db, branch_id)
+
+    def _delete_media(self, mf: MediaFile) -> None:
+        get_storage().delete(mf.storage_key)
+        mf.deleted_at = utcnow()
+
+    def run(self) -> dict[str, int]:
+        now = utcnow()
+        storage_deleted = 0
+        for mf in self.db.scalars(select(MediaFile).where(MediaFile.branch_id == self.branch_id, MediaFile.deleted_at.is_(None), MediaFile.expires_at.is_not(None), MediaFile.expires_at < now)):
+            self._delete_media(mf)
+            storage_deleted += 1
+
+        # Unregistered plate reads: images removed after N days (visit rows stay for accounts).
+        cutoff = now - timedelta(days=int(self.settings.get("retention.unregistered_read_days")))
+        unregistered = 0
+        rows = self.db.execute(
+            select(RecognitionEvent)
+            .outerjoin(Visit, Visit.id == RecognitionEvent.visit_id)
+            .where(RecognitionEvent.branch_id == self.branch_id, RecognitionEvent.received_at < cutoff, Visit.customer_id.is_(None))
+        ).scalars()
+        for ev in rows:
+            for mid in (ev.snapshot_media_id, ev.plate_crop_media_id):
+                mf = self.db.get(MediaFile, mid) if mid else None
+                if mf and mf.deleted_at is None:
+                    self._delete_media(mf)
+                    unregistered += 1
+        pr = self.db.execute(delete(PlateRead).where(PlateRead.branch_id == self.branch_id, PlateRead.created_at < cutoff)).rowcount or 0
+        sessions = self.db.execute(delete(UserSession).where(UserSession.expires_at < now - timedelta(days=7))).rowcount or 0
+        result = {"media_expired": storage_deleted, "unregistered_images": unregistered, "frame_reads": pr, "sessions": sessions}
+        if any(result.values()):
+            log.info("retention run: %s", result)
+        return result
