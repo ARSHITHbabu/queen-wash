@@ -19,6 +19,7 @@ All changes on branch `audit-improvements`, relative to tag `baseline-pre-audit`
   * Pinned by commit and SHA-256.
   * Measured: plate found 77.8 % → 85.2 %; exact reads 42.9 % → 45.0 % (Bapatla test split).
   * On the 29-plate Kerala sample: one plate fewer (negative result, BENCHMARK_RESULTS.md §2).
+* **tinylens-base evaluated and rejected** (negative result). On the same test split it found fewer plates (71.5 %) and read fewer exactly (37.6 %) than tinylens-small. `eval_dataset.py report` now also reports the shipped default policy.
 * YOLOv9 weights are no longer downloaded unless `download_models.py --include-unlicensed` is used (evaluation only). The UI marks them NOT CLEARED.
 
 ### Performance

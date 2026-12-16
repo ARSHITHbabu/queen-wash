@@ -43,6 +43,10 @@ The format gate also routes genuine older plates to review: 3-digit serials such
 
 Files: `evaluation/anpr_eval.json` (before), `evaluation/sample29_after_audit_0.97/`, `evaluation/sample29_after_audit_strict/`.
 
+### Negative result: tinylens-base
+
+The larger tinylens model (publisher AP50 85.3 vs 83.4 for small) was evaluated on the same 847 images after the main runs. On the test split it found fewer plates (71.5 % vs 85.2 %), read fewer exactly (37.6 % vs 45.0 %), had lower character accuracy (0.539 vs 0.651) and more images with no read (30.0 % vs 16.0 %). Calibration split: found 74.4 %, exact 42.8 %. Under the shipped policy it also had 0 wrong accepts (auto-accept 4.7 %). It was therefore not adopted. The probable cause (not investigated) is a domain shift between Open Images and close-up Indian phone photos, which a published AP50 cannot reveal.
+
 ## 3. Latency per image (60 Bapatla test images, about 9 MP)
 
 | Detector | Plate-detection stage median | Pipeline median | Pipeline p95 | Model load |
@@ -91,14 +95,14 @@ From TRACKING_EVALUATION.md. Gap-aware prediction reduced ID switches in every d
 | Concurrent browser use | HTTP 500 "database is locked"; reads blocked up to 10 s by a long write | No lock errors. Regression test passes. |
 | Dead RTSP camera detection | 30.0 s per attempt | 5.1 s |
 | Browser suite (all 14 pages, 3 roles) | – | 146 passed, 0 failed, 1 not tested; 0 console, page or request errors |
-| Backend tests (fast) | 82 | 118 passed |
+| Backend tests (full suite incl. real-model slow tests) | 82 | 121 passed |
+| Demonstrations A–K | 33/33 | 33/33 |
 
 ## 7. Not measured
 
 * Accuracy on Queen Wash's own cameras.
 * Night, IR, rain and foam.
 * Multi-frame video accuracy against labels.
-* tinylens-base accuracy (run incomplete).
 * INT8 or OpenVINO.
 * Desktop CPUs.
 * Real RTSP decode cost.

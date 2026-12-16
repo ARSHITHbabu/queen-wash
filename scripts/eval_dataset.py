@@ -214,6 +214,8 @@ def accepted(read: dict, p: dict) -> bool:
 
 CURRENT_POLICY = {"name": "current (pre-audit) policy", "threshold": 0.85, "min_support": 2, "uncorroborated": 0.97, "min_char": None, "format_gate": False}
 # Same thresholds + the truncation gate (rule derived from calibration-split errors, see DATASET_EVALUATION.md).
+SHIPPED_POLICY = {"name": "shipped default (0.85, strict, gate)", "threshold": 0.85, "min_support": 2, "uncorroborated": 1.0, "min_char": None, "format_gate": True}  # mirrors settings_service defaults
+
 GATED_POLICY = {"name": "pre-audit thresholds + format gate", "threshold": 0.85, "min_support": 2, "uncorroborated": 0.97, "min_char": None, "format_gate": True}
 
 
@@ -357,7 +359,7 @@ def cmd_report(a) -> int:
         test = [it for it in items if it["split"] == "test"]
         chosen, grid = calibrate(cal, cache)
         out = {"meta": meta, "calibrated_policy": chosen, "results": {}}
-        for pol in (CURRENT_POLICY, GATED_POLICY, chosen):
+        for pol in (CURRENT_POLICY, GATED_POLICY, SHIPPED_POLICY, chosen):
             for split_name, subset in (("calibration", cal), ("test", test)):
                 m = evaluate(subset, cache, pol)
                 key = f"{pol['name']} | {split_name}"

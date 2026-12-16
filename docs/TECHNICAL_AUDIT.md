@@ -142,7 +142,7 @@ See CHANGELOG.md for the commit list. In short:
 * Many popular alternatives were rejected for licence reasons (Ultralytics AGPL, DEIMv2 non-commercial, CCPD-trained models).
 
 **5. Actually benchmarked.**
-* Plate detectors: yolo-v9-t-640 against tinylens-small on 847 Bapatla images; tinylens-base on latency only (accuracy run incomplete).
+* Plate detectors: yolo-v9-t-640 against tinylens-small on 847 Bapatla images; tinylens-base on the same images (it was worse than tinylens-small: test exact 37.6 % vs 45.0 %, plate found 71.5 % vs 85.2 %; rejected).
 * Acceptance policies: the full calibration grid.
 * Tracker variants, including the Hungarian experiment.
 * Locked against parallel multi-stream inference.
@@ -156,7 +156,7 @@ See CHANGELOG.md for the commit list. In short:
 * Optimised: acceptance policy, tracker, RTSP ingest, database session handling, notification state machine, security controls, and motion gating.
 * No dependency upgrades were needed; versions are current.
 
-**8. Why.** Licence (plate detector), measured wrong identifications (policy), and measured defects (tracker, locks, timeouts, duplicate-send risk, data exposure). Nothing was replaced merely for being newer. Two alternatives were tested and rejected: Hungarian assignment and lock-free parallel inference.
+**8. Why.** Licence (plate detector), measured wrong identifications (policy), and measured defects (tracker, locks, timeouts, duplicate-send risk, data exposure). Nothing was replaced merely for being newer. Three alternatives were tested and rejected: Hungarian assignment, lock-free parallel inference, and the larger tinylens-base detector.
 
 **9. Final recommended AI pipeline.**
 1. Motion gating.

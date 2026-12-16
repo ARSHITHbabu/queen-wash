@@ -125,7 +125,7 @@ tinylens-small finds plates in about 7–8 points more images and gives more exa
    * 0 wrong under the shipped policy.
    * Slightly fewer strict-mode auto-accepts (20 against 24 on test, with overlapping intervals).
    * Its 3 calibration wrong accepts under the gated policy are what made calibration choose strict mode for it.
-5. **tinylens-base** was not evaluated on the full dataset: the CPU time was not available. Its latency is in BENCHMARK_RESULTS.md.
+5. **tinylens-base** was evaluated on the full dataset after the main runs (cache `datasets/_cache/tinylens_base.jsonl`). Test split: plate found 71.5 %, exact 37.6 %, character accuracy 0.539, no read 30.0 %; shipped policy 0 wrong, auto-accept 4.7 %. It is worse than tinylens-small on every accuracy measure and was not adopted (BENCHMARK_RESULTS.md).
 
 ## 6. What a real evaluation for Queen Wash needs
 

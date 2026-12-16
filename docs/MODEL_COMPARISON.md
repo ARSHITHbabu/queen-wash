@@ -14,12 +14,13 @@
 | Model load (measured, whole pipeline) | 1.8 s | 2.4 s | 1.6 s |
 | Plate-detection stage per image, median (measured, 60 test images, includes vehicle-crop searches) | 394 ms | 419 ms | 767 ms |
 | Whole pipeline per image, median / p95 (measured, same 60 images) | 1502 / 3975 ms | 1805 / 5159 ms | 1659 / 3587 ms |
-| Plate found (Bapatla test, measured) | 77.8 % | **85.2 %** | not evaluated |
-| Exact read, any (test) | 42.9 % | **45.0 %** | not evaluated |
-| Mean character accuracy (test) | 0.602 | **0.651** | not evaluated |
-| Wrong auto-accepts, shipped policy (test) | 0 | 0 | not evaluated |
+| Plate found (Bapatla test, measured) | 77.8 % | **85.2 %** | 71.5 % |
+| Exact read, any (test) | 42.9 % | **45.0 %** | 37.6 % |
+| Mean character accuracy (test) | 0.602 | **0.651** | 0.539 |
+| No read at all (test) | 22.8 % | **16.0 %** | 30.0 % |
+| Wrong auto-accepts, shipped policy (test) | 0 (auto-accept 4.9 %) | 0 (auto-accept 4.1 %) | 0 (auto-accept 4.7 %) |
 | Publisher-reported | mAP50 0.958 on its own validation set | Open Images AP50 83.4, about 22 ms CPU (publisher's machine) | AP50 85.3, about 54 ms CPU |
-| Decision | **REPLACE** (licence) | **ADOPT** | Keep as an option; RESEARCH REQUIRED |
+| Decision | **REPLACE** (licence) | **ADOPT** | **Not adopted** (measured worse) |
 
 **Notes on the latency numbers:**
 
@@ -59,7 +60,7 @@
 |---|---|
 | YOLOX-S vehicle detector | RETAIN |
 | yolo-v9 plate detector | **REPLACE** → tinylens-small |
-| tinylens-base | RESEARCH REQUIRED (accuracy run not completed; about 2× slower detection stage) |
+| tinylens-base | **Rejected on measurement:** lower recall and exact-read rate than both other detectors on this data, and about 2× slower detection stage (negative result: the larger model with the higher published AP50 was worse here) |
 | fast-plate-ocr | RETAIN + fine-tune (needs site data) |
 | PP-OCRv6 small | RETAIN |
 | Awiros Indian OCR | RESEARCH REQUIRED |
