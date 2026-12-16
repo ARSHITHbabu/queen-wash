@@ -82,7 +82,8 @@ def _configure_sqlite(engine: Engine) -> None:
 def build_engine(url: str | None = None, **extra) -> Engine:
     settings = get_settings()
     url = url or settings.resolved_database_url
-    kwargs: dict = {"future": True, "pool_pre_ping": True, **extra}
+    # In production SQL errors are logged without bound parameters (they can hold phone numbers).
+    kwargs: dict = {"future": True, "pool_pre_ping": True, "hide_parameters": settings.is_production, **extra}
     if url.startswith("sqlite"):
         if ":memory:" not in url and url.startswith("sqlite:///"):
             Path(url[len("sqlite:///"):]).parent.mkdir(parents=True, exist_ok=True)

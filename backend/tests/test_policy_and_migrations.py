@@ -132,3 +132,24 @@ def test_camera_url_masking_hides_userinfo_and_query_credentials():
     masked = m("http://cam/mjpg?user=admin&pwd=S3cret")
     assert "S3cret" not in masked and "admin" not in masked
     assert m("C:/videos/a.mp4") == "C:/videos/a.mp4"
+
+
+def test_model_names_and_stream_urls_are_validated(tmp_path):
+    import pytest
+
+    from app.core.errors import ValidationFailed
+    from app.services.source_service import _validate_stream_url
+    from app.vision.registry import ModelRegistry
+
+    reg = ModelRegistry(tmp_path)
+    for bad in ("../../etc/x", "..", "a/b", "C:\\\\x", ""):
+        with pytest.raises(ValueError):
+            reg._vehicle_path(bad)
+    assert reg._plate_path("tinylens-license-plate-detector-small") is None  # valid name, missing here
+    _validate_stream_url("RTSP", "rtsp://cam/1")
+    for bad in ("file:///C:/Windows/win.ini", "concat:a|b", "tcp://10.0.0.1:22"):
+        with pytest.raises(ValidationFailed):
+            _validate_stream_url("RTSP", bad)
+    with pytest.raises(ValidationFailed):
+        _validate_stream_url("FILE", "http://169.254.169.254/")
+    _validate_stream_url("FILE", "D:/footage/gate.mp4")

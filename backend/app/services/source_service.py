@@ -69,6 +69,7 @@ class SourceService:
             raise Conflict("A source with this code already exists")
         _validate_geometry(data.get("roi"), data.get("trigger_line"))
         url = data.pop("stream_url", None)
+        _validate_stream_url(data.get("kind", "VIRTUAL"), url)
         s = InputSource(branch_id=self.branch_id, **{k: v for k, v in data.items() if hasattr(InputSource, k)})
         s.stream_url_encrypted = encrypt_field(url)
         s.status = SourceStatus.IDLE if s.kind == SourceKind.VIRTUAL else SourceStatus.OFFLINE
@@ -93,6 +94,7 @@ class SourceService:
         if "stream_url" in data:
             url = data.pop("stream_url")
             if url != "********":
+                _validate_stream_url(data.get("kind", s.kind), url)
                 old["stream_url"], new["stream_url"] = "(hidden)", "(changed)"
                 s.stream_url_encrypted = encrypt_field(url)
         for k, v in data.items():
@@ -213,3 +215,18 @@ class SourceService:
         source.status_message = (message or "")[:500] or None
         if new_status == SourceStatus.ONLINE:
             AlertService(self.db, self.branch_id).resolve_by_key(f"source-down:{source.id}")
+
+
+_URL_SCHEMES = ("rtsp://", "rtsps://", "http://", "https://")
+
+
+def _validate_stream_url(kind: str, url: str | None) -> None:
+    """Only camera protocols for camera sources (audit I1): FFmpeg would otherwise also accept
+    file:, concat:, data:, tcp: etc., letting a stream URL read local files or probe services."""
+    if not url:
+        return
+    low = url.strip().lower()
+    if kind == SourceKind.RTSP and not low.startswith(_URL_SCHEMES):
+        raise ValidationFailed("Camera URL must start with rtsp://, rtsps://, http:// or https://")
+    if kind == SourceKind.FILE and ("://" in low or low.startswith(("concat:", "data:", "pipe:", "subfile,"))):
+        raise ValidationFailed("A file source takes a local file path, not a URL")

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -57,14 +58,23 @@ class ModelRegistry:
         self._models: LoadedModels | None = None
 
     # -------------------------------------------------------------- files
+    @staticmethod
+    def _safe(name: str) -> str:
+        # Model names come from owner settings: refuse anything that could leave models/ (audit I3).
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", name or "") or ".." in name:
+            raise ValueError(f"invalid model name {name!r}")
+        return name
+
     def _vehicle_path(self, name: str) -> Path:
+        name = self._safe(name)
         return self.models_dir / "vehicle" / f"{name}.onnx"
 
     def _plate_path(self, name: str) -> Path | None:
-        d = self.models_dir / "plate_detector" / name
+        d = self.models_dir / "plate_detector" / self._safe(name)
         return next(iter(sorted(d.glob("*.onnx"))), None) if d.exists() else None
 
     def _ocr_paths(self, name: str) -> tuple[Path | None, Path | None]:
+        self._safe(name)
         d = self.models_dir / "ocr" / "fast_plate_ocr" / name
         if not d.exists():
             return None, None

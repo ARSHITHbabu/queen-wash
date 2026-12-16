@@ -14,6 +14,7 @@ router = APIRouter(tags=["auth"])
 class LoginIn(BaseModel):
     login: str = Field(min_length=3, max_length=254, description="Email or mobile number")
     password: str = Field(min_length=1, max_length=200)
+    return_token: bool = Field(default=False, description="API clients only: also return the session token in the body")
 
 
 @router.post("/auth/login")
@@ -23,8 +24,12 @@ def login(body: LoginIn, request: Request, response: Response, db: DB):
     response.set_cookie(
         SESSION_COOKIE, token, httponly=True, secure=s.cookie_secure, samesite="strict", max_age=s.session_hours * 3600, path="/"
     )
-    # The token is also returned for API clients (scripts, edge tools); the browser app relies on the cookie.
-    return {"user": user_out(user), "expires_at": sess.expires_at.isoformat(), "token": token}
+    # The browser app relies on the httpOnly cookie; the token is put in the body only when an API
+    # client asks for it, so page scripts cannot read it (audit L7).
+    out = {"user": user_out(user), "expires_at": sess.expires_at.isoformat()}
+    if body.return_token:
+        out["token"] = token
+    return out
 
 
 @router.post("/auth/logout")

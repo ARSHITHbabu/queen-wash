@@ -242,7 +242,7 @@ def test_changed_base_price_needs_and_accepts_a_note(client):
 
 
 def test_password_change_revokes_other_sessions(client):
-    other = client.post("/api/v1/auth/login", json={"login": "counter@queenwash.local", "password": "Counter@2026"}).json()["token"]
+    other = client.post("/api/v1/auth/login", json={"login": "counter@queenwash.local", "password": "Counter@2026", "return_token": True}).json()["token"]
     login(client, "counter")  # this client's cookie session
     r = client.post("/api/v1/auth/password", headers=H, json={"current_password": "wrong-pass1", "new_password": "NewPass2027"})
     assert r.status_code == 422
