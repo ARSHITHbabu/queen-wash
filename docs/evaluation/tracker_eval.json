@@ -1,0 +1,463 @@
+{
+  "generated_at": "2026-12-16T14:37:50.337002+00:00",
+  "seeds": 150,
+  "synthetic": true,
+  "results": [
+    {
+      "scenario": "queue",
+      "fps": 2.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 51.98,
+        "fragments_per_gt": 1.388,
+        "purity": 0.971,
+        "false_tracks_per_run": 6.92,
+        "idf1": 0.89
+      },
+      "after": {
+        "id_switches_per_100_gt": 48.19,
+        "fragments_per_gt": 1.338,
+        "purity": 0.9746,
+        "false_tracks_per_run": 6.913,
+        "idf1": 0.8935
+      }
+    },
+    {
+      "scenario": "queue",
+      "fps": 2.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 122.2,
+        "fragments_per_gt": 2.111,
+        "purity": 0.9188,
+        "false_tracks_per_run": 6.92,
+        "idf1": 0.656
+      },
+      "after": {
+        "id_switches_per_100_gt": 76.25,
+        "fragments_per_gt": 1.671,
+        "purity": 0.9606,
+        "false_tracks_per_run": 6.927,
+        "idf1": 0.7186
+      }
+    },
+    {
+      "scenario": "queue",
+      "fps": 2.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 187.78,
+        "fragments_per_gt": 2.794,
+        "purity": 0.8732,
+        "false_tracks_per_run": 6.807,
+        "idf1": 0.4473
+      },
+      "after": {
+        "id_switches_per_100_gt": 127.88,
+        "fragments_per_gt": 2.214,
+        "purity": 0.9345,
+        "false_tracks_per_run": 6.827,
+        "idf1": 0.5205
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 2.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 0.33,
+        "fragments_per_gt": 1.003,
+        "purity": 0.9995,
+        "false_tracks_per_run": 6.88,
+        "idf1": 0.8665
+      },
+      "after": {
+        "id_switches_per_100_gt": 0.33,
+        "fragments_per_gt": 1.003,
+        "purity": 0.9998,
+        "false_tracks_per_run": 6.887,
+        "idf1": 0.8665
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 2.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 65.33,
+        "fragments_per_gt": 1.653,
+        "purity": 0.9987,
+        "false_tracks_per_run": 6.96,
+        "idf1": 0.6546
+      },
+      "after": {
+        "id_switches_per_100_gt": 28.33,
+        "fragments_per_gt": 1.283,
+        "purity": 0.9988,
+        "false_tracks_per_run": 6.96,
+        "idf1": 0.7197
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 2.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 129.0,
+        "fragments_per_gt": 2.29,
+        "purity": 0.9963,
+        "false_tracks_per_run": 7.227,
+        "idf1": 0.4344
+      },
+      "after": {
+        "id_switches_per_100_gt": 77.33,
+        "fragments_per_gt": 1.773,
+        "purity": 0.9974,
+        "false_tracks_per_run": 7.247,
+        "idf1": 0.5201
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 2.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 12.67,
+        "fragments_per_gt": 1.11,
+        "purity": 0.9871,
+        "false_tracks_per_run": 7.147,
+        "idf1": 0.8692
+      },
+      "after": {
+        "id_switches_per_100_gt": 12.67,
+        "fragments_per_gt": 1.11,
+        "purity": 0.9871,
+        "false_tracks_per_run": 7.147,
+        "idf1": 0.8692
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 2.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 105.33,
+        "fragments_per_gt": 1.953,
+        "purity": 0.9379,
+        "false_tracks_per_run": 6.907,
+        "idf1": 0.6257
+      },
+      "after": {
+        "id_switches_per_100_gt": 65.33,
+        "fragments_per_gt": 1.593,
+        "purity": 0.9548,
+        "false_tracks_per_run": 6.907,
+        "idf1": 0.6882
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 2.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 118.67,
+        "fragments_per_gt": 2.133,
+        "purity": 0.9369,
+        "false_tracks_per_run": 7.047,
+        "idf1": 0.4739
+      },
+      "after": {
+        "id_switches_per_100_gt": 83.67,
+        "fragments_per_gt": 1.817,
+        "purity": 0.9508,
+        "false_tracks_per_run": 7.047,
+        "idf1": 0.5237
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 2.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 3.33,
+        "fragments_per_gt": 1.033,
+        "purity": 0.9995,
+        "false_tracks_per_run": 6.753,
+        "idf1": 0.8491
+      },
+      "after": {
+        "id_switches_per_100_gt": 3.33,
+        "fragments_per_gt": 1.033,
+        "purity": 0.9995,
+        "false_tracks_per_run": 6.753,
+        "idf1": 0.8491
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 2.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 114.0,
+        "fragments_per_gt": 2.12,
+        "purity": 0.9729,
+        "false_tracks_per_run": 6.74,
+        "idf1": 0.5715
+      },
+      "after": {
+        "id_switches_per_100_gt": 48.0,
+        "fragments_per_gt": 1.467,
+        "purity": 0.9905,
+        "false_tracks_per_run": 6.74,
+        "idf1": 0.6757
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 2.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 185.33,
+        "fragments_per_gt": 2.827,
+        "purity": 0.947,
+        "false_tracks_per_run": 7.373,
+        "idf1": 0.3514
+      },
+      "after": {
+        "id_switches_per_100_gt": 116.0,
+        "fragments_per_gt": 2.14,
+        "purity": 0.967,
+        "false_tracks_per_run": 7.387,
+        "idf1": 0.4523
+      }
+    },
+    {
+      "scenario": "queue",
+      "fps": 5.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 23.06,
+        "fragments_per_gt": 1.227,
+        "purity": 0.9886,
+        "false_tracks_per_run": 6.727,
+        "idf1": 0.9554
+      },
+      "after": {
+        "id_switches_per_100_gt": 3.27,
+        "fragments_per_gt": 1.03,
+        "purity": 0.9952,
+        "false_tracks_per_run": 6.747,
+        "idf1": 0.9621
+      }
+    },
+    {
+      "scenario": "queue",
+      "fps": 5.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 40.62,
+        "fragments_per_gt": 1.383,
+        "purity": 0.9685,
+        "false_tracks_per_run": 6.72,
+        "idf1": 0.8213
+      },
+      "after": {
+        "id_switches_per_100_gt": 6.71,
+        "fragments_per_gt": 1.065,
+        "purity": 0.9916,
+        "false_tracks_per_run": 6.74,
+        "idf1": 0.8457
+      }
+    },
+    {
+      "scenario": "queue",
+      "fps": 5.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 74.01,
+        "fragments_per_gt": 1.717,
+        "purity": 0.9318,
+        "false_tracks_per_run": 6.98,
+        "idf1": 0.6371
+      },
+      "after": {
+        "id_switches_per_100_gt": 18.76,
+        "fragments_per_gt": 1.194,
+        "purity": 0.989,
+        "false_tracks_per_run": 6.98,
+        "idf1": 0.6983
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 5.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 0.33,
+        "fragments_per_gt": 1.003,
+        "purity": 0.9998,
+        "false_tracks_per_run": 6.967,
+        "idf1": 0.941
+      },
+      "after": {
+        "id_switches_per_100_gt": 0.33,
+        "fragments_per_gt": 1.003,
+        "purity": 0.9998,
+        "false_tracks_per_run": 6.967,
+        "idf1": 0.941
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 5.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 4.67,
+        "fragments_per_gt": 1.047,
+        "purity": 0.9995,
+        "false_tracks_per_run": 6.747,
+        "idf1": 0.8259
+      },
+      "after": {
+        "id_switches_per_100_gt": 1.33,
+        "fragments_per_gt": 1.013,
+        "purity": 0.9997,
+        "false_tracks_per_run": 6.753,
+        "idf1": 0.8322
+      }
+    },
+    {
+      "scenario": "side",
+      "fps": 5.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 33.0,
+        "fragments_per_gt": 1.33,
+        "purity": 0.999,
+        "false_tracks_per_run": 6.787,
+        "idf1": 0.6407
+      },
+      "after": {
+        "id_switches_per_100_gt": 8.0,
+        "fragments_per_gt": 1.08,
+        "purity": 0.9991,
+        "false_tracks_per_run": 6.793,
+        "idf1": 0.6842
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 5.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 21.67,
+        "fragments_per_gt": 1.15,
+        "purity": 0.9782,
+        "false_tracks_per_run": 7.16,
+        "idf1": 0.9277
+      },
+      "after": {
+        "id_switches_per_100_gt": 21.67,
+        "fragments_per_gt": 1.15,
+        "purity": 0.9786,
+        "false_tracks_per_run": 7.193,
+        "idf1": 0.9277
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 5.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 43.33,
+        "fragments_per_gt": 1.34,
+        "purity": 0.9519,
+        "false_tracks_per_run": 6.8,
+        "idf1": 0.7882
+      },
+      "after": {
+        "id_switches_per_100_gt": 27.67,
+        "fragments_per_gt": 1.197,
+        "purity": 0.9718,
+        "false_tracks_per_run": 6.82,
+        "idf1": 0.8141
+      }
+    },
+    {
+      "scenario": "overtake",
+      "fps": 5.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 97.0,
+        "fragments_per_gt": 1.847,
+        "purity": 0.9309,
+        "false_tracks_per_run": 6.527,
+        "idf1": 0.6037
+      },
+      "after": {
+        "id_switches_per_100_gt": 49.0,
+        "fragments_per_gt": 1.393,
+        "purity": 0.9603,
+        "false_tracks_per_run": 6.533,
+        "idf1": 0.662
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 5.0,
+      "drop": 0.0,
+      "before": {
+        "id_switches_per_100_gt": 5.0,
+        "fragments_per_gt": 1.03,
+        "purity": 0.9987,
+        "false_tracks_per_run": 6.6,
+        "idf1": 0.9312
+      },
+      "after": {
+        "id_switches_per_100_gt": 5.0,
+        "fragments_per_gt": 1.03,
+        "purity": 0.999,
+        "false_tracks_per_run": 6.613,
+        "idf1": 0.9312
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 5.0,
+      "drop": 0.2,
+      "before": {
+        "id_switches_per_100_gt": 34.33,
+        "fragments_per_gt": 1.247,
+        "purity": 0.9877,
+        "false_tracks_per_run": 6.753,
+        "idf1": 0.7934
+      },
+      "after": {
+        "id_switches_per_100_gt": 10.0,
+        "fragments_per_gt": 1.063,
+        "purity": 0.9981,
+        "false_tracks_per_run": 6.767,
+        "idf1": 0.8213
+      }
+    },
+    {
+      "scenario": "crossing",
+      "fps": 5.0,
+      "drop": 0.4,
+      "before": {
+        "id_switches_per_100_gt": 90.67,
+        "fragments_per_gt": 1.833,
+        "purity": 0.9612,
+        "false_tracks_per_run": 6.88,
+        "idf1": 0.5618
+      },
+      "after": {
+        "id_switches_per_100_gt": 17.67,
+        "fragments_per_gt": 1.163,
+        "purity": 0.9939,
+        "false_tracks_per_run": 6.9,
+        "idf1": 0.6661
+      }
+    }
+  ]
+}

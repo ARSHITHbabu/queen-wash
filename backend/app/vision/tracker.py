@@ -26,14 +26,21 @@ class Track:
     velocity: tuple[float, float] = (0.0, 0.0)
     payload: Any = None
     centers: list[tuple[float, float]] = field(default_factory=list)
+    gap_aware: bool = True
 
     def predicted(self) -> Box:
+        # Constant velocity over every frame since the last observation (OC-SORT style), not
+        # just one frame: after k missed frames the vehicle has moved k + 1 steps.
         vx, vy = self.velocity
-        return self.box.offset(vx, vy)
+        steps = self.missed + 1 if self.gap_aware else 1
+        return self.box.offset(vx * steps, vy * steps)
 
 
 class ByteTracker:
-    def __init__(self, *, high_threshold: float = 0.5, match_iou: float = 0.25, low_match_iou: float = 0.4, max_missed: int = 8, min_hits: int = 1) -> None:
+    def __init__(
+        self, *, high_threshold: float = 0.5, match_iou: float = 0.25, low_match_iou: float = 0.4, max_missed: int = 8, min_hits: int = 1, gap_aware: bool = True
+    ) -> None:
+        self.gap_aware = gap_aware  # False = pre-audit behaviour (kept for the tracking evaluation)
         self.high = high_threshold
         self.match_iou = match_iou
         self.low_match_iou = low_match_iou
@@ -89,7 +96,7 @@ class ByteTracker:
             remaining[ti].missed += 1
         for dj in unmatched_high:
             idx, box, conf = high[dj]
-            t = Track(id=next(self._ids), box=box, confidence=conf, centers=[box.bottom_center])
+            t = Track(id=next(self._ids), box=box, confidence=conf, centers=[box.bottom_center], gap_aware=self.gap_aware)
             self.tracks.append(t)
             assignment[idx] = t.id
         finished = [t for t in self.tracks if t.missed > self.max_missed]
@@ -100,7 +107,10 @@ class ByteTracker:
     def _apply(t: Track, det: tuple[int, Box, float]) -> None:
         _, box, conf = det
         (ox, oy), (nx, ny) = t.box.center, box.center
-        vx, vy = nx - ox, ny - oy
+        # Re-acquired after a gap: the displacement spans missed + 1 frames (observation-centric
+        # velocity, as in OC-SORT); treating it as one frame overshoots the next prediction.
+        steps = t.missed + 1 if t.gap_aware else 1
+        vx, vy = (nx - ox) / steps, (ny - oy) / steps
         t.velocity = (0.6 * vx + 0.4 * t.velocity[0], 0.6 * vy + 0.4 * t.velocity[1])
         t.box, t.confidence = box, conf
         t.hits += 1
