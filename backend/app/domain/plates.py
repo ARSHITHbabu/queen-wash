@@ -71,6 +71,33 @@ class PlateAnalysis:
         """Valid and unambiguous: eligible for automatic linking."""
         return self.is_valid and not self.is_ambiguous
 
+    @property
+    def auto_accept_issue(self) -> str | None:
+        """Why an OCR reading of this plate must not be accepted WITHOUT a human, even though the
+        text is a valid format (None = no objection). Never alters the text; only routes it to review.
+
+        Measured on the calibration split of the Bapatla dataset (docs/DATASET_EVALUATION.md): almost
+        every wrong automatic acceptance was a valid-looking truncation - the last digit dropped
+        (AP27BY129 for AP27BY1292) or the series letters dropped (AP135409 for AP13K5409). Standard
+        plates print a 4-digit serial (leading zeros, e.g. 0063) and modern series always carry letters,
+        so shorter readings are far more likely to be misreads than real plates.
+        """
+        if not self.is_confident_format:
+            return "not a confirmed Indian plate format"
+        if self.format == PlateFormat.STANDARD and self.canonical:
+            m = _STANDARD.match(self.canonical)
+            if m:
+                _state, _rto, series, number = m.groups()
+                if len(number) < 4:
+                    return "registration number has fewer than 4 digits (plates print 4, e.g. 0063) - possibly truncated"
+                if not series:
+                    return "no series letters - possibly dropped by OCR"
+        return None
+
+    @property
+    def is_auto_acceptable(self) -> bool:
+        return self.auto_accept_issue is None
+
     def to_dict(self) -> dict:
         return {
             "raw": self.raw,

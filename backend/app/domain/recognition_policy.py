@@ -9,7 +9,9 @@ Rule (all must hold, manual entries excepted):
 3. frame/engine agreement >= ``min_agreement`` when several readings exist;
 4. corroboration: a reading supported by fewer than ``min_support`` independent readings
    (another OCR engine or another video frame producing exactly the same plate) must reach
-   the stricter ``uncorroborated_threshold`` (default 0.97).
+   the stricter ``uncorroborated_threshold`` (default 0.97);
+5. the plate text has no ``auto_issue`` (PlateAnalysis.auto_accept_issue): valid-looking but
+   probably truncated readings (serial shorter than 4 digits, missing series letters) go to review.
 
 Rule 4 was added after measuring a real failure on the sample set: the primary OCR model
 dropped the last digit of a worn plate (DL2SN625 for DL2SN6252) with 0.92 confidence and the
@@ -43,11 +45,14 @@ def decide(
     support: int | None,
     manual: bool,
     policy: AcceptancePolicy,
+    auto_issue: str | None = None,
 ) -> AcceptanceDecision:
     if not confident_format:
         return AcceptanceDecision(False, "not a confirmed Indian plate format")
     if manual:
         return AcceptanceDecision(True, None)
+    if auto_issue:
+        return AcceptanceDecision(False, auto_issue)
     if confidence is None:
         return AcceptanceDecision(False, "no confidence reported")
     if confidence < policy.threshold:

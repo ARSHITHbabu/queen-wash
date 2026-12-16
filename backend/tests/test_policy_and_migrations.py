@@ -52,7 +52,7 @@ def test_uncorroborated_event_goes_to_review(db, owner, sources, clock):
     from app.services.recognition_service import RecognitionService
 
     data = RecognitionEventIn(
-        event_uid=uuid.uuid4().hex, source_id=sources["CAM-1"].id, plate_raw="DL2SN625", ocr_confidence=0.922, agreement=1.0, support=1, captured_at=clock()
+        event_uid=uuid.uuid4().hex, source_id=sources["CAM-1"].id, plate_raw="DL2SN6252", ocr_confidence=0.922, agreement=1.0, support=1, captured_at=clock()
     )
     ev, _ = RecognitionService(db, owner).ingest(data)
     db.commit()
@@ -60,6 +60,23 @@ def test_uncorroborated_event_goes_to_review(db, owner, sources, clock):
     assert "independent" in ev.outcome
     (v,) = visits(db)
     assert v.needs_review
+
+
+def test_truncated_read_goes_to_review_even_when_corroborated(db, owner, sources, clock):
+    """The phase-1 failure (DL2SN625 read for DL2SN6252) is now stopped by the format gate even
+    when two engines agree on the truncated text."""
+    import uuid
+
+    from app.schemas.events import RecognitionEventIn
+    from app.services.recognition_service import RecognitionService
+
+    data = RecognitionEventIn(
+        event_uid=uuid.uuid4().hex, source_id=sources["CAM-1"].id, plate_raw="DL2SN625", ocr_confidence=0.99, agreement=1.0, support=2, captured_at=clock()
+    )
+    ev, _ = RecognitionService(db, owner).ingest(data)
+    db.commit()
+    assert ev.processing_status == P.NEEDS_REVIEW
+    assert "fewer than 4 digits" in ev.outcome
 
 
 def test_alembic_migration_matches_models(tmp_path):

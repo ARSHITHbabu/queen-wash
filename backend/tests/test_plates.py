@@ -66,3 +66,32 @@ def test_phone_normalisation_and_masking():
     assert normalise_indian_mobile("5847012345") is None  # must start 6-9
     assert mask_phone("+919847012345").endswith("2345")
     assert "98470" not in mask_phone("+919847012345")
+
+
+@pytest.mark.parametrize(
+    "raw,ok",
+    [
+        ("KL07AB0063", True),  # 4-digit serial with leading zeros: fine
+        ("KL07AB1234", True),
+        ("22BH1234AB", True),  # BH series unaffected
+        ("AP27BY129", False),  # last digit dropped (measured calibration failure)
+        ("AP135409", False),  # series letters dropped (AP13K5409)
+        ("KL07AB63", False),  # unpadded serial: valid format but not auto-accepted
+    ],
+)
+def test_auto_accept_gate_routes_truncations_to_review(raw, ok):
+    a = plates.analyse(raw)
+    assert a.is_auto_acceptable is ok
+    if not ok:
+        # still a valid plate a human can confirm; the text itself is never altered
+        assert a.canonical == plates.clean(raw) or a.canonical is None
+
+
+def test_auto_accept_gate_in_policy_but_not_for_manual_entry():
+    from app.domain.recognition_policy import AcceptancePolicy, decide
+
+    a = plates.analyse("AP27BY129")
+    d = decide(confident_format=a.is_confident_format, confidence=0.99, agreement=None, support=2, manual=False, policy=AcceptancePolicy(), auto_issue=a.auto_accept_issue)
+    assert not d.accepted and "fewer than 4 digits" in d.reason
+    m = decide(confident_format=a.is_confident_format, confidence=None, agreement=None, support=None, manual=True, policy=AcceptancePolicy(), auto_issue=a.auto_accept_issue)
+    assert m.accepted

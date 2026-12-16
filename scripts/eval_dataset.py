@@ -194,6 +194,8 @@ def accepted(read: dict, p: dict) -> bool:
     probability gate (min_char) evaluated on the fast-plate-ocr reading when one exists."""
     if not read.get("canonical") or not read.get("confident_format"):
         return False
+    if p.get("format_gate") and plates.analyse(read["canonical"]).auto_accept_issue:
+        return False
     conf = read.get("confidence") or 0.0
     sup = support_of(read)
     if conf < p["threshold"]:
@@ -209,7 +211,9 @@ def accepted(read: dict, p: dict) -> bool:
     return True
 
 
-CURRENT_POLICY = {"name": "current (pre-audit) policy", "threshold": 0.85, "min_support": 2, "uncorroborated": 0.97, "min_char": None}
+CURRENT_POLICY = {"name": "current (pre-audit) policy", "threshold": 0.85, "min_support": 2, "uncorroborated": 0.97, "min_char": None, "format_gate": False}
+# Same thresholds + the truncation gate (rule derived from calibration-split errors, see DATASET_EVALUATION.md).
+GATED_POLICY = {"name": "pre-audit thresholds + format gate", "threshold": 0.85, "min_support": 2, "uncorroborated": 0.97, "min_char": None, "format_gate": True}
 
 
 # ---------------------------------------------------------------------------------------- metrics
@@ -315,16 +319,16 @@ def calibrate(items: list[dict], cache: dict[str, dict]) -> tuple[dict, list[dic
     """Choose the policy on the calibration split: maximise correct auto-accepts subject to ZERO
     wrong accepts on calibration; ties -> the more conservative (higher thresholds)."""
     grid = []
-    for th, sup, unc, mc in itertools.product([0.80, 0.85, 0.90, 0.93, 0.95], [1, 2], [0.95, 0.97, 0.99, 1.01], [None, 0.5, 0.6, 0.7, 0.8, 0.9]):
+    for th, sup, unc, mc, fg in itertools.product([0.80, 0.85, 0.90, 0.93, 0.95], [1, 2], [0.95, 0.97, 0.99, 1.01], [None, 0.5, 0.6, 0.7, 0.8, 0.9], [False, True]):
         if unc < th:
             continue
-        p = {"threshold": th, "min_support": sup, "uncorroborated": unc, "min_char": mc}
+        p = {"threshold": th, "min_support": sup, "uncorroborated": unc, "min_char": mc, "format_gate": fg}
         m = evaluate(items, cache, p)
         grid.append({**p, "auto_accept_correct": m["auto_accept_correct"], "wrong_accepts": m["wrong_accepts"], "unverifiable_accepts": m["unverifiable_accepts"], "n": m["n"]})
     ok = [g for g in grid if g["wrong_accepts"] == 0]
-    ok.sort(key=lambda g: (-g["auto_accept_correct"], g["unverifiable_accepts"], -g["threshold"], -(g["min_char"] or 0), -g["min_support"], -g["uncorroborated"]))
+    ok.sort(key=lambda g: (-g["auto_accept_correct"], g["unverifiable_accepts"], -g["threshold"], -(g["min_char"] or 0), -g["format_gate"], -g["min_support"], -g["uncorroborated"]))
     best = ok[0] if ok else max(grid, key=lambda g: (-g["wrong_accepts"], g["auto_accept_correct"]))
-    chosen = {"name": "calibrated on calibration split", **{k: best[k] for k in ("threshold", "min_support", "uncorroborated", "min_char")}}
+    chosen = {"name": "calibrated on calibration split", **{k: best[k] for k in ("threshold", "min_support", "uncorroborated", "min_char", "format_gate")}}
     return chosen, grid
 
 
@@ -352,7 +356,7 @@ def cmd_report(a) -> int:
         test = [it for it in items if it["split"] == "test"]
         chosen, grid = calibrate(cal, cache)
         out = {"meta": meta, "calibrated_policy": chosen, "results": {}}
-        for pol in (CURRENT_POLICY, chosen):
+        for pol in (CURRENT_POLICY, GATED_POLICY, chosen):
             for split_name, subset in (("calibration", cal), ("test", test)):
                 m = evaluate(subset, cache, pol)
                 key = f"{pol['name']} | {split_name}"

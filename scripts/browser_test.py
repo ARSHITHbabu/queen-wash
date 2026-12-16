@@ -760,7 +760,7 @@ def t_settings_analytics(browser, run: Run) -> None:
 
 # ---- 7. BAY data minimisation
 def t_bay_privacy(browser, run: Run) -> None:
-    run.test("BAY role: customer phone masked")
+    run.test("BAY role: no customer name or phone")
     c = api_client("counter")
     r = c.post("/visits", json={"plate": "KL07DD5678", "vehicle_type": "CAR"})
     if r.status_code >= 300:
@@ -785,8 +785,8 @@ def t_bay_privacy(browser, run: Run) -> None:
         vt = main_text(page)
         run.check("full phone not shown on BAY visit detail", PHONE_NEW not in vt.replace(" ", ""), None)
         m = re.search(r"\+91\*+\d{4}", vt)
-        run.check("masked phone shown instead (+91******5501)", bool(m and m.group(0).endswith("5501")), m.group(0) if m else None)
-        run.cur["name_visible_to_bay"] = "Form Test Customer" in vt  # by design: serialize.phone_for masks phone only
+        run.check("no phone (not even masked) shown to BAY", m is None, m.group(0) if m else None)
+        run.check("customer name not shown to BAY", "Form Test Customer" not in vt)
         run.check("BAY does not see bill / WhatsApp sections", "Create bill" not in vt and "WhatsApp messages" not in vt)
         page.wait_for_timeout(500)
         bodies = []

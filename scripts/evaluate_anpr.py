@@ -111,7 +111,7 @@ def main() -> int:
         corroborated = {
             r["canonical"]
             for r in reads
-            if r["canonical"] and decide(confident_format=r["confident_format"], confidence=r["confidence"], agreement=None, support=r["support"], manual=False, policy=policy).accepted
+            if r["canonical"] and decide(confident_format=r["confident_format"], confidence=r["confidence"], agreement=None, support=r["support"], manual=False, policy=policy, auto_issue=plates.analyse(r["canonical"]).auto_accept_issue).accepted
         }
         row["corroborated_hits"] = [p for p in expected if p in corroborated]
         row["wrong_corroborated"] = sorted(corroborated - set(expected))

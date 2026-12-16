@@ -181,6 +181,7 @@ class RecognitionService:
             support=ev.support,
             manual=manual,
             policy=self.settings.acceptance_policy(threshold),
+            auto_issue=a.auto_accept_issue if a else None,
         )
         confident = decision.accepted
         self._reject_reason = decision.reason

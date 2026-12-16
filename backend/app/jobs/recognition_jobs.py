@@ -164,7 +164,7 @@ def _detections_json(result, policy) -> list[dict]:
         decision = None
         if ob.ocr and ob.analysis and ob.analysis.canonical:
             support = sum(1 for r in ob.readings if plates.analyse(r.text).canonical == ob.analysis.canonical)
-            decision = decide(confident_format=ob.analysis.is_confident_format, confidence=ob.ocr.confidence, agreement=None, support=support, manual=False, policy=policy)
+            decision = decide(confident_format=ob.analysis.is_confident_format, confidence=ob.ocr.confidence, agreement=None, support=support, manual=False, policy=policy, auto_issue=ob.analysis.auto_accept_issue)
         out.append(
             {
                 "track_id": None if ob.track_id is None else f"T{ob.track_id}",
