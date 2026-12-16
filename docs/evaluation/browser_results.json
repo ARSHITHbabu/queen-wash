@@ -1,6 +1,6 @@
 {
   "summary": {
-    "finished_at": "2026-12-16T20:55:18.045544+05:30",
+    "finished_at": "2026-12-16T22:08:11.048681+05:30",
     "browser": "msedge",
     "browser_version": "159.0.4402.55",
     "passed": 146,
@@ -10,9 +10,9 @@
     "console_errors": 0,
     "page_errors": 0,
     "failed_requests": 0,
-    "expected_console (allow-listed status)": 37,
-    "aborted_by_navigation": 24,
-    "expected_during_outage": 6,
+    "expected_console (allow-listed status)": 35,
+    "aborted_by_navigation": 17,
+    "expected_during_outage": 4,
     "errors": []
   },
   "tests": [
@@ -72,7 +72,7 @@
         {
           "check": "/recognition renders without crash",
           "pass": true,
-          "observed": "1266 chars"
+          "observed": "1353 chars"
         },
         {
           "check": "/sources renders without crash",
@@ -112,12 +112,12 @@
         {
           "check": "/settings renders without crash",
           "pass": true,
-          "observed": "3215 chars"
+          "observed": "3338 chars"
         },
         {
           "check": "/health renders without crash",
           "pass": true,
-          "observed": "1808 chars"
+          "observed": "1706 chars"
         },
         {
           "check": "owner navigation has 13 entries",
@@ -161,7 +161,9 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
+      ],
       "expected_during_outage": [],
       "nav": [
         "Dashboard",
@@ -195,7 +197,7 @@
         {
           "check": "/recognition renders without crash",
           "pass": true,
-          "observed": "1266 chars"
+          "observed": "1353 chars"
         },
         {
           "check": "/sources renders without crash",
@@ -259,7 +261,10 @@
         "counter_notifications.png"
       ],
       "expected_console": [],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
+        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
+      ],
       "expected_during_outage": [],
       "nav": [
         "Live tracking",
@@ -476,7 +481,9 @@
         "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
         "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
       ],
-      "aborted_by_navigation": [],
+      "aborted_by_navigation": [
+        "FAILED GET /favicon.svg net::ERR_ABORTED"
+      ],
       "expected_during_outage": []
     },
     {
@@ -502,7 +509,9 @@
               "IND",
               "KL 47 F 7878"
             ],
-            "states": []
+            "states": [
+              "needs staff"
+            ]
           }
         },
         {
@@ -514,7 +523,7 @@
           "check": "annotated image differs from the original by drawn boxes (>0.2% of pixels strongly changed)",
           "pass": true,
           "observed": {
-            "changed_px": 1491,
+            "changed_px": 2761,
             "total_px": 152800,
             "sizes": [
               2560,
@@ -563,7 +572,7 @@
         {
           "check": "progress indicator visible while processing (frame counter shown)",
           "pass": true,
-          "observed": "69 samples, distinct frame counts [0, 1, 3, 5, 7, 9, 10, 11, 13, 15, 17, 19, 21, 22, 24]"
+          "observed": "70 samples, distinct frame counts [0, 1, 3, 5, 7, 8, 9, 10, 11, 12, 14, 15, 17, 19, 21]"
         },
         {
           "check": "progress updates without reload (>=2 distinct frame counts)",
@@ -574,16 +583,16 @@
             3,
             5,
             7,
+            8,
             9,
             10,
             11,
-            13,
+            12,
+            14,
             15,
             17,
             19,
-            21,
-            22,
-            24
+            21
           ]
         },
         {
@@ -599,6 +608,7 @@
             3,
             3,
             3,
+            3,
             5,
             5,
             5,
@@ -606,20 +616,19 @@
             7,
             7,
             7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
             9,
             9,
             9,
             9,
             9,
             9,
-            9,
-            10
+            9
           ]
         },
         {
@@ -664,21 +673,20 @@
       "aborted_by_navigation": [
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
-        "FAILED GET /api/v1/media/4 net::ERR_ABORTED",
         "FAILED GET /api/v1/media/4 net::ERR_ABORTED"
       ],
       "expected_during_outage": [],
       "progress_samples": [
         {
-          "t": 1797434607.0,
+          "t": 1797438988.1,
           "status": null,
           "frames": null,
           "of": null,
-          "bar": null,
+          "bar": "0%",
           "waiting": false
         },
         {
-          "t": 1797434607.5,
+          "t": 1797438988.5,
           "status": "RUNNING",
           "frames": 0,
           "of": 28,
@@ -686,7 +694,7 @@
           "waiting": false
         },
         {
-          "t": 1797434607.9,
+          "t": 1797438988.9,
           "status": "RUNNING",
           "frames": 0,
           "of": 28,
@@ -694,7 +702,7 @@
           "waiting": false
         },
         {
-          "t": 1797434608.3,
+          "t": 1797438989.3,
           "status": "RUNNING",
           "frames": 0,
           "of": 28,
@@ -702,7 +710,7 @@
           "waiting": false
         },
         {
-          "t": 1797434608.7,
+          "t": 1797438989.7,
           "status": "RUNNING",
           "frames": 1,
           "of": 28,
@@ -710,7 +718,7 @@
           "waiting": false
         },
         {
-          "t": 1797434609.2,
+          "t": 1797438990.2,
           "status": "RUNNING",
           "frames": 1,
           "of": 28,
@@ -718,7 +726,7 @@
           "waiting": false
         },
         {
-          "t": 1797434609.6,
+          "t": 1797438990.6,
           "status": "RUNNING",
           "frames": 1,
           "of": 28,
@@ -726,7 +734,7 @@
           "waiting": false
         },
         {
-          "t": 1797434610.0,
+          "t": 1797438991.0,
           "status": "RUNNING",
           "frames": 3,
           "of": 28,
@@ -734,7 +742,7 @@
           "waiting": false
         },
         {
-          "t": 1797434610.4,
+          "t": 1797438991.4,
           "status": "RUNNING",
           "frames": 3,
           "of": 28,
@@ -742,7 +750,7 @@
           "waiting": false
         },
         {
-          "t": 1797434610.9,
+          "t": 1797438991.9,
           "status": "RUNNING",
           "frames": 3,
           "of": 28,
@@ -750,7 +758,15 @@
           "waiting": false
         },
         {
-          "t": 1797434611.3,
+          "t": 1797438992.3,
+          "status": "RUNNING",
+          "frames": 3,
+          "of": 28,
+          "bar": "11%",
+          "waiting": false
+        },
+        {
+          "t": 1797438992.7,
           "status": "RUNNING",
           "frames": 5,
           "of": 28,
@@ -758,7 +774,7 @@
           "waiting": false
         },
         {
-          "t": 1797434611.7,
+          "t": 1797438993.1,
           "status": "RUNNING",
           "frames": 5,
           "of": 28,
@@ -766,7 +782,7 @@
           "waiting": false
         },
         {
-          "t": 1797434612.1,
+          "t": 1797438993.5,
           "status": "RUNNING",
           "frames": 5,
           "of": 28,
@@ -774,7 +790,7 @@
           "waiting": false
         },
         {
-          "t": 1797434612.6,
+          "t": 1797438994.0,
           "status": "RUNNING",
           "frames": 5,
           "of": 28,
@@ -782,7 +798,7 @@
           "waiting": false
         },
         {
-          "t": 1797434613.0,
+          "t": 1797438994.4,
           "status": "RUNNING",
           "frames": 7,
           "of": 28,
@@ -790,7 +806,7 @@
           "waiting": false
         },
         {
-          "t": 1797434613.4,
+          "t": 1797438994.8,
           "status": "RUNNING",
           "frames": 7,
           "of": 28,
@@ -798,7 +814,7 @@
           "waiting": false
         },
         {
-          "t": 1797434613.8,
+          "t": 1797438995.2,
           "status": "RUNNING",
           "frames": 7,
           "of": 28,
@@ -806,55 +822,55 @@
           "waiting": false
         },
         {
-          "t": 1797434614.3,
+          "t": 1797438995.7,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434614.7,
+          "t": 1797438996.1,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434615.1,
+          "t": 1797438996.5,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434615.5,
+          "t": 1797438996.9,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434615.9,
+          "t": 1797438997.4,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434616.4,
+          "t": 1797438997.8,
           "status": "RUNNING",
-          "frames": 7,
+          "frames": 8,
           "of": 28,
-          "bar": "25%",
+          "bar": "29%",
           "waiting": false
         },
         {
-          "t": 1797434616.8,
+          "t": 1797438998.2,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -862,7 +878,7 @@
           "waiting": false
         },
         {
-          "t": 1797434617.2,
+          "t": 1797438998.6,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -870,7 +886,7 @@
           "waiting": false
         },
         {
-          "t": 1797434617.6,
+          "t": 1797438999.1,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -878,7 +894,7 @@
           "waiting": false
         },
         {
-          "t": 1797434618.1,
+          "t": 1797438999.5,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -886,7 +902,7 @@
           "waiting": false
         },
         {
-          "t": 1797434618.5,
+          "t": 1797438999.9,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -894,7 +910,7 @@
           "waiting": false
         },
         {
-          "t": 1797434618.9,
+          "t": 1797439000.3,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -902,7 +918,7 @@
           "waiting": false
         },
         {
-          "t": 1797434619.3,
+          "t": 1797439000.8,
           "status": "RUNNING",
           "frames": 9,
           "of": 28,
@@ -910,7 +926,7 @@
           "waiting": false
         },
         {
-          "t": 1797434619.7,
+          "t": 1797439001.2,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -918,7 +934,7 @@
           "waiting": false
         },
         {
-          "t": 1797434620.2,
+          "t": 1797439001.6,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -926,7 +942,7 @@
           "waiting": false
         },
         {
-          "t": 1797434620.6,
+          "t": 1797439002.0,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -934,7 +950,7 @@
           "waiting": false
         },
         {
-          "t": 1797434621.0,
+          "t": 1797439002.5,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -942,7 +958,7 @@
           "waiting": false
         },
         {
-          "t": 1797434621.4,
+          "t": 1797439002.9,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -950,7 +966,7 @@
           "waiting": false
         },
         {
-          "t": 1797434621.9,
+          "t": 1797439003.3,
           "status": "RUNNING",
           "frames": 10,
           "of": 28,
@@ -958,7 +974,15 @@
           "waiting": false
         },
         {
-          "t": 1797434622.3,
+          "t": 1797439003.7,
+          "status": "RUNNING",
+          "frames": 10,
+          "of": 28,
+          "bar": "36%",
+          "waiting": false
+        },
+        {
+          "t": 1797439004.2,
           "status": "RUNNING",
           "frames": 11,
           "of": 28,
@@ -966,7 +990,7 @@
           "waiting": false
         },
         {
-          "t": 1797434622.7,
+          "t": 1797439004.6,
           "status": "RUNNING",
           "frames": 11,
           "of": 28,
@@ -974,71 +998,63 @@
           "waiting": false
         },
         {
-          "t": 1797434623.1,
+          "t": 1797439005.0,
           "status": "RUNNING",
-          "frames": 11,
+          "frames": 12,
           "of": 28,
-          "bar": "39%",
+          "bar": "43%",
           "waiting": false
         },
         {
-          "t": 1797434623.6,
+          "t": 1797439005.4,
           "status": "RUNNING",
-          "frames": 11,
+          "frames": 12,
           "of": 28,
-          "bar": "39%",
+          "bar": "43%",
           "waiting": false
         },
         {
-          "t": 1797434624.0,
+          "t": 1797439005.8,
           "status": "RUNNING",
-          "frames": 13,
+          "frames": 12,
           "of": 28,
-          "bar": "46%",
+          "bar": "43%",
           "waiting": false
         },
         {
-          "t": 1797434624.4,
+          "t": 1797439006.3,
           "status": "RUNNING",
-          "frames": 13,
+          "frames": 12,
           "of": 28,
-          "bar": "46%",
+          "bar": "43%",
           "waiting": false
         },
         {
-          "t": 1797434624.8,
+          "t": 1797439006.7,
           "status": "RUNNING",
-          "frames": 13,
+          "frames": 12,
           "of": 28,
-          "bar": "46%",
+          "bar": "50%",
           "waiting": false
         },
         {
-          "t": 1797434625.3,
+          "t": 1797439007.1,
           "status": "RUNNING",
-          "frames": 13,
+          "frames": 14,
           "of": 28,
-          "bar": "46%",
+          "bar": "50%",
           "waiting": false
         },
         {
-          "t": 1797434625.7,
+          "t": 1797439007.5,
           "status": "RUNNING",
-          "frames": 15,
+          "frames": 14,
           "of": 28,
-          "bar": "54%",
+          "bar": "50%",
           "waiting": false
         },
         {
-          "t": 1797434626.1,
-          "status": "RUNNING",
-          "frames": 15,
-          "of": 28,
-          "bar": "54%",
-          "waiting": false
-        },
-        {
-          "t": 1797434626.5,
+          "t": 1797439008.0,
           "status": "RUNNING",
           "frames": 15,
           "of": 28,
@@ -1046,7 +1062,7 @@
           "waiting": false
         },
         {
-          "t": 1797434626.9,
+          "t": 1797439008.4,
           "status": "RUNNING",
           "frames": 15,
           "of": 28,
@@ -1054,7 +1070,7 @@
           "waiting": false
         },
         {
-          "t": 1797434627.4,
+          "t": 1797439008.8,
           "status": "RUNNING",
           "frames": 15,
           "of": 28,
@@ -1062,7 +1078,23 @@
           "waiting": false
         },
         {
-          "t": 1797434627.8,
+          "t": 1797439009.2,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797439009.7,
+          "status": "RUNNING",
+          "frames": 15,
+          "of": 28,
+          "bar": "54%",
+          "waiting": false
+        },
+        {
+          "t": 1797439010.1,
           "status": "RUNNING",
           "frames": 17,
           "of": 28,
@@ -1070,7 +1102,7 @@
           "waiting": false
         },
         {
-          "t": 1797434628.2,
+          "t": 1797439010.5,
           "status": "RUNNING",
           "frames": 17,
           "of": 28,
@@ -1078,7 +1110,7 @@
           "waiting": false
         },
         {
-          "t": 1797434628.6,
+          "t": 1797439010.9,
           "status": "RUNNING",
           "frames": 17,
           "of": 28,
@@ -1086,15 +1118,7 @@
           "waiting": false
         },
         {
-          "t": 1797434629.1,
-          "status": "RUNNING",
-          "frames": 17,
-          "of": 28,
-          "bar": "61%",
-          "waiting": false
-        },
-        {
-          "t": 1797434629.5,
+          "t": 1797439011.4,
           "status": "RUNNING",
           "frames": 19,
           "of": 28,
@@ -1102,7 +1126,7 @@
           "waiting": false
         },
         {
-          "t": 1797434629.9,
+          "t": 1797439011.8,
           "status": "RUNNING",
           "frames": 19,
           "of": 28,
@@ -1110,7 +1134,7 @@
           "waiting": false
         },
         {
-          "t": 1797434630.3,
+          "t": 1797439012.2,
           "status": "RUNNING",
           "frames": 19,
           "of": 28,
@@ -1118,7 +1142,7 @@
           "waiting": false
         },
         {
-          "t": 1797434630.7,
+          "t": 1797439012.6,
           "status": "RUNNING",
           "frames": 19,
           "of": 28,
@@ -1126,27 +1150,11 @@
           "waiting": false
         },
         {
-          "t": 1797434631.1,
+          "t": 1797439013.1,
           "status": "RUNNING",
           "frames": 21,
           "of": 28,
           "bar": "75%",
-          "waiting": false
-        },
-        {
-          "t": 1797434631.6,
-          "status": "RUNNING",
-          "frames": 21,
-          "of": 28,
-          "bar": "75%",
-          "waiting": false
-        },
-        {
-          "t": 1797434632.0,
-          "status": "RUNNING",
-          "frames": 22,
-          "of": 28,
-          "bar": "79%",
           "waiting": false
         }
       ],
@@ -1166,7 +1174,7 @@
           "pass": true,
           "observed": {
             "id": 1,
-            "event_uid": "src1:7024fa540fdb4fd6ac109ae4e3c00776",
+            "event_uid": "src1:24b495a835204fe6b97502c60773bafa",
             "processing_status": "APPLIED",
             "outcome": "visit V-261216-001 created for NEW vehicle",
             "visit_id": 1,
@@ -1209,10 +1217,7 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [
-        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
-        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": []
     },
     {
@@ -1223,7 +1228,7 @@
           "pass": true,
           "observed": {
             "id": 2,
-            "event_uid": "src1:0903c33b79324b58a4325f12f9cbd388",
+            "event_uid": "src1:a1a7de09d8ed44e2ab93a94742425fb0",
             "processing_status": "NEEDS_REVIEW",
             "outcome": "visit V-261216-002 created as NEEDS REVIEW (confidence 0.45 below 0.85)",
             "visit_id": 2,
@@ -1239,7 +1244,7 @@
         {
           "check": "item shows the confidence value",
           "pass": true,
-          "observed": "Low confidence read\n16 Dec, 08:54 pm\n\nPlate read 'KL07CC4321' needs confirmation (confidence 0.45 below 0.85)\n\nV-261216-002\nWaiting\nno image\nno image\nCamera read\nKL07CC4321\nConfidence\n0.45 \u00b7 1 indepen"
+          "observed": "Low confidence read\n16 Dec, 10:07 pm\n\nPlate read 'KL07CC4321' needs confirmation (confidence 0.45 below 0.85)\n\nV-261216-002\nWaiting\nno image\nno image\nCamera read\nKL07CC4321\nConfidence\n0.45 \u00b7 1 indepen"
         },
         {
           "check": "plate input pre-filled with the camera read",
@@ -1341,13 +1346,13 @@
           "pass": true,
           "observed": [
             "QW/2026-27/000001",
-            "Bill QW/2026-27/000001\nPaid\n\nBilling \u00b7 Visit \u00b7 created 16 Dec, 08:54 pm\n\nCancel bill\nPaid by CASH on 16 Dec, 08:54 pm.\nLines\nDESCRIPTION\tKIND\tQTY\tUNIT\tAMOUNT\nCa"
+            "Bill QW/2026-27/000001\nPaid\n\nBilling \u00b7 Visit \u00b7 created 16 Dec, 10:07 pm\n\nCancel bill\nPaid by CASH on 16 Dec, 10:07 pm.\nLines\nDESCRIPTION\tKIND\tQTY\tUNIT\tAMOUNT\nCa"
           ]
         },
         {
           "check": "visit page lists WhatsApp messages",
           "pass": true,
-          "observed": "WhatsApp messages\nMock provider \u2013 nothing is really sent\nMESSAGE\tTO\tSTATUS\tWHEN\t\n\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\tSIMULATED DELIVERED\t16 Dec, 08:54 pm\t\nResend\n\nReady\nHi Browser Test Customer"
+          "observed": "WhatsApp messages\nMock provider \u2013 nothing is really sent\nMESSAGE\tTO\tSTATUS\tWHEN\t\n\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\tSIMULATED DELIVERED\t16 Dec, 10:07 pm\t\nResend\n\nReady\nHi Browser Test Customer"
         },
         {
           "check": "visit page labels them as mock / not really sent",
@@ -1375,7 +1380,7 @@
         {
           "check": "listed messages carry the SIMULATED badge",
           "pass": true,
-          "observed": "16 Dec, 08:54 pm\t\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\t\nSIMULATED\nSIMULATED DELIVERED\n\t1/3\t#1\t\u2014 | 16 Dec, 08:54 pm\t\nReady\nHi Browser Test Customer, your car KL 07 BB 1234 is washed and ready for pickup at Queen Wash. Thank you! Reply STOP to stop these updates.\n\t+919847012345\t\nSIMULATED\nSIMULAT"
+          "observed": "16 Dec, 10:07 pm\t\nReceipt\nQueen Wash receipt QW/2026-27/000001 for KL 07 BB 1234: Rs 400.00 paid by Cash on 16 Dec 2026. Thank you for visiting.\n\t+919847012345\t\nSIMULATED\nSIMULATED DELIVERED\n\t1/3\t#1\t\u2014 | 16 Dec, 10:07 pm\t\nReady\nHi Browser Test Customer, your car KL 07 BB 1234 is washed and ready for pickup at Queen Wash. Thank you! Reply STOP to stop these updates.\n\t+919847012345\t\nSIMULATED\nSIMULAT"
         }
       ],
       "console_errors": [],
@@ -1392,7 +1397,6 @@
         "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
       ],
       "aborted_by_navigation": [
-        "FAILED GET /favicon.svg net::ERR_ABORTED",
         "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
         "FAILED GET /api/v1/review/count net::ERR_ABORTED"
       ],
@@ -1455,10 +1459,7 @@
         "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
         "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
       ],
-      "aborted_by_navigation": [
-        "FAILED GET /favicon.svg net::ERR_ABORTED",
-        "FAILED GET /favicon.svg net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": []
     },
     {
@@ -1517,7 +1518,7 @@
       ],
       "aborted_by_navigation": [
         "FAILED GET /favicon.svg net::ERR_ABORTED",
-        "FAILED GET /favicon.svg net::ERR_ABORTED"
+        "FAILED GET /api/v1/settings net::ERR_ABORTED"
       ],
       "expected_during_outage": []
     },
@@ -1719,12 +1720,7 @@
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [
-        "FAILED GET /favicon.svg net::ERR_ABORTED",
-        "FAILED GET /favicon.svg net::ERR_ABORTED",
-        "FAILED GET /api/v1/visits/board net::ERR_ABORTED",
-        "FAILED GET /api/v1/review/count net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": []
     },
     {
@@ -1761,9 +1757,9 @@
           "observed": "/dashboard"
         },
         {
-          "check": "/visits/abc (non-numeric id) shows an error, not a blank page",
+          "check": "/visits/abc (non-numeric id) shows a readable 'not found' message, not a raw validation error",
           "pass": true,
-          "observed": "Input should be a valid integer, unable to parse string as an integer"
+          "observed": "Visits\nVisit not found. Check the link or search for the visit on the Visits page."
         }
       ],
       "console_errors": [],
@@ -1780,9 +1776,7 @@
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Failed to load resource: the server responded with a status of 404 (Not Found)",
-        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
-        "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
       "aborted_by_navigation": [],
       "expected_during_outage": []
@@ -1813,7 +1807,7 @@
         {
           "check": "WebSocket reconnects (indicator back to Live) without reload",
           "pass": true,
-          "observed": "restart 5.4 s"
+          "observed": "restart 5.1 s"
         },
         {
           "check": "still signed in (not redirected to /login)",
@@ -1837,18 +1831,14 @@
       "expected_console": [
         "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
       ],
-      "aborted_by_navigation": [
-        "FAILED GET /favicon.svg net::ERR_ABORTED"
-      ],
+      "aborted_by_navigation": [],
       "expected_during_outage": [
-        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
-        "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
         "console: WebSocket connection to 'ws://127.0.0.1:8030/api/v1/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
       ],
-      "server_restart_s": 5.4
+      "server_restart_s": 5.1
     }
   ]
 }

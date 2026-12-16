@@ -1,11 +1,14 @@
-# Browser test results (draft)
+# Browser test results
 
 Source of truth: `docs/evaluation/browser_results.json` (written by `scripts/browser_test.py`), screenshots in
-`docs/evaluation/browser_screens/` (46 files). Everything below comes from the final run on 2026-12-16 20:20 IST,
-plus the three earlier runs made the same day while the flows were being written.
+`docs/evaluation/browser_screens/` (46 files). Everything below comes from the runs made on 2026-12-16 while the flows were being written. The final full run
+(22:08 IST, after all audit changes, including the "Visit not found" page and the BAY today-only history) is the
+headline result.
 
-**Final run: 145 passed, 0 failed, 1 not tested, out of 146 checks.** 0 unclassified console errors, 0 uncaught page
-errors, 0 failed requests.
+**Final run (22:08 IST): 146 passed, 0 failed, 1 not tested, out of 147 checks.** 0 unclassified console errors, 0
+uncaught page errors, 0 failed requests. Classified noise: 35 allow-listed status messages, 17 requests aborted by
+navigation, 4 expected during the deliberate server outage. The extra check compared with the 20:20 run is
+`/visits/abc` showing "Visit not found" rather than a raw validation error.
 
 ## Method
 

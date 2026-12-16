@@ -64,9 +64,9 @@ The descriptive architecture is in [ARCHITECTURE.md](ARCHITECTURE.md); infrastru
 | Component | Verdict | Reason |
 |---|---|---|
 | Pipeline shape (full-frame plate detection + vehicle association + crop fallback + two OCR engines + format validation + corroboration) | RETAIN | See ANPR_APPROACH_COMPARISON.md. |
-| Plate detector `yolo-v9-t-640` | **REPLACE or BLOCKED.** See COMMERCIAL_LICENSING_AUDIT.md for the measured decision. | Weights licence unclear (GPL-derived training, undisclosed data). |
+| Plate detector `yolo-v9-t-640` | **REPLACE (done)** with tinylens-license-plate-detector-small (Apache-2.0). yolo-v9 is kept for evaluation only and is not downloaded by default. | Weights licence unclear (GPL-derived training, undisclosed data). On the held-out test split the replacement found more plates (85.2 % vs 77.8 %) at similar latency (COMMERCIAL_LICENSING_AUDIT.md, BENCHMARK_RESULTS.md). |
 | OCR engines | RETAIN; fine-tuning is RESEARCH REQUIRED | Licences OK. India is not in fast-plate-ocr's training data, which is the main accuracy limit. |
-| Acceptance policy | **OPTIMISE (done)** | The real-data evaluation showed 4.9 % wrong auto-accepts on the test split. Most were truncations, which are now routed to review (ACCURACY_IMPROVEMENTS.md). |
+| Acceptance policy | **OPTIMISE (done)** | The real-data evaluation showed 4.7 % wrong auto-accepts on the test split under the pre-audit policy. The format gate, distinct-engine support and strict corroboration bring this to 0 measured (ACCURACY_IMPROVEMENTS.md). |
 | Model loading (registry, by name, from local files) | RETAIN + hardened | Model names are validated (path traversal). A detector factory lets models be swapped without code changes. |
 | Global inference lock | **OPTIMISE: RESEARCH REQUIRED** | It serialises all streams. It is safe and predictable on 4 cores, but caps throughput. See MULTI_CAMERA_PERFORMANCE.md for the measured locked vs parallel comparison. |
 | Tracker | OPTIMISE (done) | Gap-aware prediction fixes drop-out ID switches (TRACKING_EVALUATION.md). |

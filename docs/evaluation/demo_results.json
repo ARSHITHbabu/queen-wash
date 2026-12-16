@@ -1,7 +1,7 @@
 {
   "meta": {
-    "started_at": "2026-12-16T03:13:08.110113+05:30",
-    "finished_at": "2026-12-16T03:15:33.515175+05:30",
+    "started_at": "2026-12-16T22:00:19.099783+05:30",
+    "finished_at": "2026-12-16T22:05:06.598834+05:30",
     "data_dir": "D:\\Data_Delimited\\queens_wash\\queen-wash\\demo_data",
     "passed": 33,
     "total": 33,
@@ -16,12 +16,12 @@
           "note": "job",
           "data": {
             "status": "COMPLETED",
-            "seconds": 2.1,
+            "seconds": 6.4,
             "timings_ms": {
-              "vehicle_detection": 152.3,
-              "plate_detection": 205.3,
-              "ocr": 1078.0,
-              "total": 1435.7
+              "vehicle_detection": 345.8,
+              "plate_detection": 974.1,
+              "ocr": 1999.0,
+              "total": 3319.0
             }
           }
         },
@@ -32,8 +32,8 @@
               "vehicle": "car",
               "plate_found": true,
               "read": "KL01BY8401",
-              "confidence": 0.9862,
-              "plate_det_conf": 0.8341,
+              "confidence": 0.9756,
+              "plate_det_conf": 0.8129,
               "support": 2,
               "accepted": true,
               "not_accepted_reason": null
@@ -97,28 +97,28 @@
           "note": "images/wb_ambassador_and_bus.jpg",
           "data": {
             "vehicles": 3,
-            "plates": 2,
-            "plates_accepted": 2,
+            "plates": 3,
+            "plates_accepted": 0,
             "detections": [
               {
                 "vehicle": "truck",
                 "plate_found": true,
                 "read": "WB04C3337",
-                "confidence": 0.9838,
-                "plate_det_conf": 0.8923,
-                "support": 3,
-                "accepted": true,
-                "not_accepted_reason": null
+                "confidence": 0.9835,
+                "plate_det_conf": 0.8225,
+                "support": 1,
+                "accepted": false,
+                "not_accepted_reason": "only 1 independent reading(s) of this plate and confidence 0.98 is below 1.00"
               },
               {
                 "vehicle": "bus",
                 "plate_found": true,
-                "read": "WB513398",
-                "confidence": 0.997,
-                "plate_det_conf": 0.8243,
-                "support": 2,
-                "accepted": true,
-                "not_accepted_reason": null
+                "read": null,
+                "confidence": 0.3981,
+                "plate_det_conf": 0.5335,
+                "support": null,
+                "accepted": false,
+                "not_accepted_reason": "no plate text read"
               },
               {
                 "vehicle": "motorcycle",
@@ -129,16 +129,23 @@
                 "support": null,
                 "accepted": false,
                 "not_accepted_reason": "no plate detected"
+              },
+              {
+                "vehicle": null,
+                "plate_found": true,
+                "read": "WB513398",
+                "confidence": 0.9456,
+                "plate_det_conf": 0.4173,
+                "support": 1,
+                "accepted": false,
+                "not_accepted_reason": "no series letters - possibly dropped by OCR"
               }
             ]
           }
         },
         {
           "note": "images/wb_ambassador_and_bus.jpg: labelled plates recognised",
-          "data": [
-            "WB04C3337",
-            "WB513398"
-          ]
+          "data": []
         },
         {
           "note": "images/tn_taxi_parking_two_cars.jpg",
@@ -151,11 +158,11 @@
                 "vehicle": "car",
                 "plate_found": true,
                 "read": "TN59AQ1515",
-                "confidence": 0.9611,
-                "plate_det_conf": 0.8977,
+                "confidence": 0.9965,
+                "plate_det_conf": 0.7836,
                 "support": 1,
                 "accepted": false,
-                "not_accepted_reason": "only 1 independent reading(s) of this plate and confidence 0.96 is below 0.97"
+                "not_accepted_reason": "only 1 independent reading(s) of this plate and confidence 1.00 is below 1.00"
               },
               {
                 "vehicle": "truck",
@@ -181,8 +188,8 @@
                 "vehicle": "car",
                 "plate_found": true,
                 "read": null,
-                "confidence": 0.8139,
-                "plate_det_conf": 0.814,
+                "confidence": 0.8863,
+                "plate_det_conf": 0.7724,
                 "support": null,
                 "accepted": false,
                 "not_accepted_reason": "no plate text read"
@@ -201,8 +208,8 @@
                 "vehicle": null,
                 "plate_found": true,
                 "read": null,
-                "confidence": 0.6869,
-                "plate_det_conf": 0.7797,
+                "confidence": 0.8509,
+                "plate_det_conf": 0.7298,
                 "support": null,
                 "accepted": false,
                 "not_accepted_reason": "no plate text read"
@@ -224,10 +231,7 @@
         {
           "check": "images/wb_ambassador_and_bus.jpg: accepted reads are only labelled plates (no invented plates)",
           "pass": true,
-          "observed": [
-            "WB04C3337",
-            "WB513398"
-          ]
+          "observed": []
         },
         {
           "check": "images/tn_taxi_parking_two_cars.jpg: more than one vehicle detected",
@@ -256,15 +260,15 @@
               "vehicle_detections": 32,
               "plate_detections": 24,
               "ocr_runs": 7,
-              "avg_ms_per_frame": 464.5,
-              "processing_fps": 2.15,
+              "avg_ms_per_frame": 952.0,
+              "processing_fps": 1.05,
               "ms_totals": {
-                "vehicle_detection": 7986.3,
-                "plate_detection": 4997.1,
-                "ocr": 4850.7
+                "vehicle_detection": 15364.3,
+                "plate_detection": 14510.3,
+                "ocr": 8736.0
               }
             },
-            "seconds": 24.2,
+            "seconds": 47.7,
             "frame_read_count": 8
           }
         },
@@ -273,8 +277,8 @@
           "data": [
             {
               "plate_canonical": "KL07AA8514",
-              "ocr_confidence": 0.9903753333333333,
-              "plate_detection_confidence": 0.8731114864349365,
+              "ocr_confidence": 0.9830864886442819,
+              "plate_detection_confidence": 0.8540416955947876,
               "support": 6,
               "agreement": 1.0,
               "observations": 3,
@@ -284,8 +288,8 @@
             },
             {
               "plate_canonical": "TS02EH8889",
-              "ocr_confidence": 0.9975433333333333,
-              "plate_detection_confidence": 0.8320266008377075,
+              "ocr_confidence": 0.9976766666666665,
+              "plate_detection_confidence": 0.8159084320068359,
               "support": 3,
               "agreement": 1.0,
               "observations": 4,
@@ -300,8 +304,8 @@
           "data": [
             {
               "plate_canonical": "KL07AA8514",
-              "ocr_confidence": 0.9903753333333333,
-              "plate_detection_confidence": 0.8731114864349365,
+              "ocr_confidence": 0.9830864886442819,
+              "plate_detection_confidence": 0.8540416955947876,
               "support": 6,
               "agreement": 1.0,
               "observations": 3,
@@ -311,8 +315,8 @@
             },
             {
               "plate_canonical": "TS02EH8889",
-              "ocr_confidence": 0.9975433333333333,
-              "plate_detection_confidence": 0.8320266008377075,
+              "ocr_confidence": 0.9976766666666665,
+              "plate_detection_confidence": 0.8159084320068359,
               "support": 3,
               "agreement": 1.0,
               "observations": 4,
@@ -390,8 +394,8 @@
             "events": [
               {
                 "plate_canonical": "KL07AA8514",
-                "ocr_confidence": 0.9903753333333333,
-                "plate_detection_confidence": 0.8731114864349365,
+                "ocr_confidence": 0.9830864886442819,
+                "plate_detection_confidence": 0.8540416955947876,
                 "support": 6,
                 "agreement": 1.0,
                 "observations": 3,
@@ -412,8 +416,8 @@
             "events": [
               {
                 "plate_canonical": "KL07AA8514",
-                "ocr_confidence": 0.9903753333333333,
-                "plate_detection_confidence": 0.8731114864349365,
+                "ocr_confidence": 0.9830864886442819,
+                "plate_detection_confidence": 0.8540416955947876,
                 "support": 6,
                 "agreement": 1.0,
                 "observations": 3,
@@ -458,8 +462,8 @@
           "data": [
             {
               "plate_canonical": "TN09AV1872",
-              "ocr_confidence": 0.9952566305796307,
-              "plate_detection_confidence": 0.8590683341026306,
+              "ocr_confidence": 0.9973140239715576,
+              "plate_detection_confidence": 0.8559309244155884,
               "support": 6,
               "agreement": 1.0,
               "observations": 4,
@@ -474,8 +478,8 @@
           "data": [
             {
               "plate_canonical": "TN09AV1872",
-              "ocr_confidence": 0.9952566305796307,
-              "plate_detection_confidence": 0.8590683341026306,
+              "ocr_confidence": 0.9973140239715576,
+              "plate_detection_confidence": 0.8559309244155884,
               "support": 6,
               "agreement": 1.0,
               "observations": 4,
@@ -529,8 +533,8 @@
             "events": [
               {
                 "plate_canonical": "KL07AA8514",
-                "ocr_confidence": 0.9903753333333333,
-                "plate_detection_confidence": 0.8731114864349365,
+                "ocr_confidence": 0.9830864886442819,
+                "plate_detection_confidence": 0.8540416955947876,
                 "support": 6,
                 "agreement": 1.0,
                 "observations": 3,
@@ -566,98 +570,98 @@
               "status",
               null,
               "ARRIVED",
-              "2026-12-15T18:43:13.200000+00:00",
+              "2026-12-16T13:30:28.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               null,
               "WAITING_AREA",
-              "2026-12-15T18:43:13.200000+00:00",
+              "2026-12-16T13:30:28.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "ARRIVED",
               "WASH_STARTED",
-              "2026-12-15T19:03:13.200000+00:00",
+              "2026-12-16T13:50:28.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               "WAITING_AREA",
               "BAY_1",
-              "2026-12-15T19:03:13.200000+00:00",
+              "2026-12-16T13:50:28.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               "BAY_1",
               "BAY_2",
-              "2026-12-15T19:18:13.200000+00:00",
+              "2026-12-16T14:05:28.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "WASH_STARTED",
               "WASH_COMPLETED",
-              "2026-12-15T19:43:13.200000+00:00",
+              "2026-12-16T14:30:28.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "WASH_COMPLETED",
               "READY_FOR_PICKUP",
-              "2026-12-15T19:43:13.200000+00:00",
+              "2026-12-16T14:30:28.200000+00:00",
               "SYSTEM"
             ],
             [
               "location",
               "BAY_2",
               "PICKUP_AREA",
-              "2026-12-15T19:43:13.200000+00:00",
+              "2026-12-16T14:30:28.200000+00:00",
               "CAMERA"
             ],
             [
               "notification",
               null,
               "WhatsApp READY DELIVERED (SIMULATED)",
-              "2026-12-15T21:45:15.131104+00:00",
+              "2026-12-16T16:34:41.316725+00:00",
               "SYSTEM"
             ],
             [
               "bill",
               null,
               "Bill QW/2026-27/000001 created",
-              "2026-12-15T21:45:15.908798+00:00",
+              "2026-12-16T16:34:41.835100+00:00",
               "STAFF"
             ],
             [
               "bill",
               null,
               "Bill QW/2026-27/000001 paid (UPI)",
-              "2026-12-15T21:45:15.911238+00:00",
+              "2026-12-16T16:34:41.856777+00:00",
               "STAFF"
             ],
             [
               "notification",
               null,
               "WhatsApp RECEIPT QUEUED (SIMULATED)",
-              "2026-12-15T21:45:15.911238+00:00",
+              "2026-12-16T16:34:41.866775+00:00",
               "SYSTEM"
             ],
             [
               "status",
               "READY_FOR_PICKUP",
               "DELIVERED",
-              "2026-12-15T21:45:15.928088+00:00",
+              "2026-12-16T16:34:41.882671+00:00",
               "STAFF"
             ],
             [
               "location",
               "PICKUP_AREA",
               "EXITED",
-              "2026-12-15T21:45:15.928088+00:00",
+              "2026-12-16T16:34:41.882671+00:00",
               "STAFF"
             ]
           ]
@@ -732,7 +736,7 @@
               "attempts": 1,
               "max_attempts": 3,
               "error": "Simulated provider failure (mock: phone matches failure suffix)",
-              "next_attempt_at": "2026-12-15T21:45:53.384575+00:00"
+              "next_attempt_at": "2026-12-16T16:35:20.856396+00:00"
             }
           ]
         }
@@ -777,13 +781,13 @@
           "data": [
             {
               "vehicle": "car",
-              "plate_found": true,
+              "plate_found": false,
               "read": null,
-              "confidence": 0.698,
-              "plate_det_conf": 0.6778,
+              "confidence": null,
+              "plate_det_conf": null,
               "support": null,
               "accepted": false,
-              "not_accepted_reason": "no plate text read"
+              "not_accepted_reason": "no plate detected"
             },
             {
               "vehicle": "car",
@@ -802,13 +806,13 @@
           "data": [
             {
               "plate_canonical": null,
-              "ocr_confidence": 0.6980134963989257,
-              "plate_detection_confidence": 0.677778959274292,
+              "ocr_confidence": null,
+              "plate_detection_confidence": null,
               "support": null,
               "agreement": null,
               "observations": 1,
               "processing_status": "NEEDS_REVIEW",
-              "outcome": "visit V-261216-004 created as NEEDS REVIEW (does not match any supported Indian plate format)",
+              "outcome": "unidentified visit V-261216-004 created",
               "visit_id": 4
             }
           ]
@@ -828,6 +832,7 @@
             "needs_review": true,
             "plate": null,
             "flags": [
+              "UNIDENTIFIED",
               "NEEDS_REVIEW"
             ]
           }
@@ -862,8 +867,8 @@
           "data": [
             {
               "plate_canonical": "KL07AA8514",
-              "ocr_confidence": 0.9944528579711914,
-              "plate_detection_confidence": 0.7977672219276428,
+              "ocr_confidence": 0.994426,
+              "plate_detection_confidence": 0.7961602807044983,
               "support": 2,
               "agreement": 1.0,
               "observations": 1,

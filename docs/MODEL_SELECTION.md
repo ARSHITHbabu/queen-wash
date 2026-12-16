@@ -2,6 +2,12 @@
 
 Audience: whoever maintains or replaces the recognition pipeline. All facts below were checked on 2026-12-16 against the linked sources; items we could not verify are marked **unverified**. Measured accuracy is in [evaluation/ANPR_EVALUATION.md](evaluation/ANPR_EVALUATION.md).
 
+> **Superseded in part by the December 2026 audit.**
+> * The default plate detector is now `tinylens-license-plate-detector-small` (Apache-2.0); yolo-v9 is evaluation-only.
+> * The acceptance policy now adds a truncation/format gate, counts **distinct engines** as support, and defaults to **strict** corroboration (`uncorroborated_threshold` = 1.0, so a single engine is never auto-accepted).
+>
+> See TECHNICAL_AUDIT.md, COMMERCIAL_LICENSING_AUDIT.md and ACCURACY_IMPROVEMENTS.md. This document is kept as the phase-1 record.
+
 ## Constraints that drove the choice
 
 - CPU only (development machine: Intel i7-1165G7, 8 threads, no GPU), Windows first, no system-wide installs.
@@ -14,7 +20,8 @@ Audience: whoever maintains or replaces the recognition pipeline. All facts belo
 | Stage | Model | File(s) | Licence | Commercial status |
 |---|---|---|---|---|
 | Vehicle detection | YOLOX-S (Megvii), official ONNX, 640×640, COCO | `models/vehicle/yolox_s.onnx` (YOLOX-tiny also downloaded as a faster option) | Apache-2.0 — https://github.com/Megvii-BaseDetection/YOLOX | Cleared |
-| Plate detection | open-image-models `yolo-v9-t-640-license-plate-end2end` | `models/plate_detector/...640.../*.onnx` (384 variant also downloaded) | Code MIT; **weights licence unclear** | **NOT CLEARED** — see below |
+| Plate detection (default since audit) | `tinylens-license-plate-detector-small` (D-FINE) | `models/plate_detector/tinylens-.../*.onnx` | Apache-2.0 | Cleared (new publisher; provenance documented) |
+| Plate detection (phase 1, evaluation only) | open-image-models `yolo-v9-t-640-license-plate-end2end` | only with `download_models.py --include-unlicensed` | Code MIT; **weights licence unclear** | **NOT CLEARED** — see below |
 | Plate OCR (primary) | fast-plate-ocr `cct-s-v2-global-model` | `models/ocr/fast_plate_ocr/cct-s-v2-global-model/` | MIT (code and weights, per maintainer) — https://github.com/ankandrew/fast-plate-ocr | Cleared (maintainer statement; README update pending) |
 | Plate OCR (second engine) | RapidOCR with PaddleOCR PP-OCRv6 small det + rec | bundled in the `rapidocr` 3.10.1 wheel | Apache-2.0 — https://github.com/RapidAI/RapidOCR | Cleared |
 | Tracking | Own ByteTrack-style IoU tracker (`backend/app/vision/tracker.py`) | — | Project code | Cleared |

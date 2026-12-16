@@ -2,6 +2,23 @@
 
 Audience: reviewers deciding how far the current build can be trusted. All numbers below come from runs on 2026-12-16 on the development PC (Windows 11, Intel i7-1165G7, 32 GB RAM, no GPU, Python 3.12.10, Node 24.21).
 
+## 0. After the technical audit (2026-12-16, branch `audit-improvements`)
+
+Final verification run after all audit changes (same development PC):
+
+| Check | Result |
+|---|---|
+| Backend tests, full suite including real-model `slow` tests (`pytest -q`) | **121 passed, 0 failed** (330 s). `pytest -m slow` alone: 3 passed. |
+| Demonstrations A–K (`scripts/run_demos.py`, real server, tinylens plate detector, strict policy) | **33 / 33** passed |
+| Browser suite (`scripts/browser_test.py`, Edge 159, all 14 pages, 3 roles, mobile, reconnection) | **146 passed, 0 failed, 1 not tested** (upload progress bar); 0 console, page or request errors (BROWSER_TEST_RESULTS.md) |
+| Frontend type-check and build | pass |
+| Recognition on 847 real labelled images (leakage-free split) | DATASET_EVALUATION.md, BENCHMARK_RESULTS.md |
+| Multi-stream throughput, 1/2/3/4/6 streams | MULTI_CAMERA_PERFORMANCE.md |
+
+The new tests cover the format gate, distinct-engine support, strict mode, default models being licence-cleared, the motion gate, DPDP export completeness, the BAY today-only history and the owner unlock. Sections 1–5 below are the **phase-1 record** and are kept unchanged for comparison. The sample-29 accuracy in §2 was tuned on the same images; the held-out results replace it.
+
+Still not tested: real CCTV/RTSP cameras, the live WhatsApp Cloud API, PostgreSQL, an HTTPS deployment, Linux/macOS scripts, and long soak runs (KNOWN_LIMITATIONS.md).
+
 ## 1. Automated backend tests — 82 passed, 0 failed (133 s)
 
 Command: `.\run-tests.ps1` (or `cd backend; .venv\Scripts\python -m pytest -q`). No mocks of the AI models: `test_ai_pipeline.py` runs the real ONNX models and is skipped only if the models are missing.
