@@ -32,6 +32,7 @@ from app.models import (
     InboundMessage,
     Notification,
     NotificationEvent,
+    RecognitionEvent,
     Vehicle,
     VehicleOwnership,
     Visit,
@@ -290,6 +291,21 @@ class CustomerService:
         visits = list(self.db.scalars(select(Visit).where(Visit.customer_id == c.id).order_by(Visit.arrived_at)))
         bills = list(self.db.scalars(select(Bill).where(Bill.customer_id == c.id)))
         notes = list(self.db.scalars(select(Notification).where(Notification.customer_id == c.id)))
+        ownerships = list(self.db.scalars(select(VehicleOwnership).where(VehicleOwnership.customer_id == c.id)))
+        vehicle_ids = {v.id for v in vehicles} | {o.vehicle_id for o in ownerships}
+        inbound_filter = InboundMessage.matched_customer_id == c.id
+        if c.phone:
+            inbound_filter = or_(inbound_filter, InboundMessage.from_phone == c.phone)
+        inbound = list(self.db.scalars(select(InboundMessage).where(inbound_filter).order_by(InboundMessage.received_at)))
+        events = (
+            list(self.db.scalars(select(RecognitionEvent).where(RecognitionEvent.matched_vehicle_id.in_(vehicle_ids)).order_by(RecognitionEvent.captured_at)))
+            if vehicle_ids
+            else []
+        )
+        image_ids = sorted(
+            {m for v in visits for m in (v.snapshot_media_id, v.plate_crop_media_id, v.latest_snapshot_media_id) if m}
+            | {m for e in events for m in (e.snapshot_media_id, e.plate_crop_media_id) if m}
+        )
         audit_service.record(self.db, self.actor, "customer.export", "customer", c.id)
         return {
             "customer": {
@@ -297,6 +313,8 @@ class CustomerService:
                 "name": c.name,
                 "phone": c.phone,
                 "whatsapp_consent": c.whatsapp_consent,
+                "marketing_consent": c.marketing_consent,
+                "notes": c.notes,
                 "consent_at": c.consent_at,
                 "opted_out_at": c.opted_out_at,
                 "created_at": c.created_at,
@@ -305,13 +323,20 @@ class CustomerService:
                 {"action": r.action, "purpose": r.purpose, "method": r.method, "at": r.created_at, "notice_version": r.notice_version}
                 for r in self.consent_history(c.id)
             ],
-            "vehicles": [{"plate": v.plate_display, "type": v.vehicle_type, "make": v.make, "model": v.model, "colour": v.colour} for v in vehicles],
+            "vehicles": [{"plate": v.plate_display, "type": v.vehicle_type, "make": v.make, "model": v.model, "colour": v.colour, "notes": v.notes} for v in vehicles],
+            "vehicle_ownership_history": [{"vehicle_id": o.vehicle_id, "from": o.valid_from, "to": o.valid_to, "reason": o.reason} for o in ownerships],
             "visits": [
-                {"visit_no": v.visit_no, "plate": v.plate_display, "status": v.status, "arrived_at": v.arrived_at, "delivered_at": v.delivered_at}
+                {"visit_no": v.visit_no, "plate": v.plate_display, "status": v.status, "arrived_at": v.arrived_at, "delivered_at": v.delivered_at, "notes": v.notes}
                 for v in visits
             ],
             "bills": [{"bill_no": b.bill_no, "total_rupees": b.total_paise / 100, "status": b.status, "date": b.created_at} for b in bills],
             "messages": [{"template": n.template_code, "status": n.status, "at": n.queued_at, "body": n.rendered_body} for n in notes],
+            "messages_received": [{"at": m.received_at, "from": m.from_phone, "body": m.body, "action": m.action} for m in inbound],
+            "camera_sightings": [
+                {"at": e.captured_at, "detection_point": e.source_role, "plate_read": e.plate_display or e.plate_raw, "method": e.method} for e in events
+            ],
+            # Images are listed by reference; the owner retrieves them from /api/v1/media/{id} if requested.
+            "image_media_ids": image_ids,
             "exported_at": utcnow(),
         }
 

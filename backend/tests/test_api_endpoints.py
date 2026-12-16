@@ -84,3 +84,17 @@ def test_all_get_endpoints(client):
         assert r.status_code == 200 and len(r.content) > 10
     r = client.get("/api/v1/analytics/export?dataset=bills&fmt=csv")
     assert r.status_code == 200
+
+
+def test_customer_export_covers_all_personal_data_categories(client):
+    """DPDP access request (security audit L5): the export lists every category the app holds."""
+    v, _ = _seed(client)
+    srcs = {s["code"]: s for s in client.get("/api/v1/sources").json()}
+    client.post("/api/v1/recognition/manual-event", headers=H, json={"source_id": srcs["CAM-1"]["id"], "plate": "KL07AB1234", "vehicle_type": "CAR"})
+    r = client.get(f"/api/v1/customers/{v['customer']['id']}/export")
+    assert r.status_code == 200
+    data = r.json()
+    for key in ("customer", "consent_history", "vehicles", "vehicle_ownership_history", "visits", "bills", "messages", "messages_received", "camera_sightings", "image_media_ids"):
+        assert key in data, key
+    assert {"marketing_consent", "notes"} <= set(data["customer"])
+    assert data["camera_sightings"], "the manual camera event for the customer's vehicle must be listed"

@@ -7,9 +7,9 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from app.api.deps import DB, AnyStaff, CounterUp
 from app.api.serialize import visit_out, visits_out
-from app.core.clock import range_bounds_utc
+from app.core.clock import range_bounds_utc, today
 from app.domain import plates
-from app.domain.enums import OPEN_STATUSES, Location, VisitStatus
+from app.domain.enums import OPEN_STATUSES, Location, Role, VisitStatus
 from app.domain.visit_rules import CANCEL_REASONS, OVERRIDE_REASONS, TRANSITIONS
 from app.services.visit_service import VisitService
 
@@ -83,6 +83,11 @@ def list_visits(
     limit: int = Query(50, le=500),
     offset: int = 0,
 ):
+    if cur.role == Role.BAY:
+        # Data minimisation: bay staff work on today's vehicles; they do not browse visit history
+        # or a customer's/vehicle's past visits (security audit H1 follow-up).
+        date_from = date_to = today()
+        customer_id = vehicle_id = None
     start = end = None
     if date_from or date_to:
         start, end = range_bounds_utc(date_from or date_to, date_to or date_from)

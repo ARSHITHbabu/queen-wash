@@ -168,6 +168,7 @@ interface Filters {
 }
 
 export default function Visits() {
+  const { can } = useAuth();
   const [sp] = useSearchParams();
   // Filters can be pre-set by links from other pages (e.g. /visits?status=ARRIVED&date_from=2026-12-01).
   const [f, setF] = useState<Filters>(() => ({
@@ -208,7 +209,12 @@ export default function Visits() {
 
   return (
     <div>
-      <PageHeader title="Visits" sub={list.data ? `${list.data.total} visit${list.data.total === 1 ? "" : "s"}` : "Visit history"} actions={<ExportLinks dataset="visits" start={f.from} end={f.to} />} />
+      <PageHeader
+        title="Visits"
+        sub={
+          (list.data ? `${list.data.total} visit${list.data.total === 1 ? "" : "s"}` : "Visit history") +
+          (can("BAY") ? " · bay staff see today's visits only" : "")
+        } actions={<ExportLinks dataset="visits" start={f.from} end={f.to} />} />
 
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

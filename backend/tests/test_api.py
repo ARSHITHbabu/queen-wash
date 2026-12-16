@@ -114,6 +114,16 @@ def test_bay_role_sees_no_customer_name_or_phone(client):
     assert "9847012345" not in json.dumps(detail) and "Anu" not in json.dumps(detail)
 
 
+def test_bay_visit_history_is_limited_to_today(client):
+    login(client, "counter")
+    client.post("/api/v1/visits", headers=H, json={"plate": "KL07AB1234", "vehicle_type": "CAR"})
+    old_range = {"date_from": "2020-01-01", "date_to": "2020-01-02"}
+    assert client.get("/api/v1/visits", params=old_range).json()["total"] == 0  # counter: filter honoured
+    login(client, "bay")
+    # BAY: the date range is replaced by today, so history cannot be browsed (today's visit is returned)
+    assert client.get("/api/v1/visits", params=old_range).json()["total"] == 1
+
+
 def test_validation_errors_are_readable(client):
     login(client, "counter")
     r = client.post("/api/v1/customers", headers=H, json={"phone": "12345", "name": "x"})
