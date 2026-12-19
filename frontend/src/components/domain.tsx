@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import { VEHICLE_TYPES } from "../api/types";
+import { VEHICLE_TYPES, type Visit } from "../api/types";
 import { FLAG_LABEL, LOCATION_LABEL, STATUS_LABEL, conf } from "../lib/format";
 import { Badge, Input, Select, type Tone } from "./ui";
 
@@ -135,6 +135,24 @@ export function VehicleTypeSelect({ value, onChange, allowEmpty }: { value: stri
       ))}
     </Select>
   );
+}
+
+/** Vehicle category with its confirmation state. An AI suggestion is never shown as a confirmed type. */
+export function CategoryBadge({ visit }: { visit: Pick<Visit, "vehicle_type" | "vehicle_type_status" | "vehicle_type_source" | "ai_vehicle_class"> }) {
+  const t = visit.vehicle_type ? visit.vehicle_type.charAt(0) + visit.vehicle_type.slice(1).toLowerCase() : "Type unknown";
+  if (visit.vehicle_type_status === "CONFIRMED")
+    return (
+      <Badge tone="green" title={`Confirmed (${visit.vehicle_type_source === "VEHICLE_RECORD" ? "registered vehicle" : "staff"})`}>
+        {t}
+      </Badge>
+    );
+  if (visit.vehicle_type_status === "SUGGESTED")
+    return (
+      <Badge tone="amber" title={`AI suggestion from detector class "${visit.ai_vehicle_class ?? "?"}" - confirm before billing`}>
+        {t}? (AI suggestion)
+      </Badge>
+    );
+  return <Badge tone="red">Type unknown - confirm</Badge>;
 }
 
 /** Authenticated media (same-origin cookie). */

@@ -35,3 +35,8 @@ datasets/
 *.db-wal
 *.db-shm
 frontend/tsconfig.tsbuildinfo
+
+# Annotated recognition images (plates of real vehicles) - evidence stays local, not in git
+docs/evaluation/vehicle_category_audit/annotated/
+docs/evaluation/post_fix/**/annotated/
+**/eval_dataset_random_sample.jpg

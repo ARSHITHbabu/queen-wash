@@ -116,6 +116,15 @@ See CHANGELOG.md for the commit list. In short:
 | Raw validation error for an invalid URL | Low | UI fix |
 | GPL `av` and orphan packages in the dev venv | Low | Removed |
 
+**Follow-up, 2026-12-19 (branch `critical-fixes`).** The vehicle-category capability audit found further issues. They are resolved or mitigated in CRITICAL_ISSUE_RESOLUTION_REPORT.md:
+* AI vehicle type setting the price;
+* a duplicate event dropping the vehicle type;
+* plate-only text creating visits;
+* the OCR selection preferring a lone confident read;
+* no bay capacity model.
+
+Measurements: evaluation/POST_FIX_BENCHMARK_RESULTS.md.
+
 ## 5. Answers to the final-deliverable questions
 
 **1. Original technologies and models.**

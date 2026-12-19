@@ -17,6 +17,7 @@ import numpy as np
 from app.domain import plates
 from app.vision.analyzer import Observation
 from app.vision.geometry import direction_allowed, in_roi, line_crossing
+from app.vision.ocr_selection import completeness as _plate_completeness
 
 
 @dataclass
@@ -60,6 +61,10 @@ class TrackSummary:
     crop_jpeg: bytes | None = None
     engines: list[str] = field(default_factory=list)
     support: int | None = None  # independent readings (distinct engines per frame, summed over frames) equal to the chosen plate
+
+
+def _completeness(canonical: str) -> int:
+    return _plate_completeness(plates.analyse(canonical))
 
 
 def _jpeg(img: np.ndarray, quality: int = 88) -> bytes:
@@ -149,7 +154,10 @@ class TrackAccumulator:
         plate_det = None
         agreement = None
         if votes:
-            chosen_canon = max(votes, key=lambda k: sum(r.confidence for r in votes[k]))
+            # Completeness (no truncation sign) first, then independent support (distinct engines per
+            # frame, summed over frames), then summed confidence. Confidence alone let a truncated
+            # read outvote complete ones (audit); frames are independent evidence, passes are not.
+            chosen_canon = max(votes, key=lambda k: (_completeness(k), self.support.get(k, 0), sum(r.confidence for r in votes[k])))
             agree = votes[chosen_canon]
             best = max(agree, key=lambda r: r.confidence)
             chosen_raw = best.text

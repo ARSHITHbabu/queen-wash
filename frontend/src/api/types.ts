@@ -32,6 +32,16 @@ export interface Visit {
   plate_canonical: string | null;
   plate_display: string | null;
   vehicle_type: string | null;
+  vehicle_type_status: "CONFIRMED" | "SUGGESTED" | "UNKNOWN";
+  vehicle_type_source: "VEHICLE_RECORD" | "STAFF" | "AI" | null;
+  vehicle_type_confirmed_by: number | null;
+  vehicle_type_confirmed_at: string | null;
+  ai_vehicle_class: string | null;
+  ai_vehicle_type: string | null;
+  ai_vehicle_confidence: number | null;
+  bay1_entered_at: string | null;
+  bay1_completed_at: string | null;
+  bay2_completed_at: string | null;
   status: VisitStatus;
   location: Location;
   status_changed_at: string;

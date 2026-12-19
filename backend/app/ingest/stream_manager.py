@@ -81,6 +81,20 @@ class StreamWorker(threading.Thread):
                 src.status, src.status_message = SourceStatus.ERROR, str(e)
                 return
         engine = analyzer.engine_info()
+        backoff = 5.0  # seconds; doubles on each consecutive failed (re)connect, capped, reset once frames flow
+
+        def flush_open_tracks(proc, started_at) -> None:
+            # A dropped connection must not silently discard vehicles that were mid-track: emit what qualifies.
+            # Event uids are unique per connection (track prefix includes the connect time) and the
+            # recognition service debounces repeats, so a vehicle seen again after reconnect is not double-counted.
+            try:
+                for s in proc.flush():
+                    if proc.qualifies(s)[0]:
+                        emit_track_event(branch_id=branch_id, source_id=self.source_id, summary=s, started_at=started_at, mode=ProcessingMode.OPERATIONAL, origin=EventMethod.AUTOMATIC, job_id=None, engine=engine, uid_prefix=f"src{self.source_id}")
+                        self.events += 1
+            except Exception:  # noqa: BLE001
+                log.exception("stream worker %s: flushing open tracks failed", code)
+
         while not self._stop.is_set():
             if kind == SourceKind.WEBCAM:
                 reader = StreamFrameSource(int(device_index or 0), sample_fps=fps)
@@ -92,10 +106,13 @@ class StreamWorker(threading.Thread):
             gate = MotionGate() if gating else None
             last_beat = 0.0
             stream_start = datetime.now(timezone.utc)
+            got_frames = False
             try:
                 for frame in reader.frames():
                     if self._stop.is_set():
                         break
+                    if not got_frames:
+                        got_frames, backoff = True, 5.0
                     if kind == SourceKind.FILE:  # replay recorded footage at real speed
                         time.sleep(1.0 / fps)
                     if gate is not None and not gate.should_analyse(frame.image, time.monotonic(), active_tracks=bool(proc.tracker.tracks)):
@@ -127,15 +144,19 @@ class StreamWorker(threading.Thread):
                         if proc.qualifies(s)[0]:
                             emit_track_event(branch_id=branch_id, source_id=self.source_id, summary=s, started_at=stream_start, mode=ProcessingMode.OPERATIONAL, origin=EventMethod.UPLOADED, job_id=None, engine=engine, uid_prefix=f"src{self.source_id}")
                     continue  # loop the file
+                flush_open_tracks(proc, stream_start)
                 if not self._stop.is_set():
                     self.last_error = getattr(reader, "last_error", None) or "stream ended"
-                    self._set_status(SourceStatus.OFFLINE, self.last_error)
-                    time.sleep(5)
+                    self._set_status(SourceStatus.OFFLINE, f"{self.last_error}; reconnecting in {backoff:.0f}s")
+                    self._stop.wait(backoff)
+                    backoff = min(backoff * 2, 60.0)
             except Exception as e:  # noqa: BLE001
                 log.exception("stream worker %s failed", code)
+                flush_open_tracks(proc, stream_start)
                 self.last_error = str(e)
-                self._set_status(SourceStatus.ERROR, str(e))
-                time.sleep(5)
+                self._set_status(SourceStatus.ERROR, f"{e}; retrying in {backoff:.0f}s")
+                self._stop.wait(backoff)
+                backoff = min(backoff * 2, 60.0)
             finally:
                 reader.close()
 

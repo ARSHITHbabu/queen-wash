@@ -5,14 +5,28 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { Visit, VisitStatus } from "../api/types";
-import { Flags, LocationBadge, Media, Plate, PlateInput, VehicleTypeSelect } from "../components/domain";
+import { CategoryBadge, Flags, LocationBadge, Media, Plate, PlateInput, VehicleTypeSelect } from "../components/domain";
 import { Badge, Button, ErrorBox, Field, Input, Modal, Notice, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useAuth } from "../lib/auth";
-import { duration, label, minutesSince, rupees, time } from "../lib/format";
+import { duration, minutesSince, rupees, time } from "../lib/format";
 import { useNow } from "../lib/realtime";
 
 interface BoardData {
   items: Visit[];
+}
+
+interface Occupancy {
+  bays: { bay: "BAY_1" | "BAY_2"; capacity: number; occupants: number[]; free: number; over_capacity: boolean }[];
+  waiting: number[];
+  waiting_to_transfer: number[];
+  wash_completed: number[];
+  ready_for_pickup: number[];
+  conflicts: number[];
+  unknown_location: number[];
+  category_unconfirmed: number[];
+  needs_review: number[];
+  visits: Record<string, Visit>;
+  logical: boolean;
 }
 
 const COLUMNS: { status: VisitStatus; title: string; tone: string }[] = [
@@ -70,6 +84,7 @@ export default function Board() {
         }
       />
       <ErrorBox error={board.error} className="mb-4" />
+      <BayStrip />
       {board.isLoading ? (
         <Spinner />
       ) : (
@@ -115,10 +130,12 @@ function VisitCard({ v, now, canDeliver }: { v: Visit; now: number; canDeliver: 
     onSuccess: () => {
       setError(null);
       qc.invalidateQueries({ queryKey: ["board"] });
+      qc.invalidateQueries({ queryKey: ["bays"] });
     },
     onError: (e) => {
       setError(e);
       qc.invalidateQueries({ queryKey: ["board"] });
+      qc.invalidateQueries({ queryKey: ["bays"] });
     },
   });
 
@@ -133,7 +150,7 @@ function VisitCard({ v, now, canDeliver }: { v: Visit; now: number; canDeliver: 
               <Plate visit={v} />
             </div>
             <div className="muted mt-0.5 truncate text-xs">
-              {v.visit_no} · {label(v.vehicle_type)} · in {time(v.arrived_at)}
+              {v.visit_no} · in {time(v.arrived_at)}
             </div>
           </div>
           <span className={`text-sm font-semibold whitespace-nowrap ${overstay ? "text-red-600" : "muted"}`} title="Time in this stage">
@@ -142,6 +159,8 @@ function VisitCard({ v, now, canDeliver }: { v: Visit; now: number; canDeliver: 
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
           {v.status === "WASH_STARTED" && <LocationBadge location={v.location} />}
+          {v.status === "WASH_STARTED" && v.location === "BAY_1" && v.bay1_completed_at && <Badge tone="cyan">Waiting to transfer</Badge>}
+          <CategoryBadge visit={v} />
           {v.customer ? <span className="truncate">{v.customer.name || "Customer"}</span> : null}
           {v.bill && <Badge tone={v.bill.status === "PAID" ? "green" : "amber"}>{v.bill.status === "PAID" ? "Paid" : `Bill ${rupees(v.bill.total_paise)}`}</Badge>}
           <Flags flags={v.flags} hide={["MERGED"]} />
@@ -163,6 +182,60 @@ function VisitCard({ v, now, canDeliver }: { v: Visit; now: number; canDeliver: 
         </div>
       ) : null}
     </article>
+  );
+}
+
+/** Bay occupancy (logical: derived from visit state, not camera-verified presence) and exception counters. */
+function BayStrip() {
+  const occ = useQuery({ queryKey: ["bays"], queryFn: () => api.get<Occupancy>("/bays/occupancy"), refetchInterval: 30000 });
+  if (!occ.data) return null;
+  const d = occ.data;
+  const plate = (id: number) => d.visits[String(id)]?.plate_display ?? d.visits[String(id)]?.visit_no ?? `#${id}`;
+  const billingPending = Object.values(d.visits).filter((v) => (v.status === "WASH_COMPLETED" || v.status === "READY_FOR_PICKUP") && (!v.bill || v.bill.status !== "PAID")).length;
+  const counters: [string, number, string][] = [
+    ["Waiting", d.waiting.length, "amber"],
+    ["Waiting to transfer", d.waiting_to_transfer.length, "cyan"],
+    ["Wash complete", d.wash_completed.length, "blue"],
+    ["Ready", d.ready_for_pickup.length, "green"],
+    ["Bay conflicts", d.conflicts.length, "red"],
+    ["Location unknown", d.unknown_location.length, "red"],
+    ["Category unconfirmed", d.category_unconfirmed.length, "amber"],
+    ["Needs review", d.needs_review.length, "red"],
+    ["Billing pending", billingPending, "violet"],
+  ];
+  return (
+    <section className="mb-4 flex flex-col gap-3" aria-label="Bay occupancy">
+      <div className="grid gap-3 md:grid-cols-2">
+        {d.bays.map((b) => (
+          <div key={b.bay} className={`panel p-3 ${b.over_capacity ? "border-red-500" : ""}`}>
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">{b.bay === "BAY_1" ? "Bay 1" : "Bay 2"}</h2>
+              <Badge tone={b.over_capacity ? "red" : b.free ? "green" : "amber"}>
+                {b.occupants.length}/{b.capacity} {b.over_capacity ? "over capacity" : b.free ? "free" : "full"}
+              </Badge>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2 text-sm">
+              {b.occupants.length === 0 && <span className="muted">Empty</span>}
+              {b.occupants.map((id) => (
+                <Link key={id} to={`/visits/${id}`} className="rounded-md border border-[var(--border)] px-2 py-1 font-mono hover:underline">
+                  {plate(id)}
+                  {d.waiting_to_transfer.includes(id) && <span className="ml-1 text-xs text-cyan-700">(done, waiting)</span>}
+                  {d.conflicts.includes(id) && <span className="ml-1 text-xs text-red-600">(conflict)</span>}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2 text-xs">
+        {counters.map(([name, n, tone]) => (
+          <Badge key={name} tone={(n ? tone : "gray") as "gray"}>
+            {name}: {n}
+          </Badge>
+        ))}
+        <span className="muted">Occupancy is derived from visit events, not live presence sensing.</span>
+      </div>
+    </section>
   );
 }
 

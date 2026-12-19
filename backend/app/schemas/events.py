@@ -27,6 +27,7 @@ class RecognitionEventIn(BaseModel):
 
     plate_raw: str | None = Field(default=None, max_length=40)
     vehicle_type: str | None = None
+    vehicle_class: str | None = Field(default=None, max_length=24, description="raw detector label, e.g. 'truck' (diagnostic only)")
     detection_confidence: float | None = Field(default=None, ge=0, le=1)
     plate_detection_confidence: float | None = Field(default=None, ge=0, le=1)
     ocr_confidence: float | None = Field(default=None, ge=0, le=1)

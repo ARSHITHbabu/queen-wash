@@ -1,6 +1,6 @@
 # Production readiness
 
-* **Assessed:** 2026-12-16, after the technical audit (branch `audit-improvements`).
+* **Assessed:** 2026-12-16, after the technical audit (branch `audit-improvements`). **Updated 2026-12-19** after the critical-issue fixes (branch `critical-fixes`, uncommitted; CRITICAL_ISSUE_RESOLUTION_REPORT.md).
 * **Status values:**
   * **READY:** verified by tests or measurement in this repository.
   * **CONDITIONAL:** implemented, but proof depends on the site, an account or a decision.
@@ -25,9 +25,11 @@
 | Item | Status | Evidence |
 |---|---|---|
 | Frontend: 14 pages, 3 roles, mobile layout, session expiry, reconnection | READY | Browser suite: 146 passed / 0 failed / 1 not tested, with 0 console, page or request errors (BROWSER_TEST_RESULTS.md) |
-| Backend and business logic: visits, bays, billing, review queue, customers, analytics | READY | 118 fast backend tests, plus slow tests and demos (TEST_REPORT.md) |
+| Backend and business logic: visits, bays, billing, review queue, customers, analytics | READY | Backend suite and demos (TEST_REPORT.md; post-fix numbers in evaluation/POST_FIX_BENCHMARK_RESULTS.md) |
+| Category-safe billing: an AI vehicle type never prices a bill; staff confirmation required; every category tested | READY | `test_critical_fixes.py` |
+| Bay capacity, conflicts, waiting to transfer, restart recovery, concurrency | READY (logical, single process) | `test_bays.py` scenarios A–J; physical accuracy needs site cameras |
 | Architecture | READY for one branch | ARCHITECTURE_REVIEW.md. Modular monolith with replaceable seams. |
-| PRD features not built (offline buffering, OTP, PINs, bay occupancy, owner summary, etc.) | NOT READY | KNOWN_LIMITATIONS.md |
+| PRD features not built (offline buffering, OTP, PINs, bay presence sensing, owner summary, etc.) | NOT READY | KNOWN_LIMITATIONS.md |
 
 ## 2. AI readiness
 
@@ -99,3 +101,20 @@
 5. Complete the legal review (DPDP) and the accountant review (GST). Raise the password policy. Add the notices file.
 6. Set up TLS, the firewall, automated backups with a tested restore, and a CVE scan. Soak-test for several days.
 7. Hold a go-live review against this document.
+
+## Update after the critical-issue fixes (2026-12-19)
+
+The verdict is unchanged: **not ready for commercial delivery.** What changed:
+
+* The two commercial risks found by the capability audit are closed by safe fallbacks:
+  * wrong prices from the detector's vehicle type;
+  * duplicate or false visits from fragmented tracks.
+* Bay occupancy is now enforced and visible.
+
+Still open:
+* auto, van and LCV classification (AI research);
+* the low auto-accept rate (AI research);
+* site CCTV validation;
+* model licence confirmation;
+* real WhatsApp delivery;
+* production infrastructure.

@@ -97,3 +97,22 @@ Model files are loaded by `vision/registry.py` from `models/`; names are setting
 ## Frontend (`frontend/src/`)
 
 React 19 + TypeScript + Vite, TanStack Query for server state, Tailwind CSS. `api/client.ts` adds the CSRF header and turns problem+json into readable errors. Pages: Login, Dashboard, Live board, Visit detail, Review queue, AI Recognition & Testing (+ job page), Sources, Customers, Vehicles, Visit history, Billing (+ printable 80 mm / A4 receipt), Notifications, Analytics, Settings, System Health. Navigation is filtered by role. In production the built app is served by FastAPI from `frontend/dist`.
+
+---
+
+## Vehicle category, enrichment and bays (2026-12-19)
+
+- **`services/vehicle_category_service.py`.** The only place a visit's category changes.
+  - Precedence: vehicle record > staff > AI suggestion > unknown.
+  - AI output is stored separately (`ai_vehicle_*`) and is only ever a suggestion.
+  - Confirmation propagates to the vehicle record, that vehicle's open visits and any unpaid bill, and every step is audited.
+  - `BillingService` refuses to create a bill while the category is pending.
+- **Enrichment.** `RecognitionService` no longer discards a debounced duplicate. `VisitService.enrich_from_event` adds what the duplicate knows that the visit lacks (a category suggestion, or a snapshot or crop). It never overrides staff or vehicle-record data.
+- **OCR selection.** `vision/ocr_selection.py` picks one reading per crop by agreement across distinct engines, then completeness, then confidence. Original and enhanced passes count as one engine. The candidates and the reason travel with the detection.
+- **Association.** `vision/analyzer.py` (`_associate_near`) and `vision/processor.py` (`_anchor`) attach a plate to a vehicle only when exactly one vehicle is plausible. Otherwise the plate is marked ambiguous.
+- **Bays.** `VisitService` owns bay capacity (setting), the bay guard inside the write transaction, conflict review items, per-bay timestamps and the `occupancy()` view. See WASH_BAY_WORKFLOW_AND_CONCURRENCY.md.
+- **Frontend.**
+  - `CategoryBadge` and a category card on the visit page.
+  - Category confirmation inside the bill section.
+  - A bay strip on the live board.
+  - In the review queue, plate and category can be confirmed in one step.

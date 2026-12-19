@@ -6,8 +6,8 @@
 * RapidOcrPlate – RapidOCR (Apache-2.0) running PaddleOCR PP-OCR models on ONNX Runtime. Its text
   line detector separates the two rows of bike/lorry plates and distractor text ("IND",
   state names), which are then ordered top-to-bottom and joined.
-* EnsembleRecognizer – runs the configured engines and picks the reading that passes Indian
-  format validation with the highest confidence. It never edits characters; disagreements are
+* EnsembleRecognizer – runs the configured engines and picks one reading with the transparent,
+  agreement-first rule in ocr_selection.py. It never edits characters; disagreements are
   reported as alternatives so the review queue can decide.
 """
 
@@ -21,6 +21,7 @@ import cv2
 import numpy as np
 
 from app.domain import plates
+from app.vision.ocr_selection import select
 from app.vision.runtime import onnxruntime
 from app.vision.types import OcrResult
 
@@ -131,12 +132,7 @@ class EnsembleRecognizer:
         if not readings:
             return EnsembleOutput(None, [])
 
-        def rank(r: OcrResult):
-            a = plates.analyse(r.text)
-            agree = sum(1 for o in readings if o is not r and plates.analyse(o.text).canonical == a.canonical and a.canonical)
-            return (a.is_valid and not a.is_ambiguous, a.is_valid, agree, r.confidence)
-
-        best = max(readings, key=rank)
+        best = select(readings).best
         return EnsembleOutput(best, readings)
 
     def recognize(self, crop_bgr: np.ndarray) -> OcrResult | None:

@@ -21,6 +21,20 @@ class VehicleType(StrEnum):
     OTHER = "OTHER"
 
 
+class VehicleTypeStatus(StrEnum):
+    """Is the visit's business category settled? Only CONFIRMED may price a bill."""
+
+    CONFIRMED = "CONFIRMED"  # staff chose it, or the registered vehicle record has it
+    SUGGESTED = "SUGGESTED"  # AI suggestion awaiting confirmation
+    UNKNOWN = "UNKNOWN"  # nothing known (plate-only read, manual visit without type)
+
+
+class VehicleTypeSource(StrEnum):
+    VEHICLE_RECORD = "VEHICLE_RECORD"  # registered vehicle (staff-entered when registered)
+    STAFF = "STAFF"
+    AI = "AI"
+
+
 class VisitStatus(StrEnum):
     ARRIVED = "ARRIVED"
     WASH_STARTED = "WASH_STARTED"
@@ -62,6 +76,7 @@ class VisitFlag(StrEnum):
     MERGED = "MERGED"
     OVERSTAY = "OVERSTAY"
     LATE_CLOSE = "LATE_CLOSE"
+    BAY_CONFLICT = "BAY_CONFLICT"  # a camera/staff move into a full bay was held; staff to resolve
 
 
 class EventSource(StrEnum):
@@ -168,6 +183,8 @@ class ReviewKind(StrEnum):
     POSSIBLE_DUPLICATE_VISIT = "POSSIBLE_DUPLICATE_VISIT"
     CONFLICTING_READS = "CONFLICTING_READS"
     UNMATCHED_BAY_EVENT = "UNMATCHED_BAY_EVENT"
+    BAY_CONFLICT = "BAY_CONFLICT"  # vehicle reported entering a bay that is already full
+    PLATE_ONLY_READ = "PLATE_ONLY_READ"  # unconfirmed plate text with no vehicle evidence: no visit created
 
 
 class ReviewStatus(StrEnum):

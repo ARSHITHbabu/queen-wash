@@ -2,6 +2,19 @@
 
 All changes on branch `audit-improvements`, relative to tag `baseline-pre-audit` (commit 915a11a). To roll back any change, `git revert <commit>`. To roll back everything, `git checkout baseline-pre-audit`. Every commit passed the fast test suite when it was made.
 
+## Critical-issue fixes (2026-12-19, branch `critical-fixes`, not yet committed)
+
+See CRITICAL_ISSUE_RESOLUTION_REPORT.md for the full list, statuses and evidence.
+
+* **Category-safe billing.** The AI vehicle type is a suggestion. Bills wait for a confirmed category, and OTHER is never used as a fallback price. Unpaid bills reprice when the category changes; paid bills are never edited.
+* **Visit enrichment.** A debounced duplicate event adds the missing category, snapshot or crop to the visit. It never overrides staff data.
+* **No visits from plate-only invalid text.** Such text produces a review item instead.
+* **Agreement-based OCR selection.** Measured on the test split: exact 44.97 → 46.61 %, wrong accepts 0 → 0.
+* **Bay capacity.** Bays now have capacity, conflict review items, "Bay 1 done / waiting to transfer", per-bay timestamps and an occupancy view.
+* **Stream drops.** Open tracks are flushed when a stream drops, and reconnects use a capped backoff.
+* **Analytics and messages.** Analytics count only confirmed categories. Customer messages never state an unconfirmed vehicle type.
+* **Migration `0002_category_bays_raw_class`.** Additive, with a backfill.
+
 ## Audit release (2026-12-16)
 
 ### Recognition accuracy

@@ -25,9 +25,12 @@ from app.domain.enums import (
     EventMethod,
     EventSource,
     Location,
+    ReviewKind,
     ReviewStatus,
     Role,
     SourceRole,
+    VehicleTypeSource,
+    VehicleTypeStatus,
     VisitFlag,
     VisitStatus,
 )
@@ -58,10 +61,29 @@ from app.services.alert_service import AlertService
 from app.services.context import Actor
 from app.services.notification_service import NotificationService
 from app.services.settings_service import SettingsService
+from app.services.vehicle_category_service import VehicleCategoryService
 
 log = logging.getLogger(__name__)
 
 S = VisitStatus
+
+BAYS = (Location.BAY_1, Location.BAY_2)
+# Physical order of locations. Camera evidence never moves a vehicle backwards along it
+# (a late/duplicate Bay 1 read of a vehicle already in Bay 2 must not pull it back); staff can.
+LOCATION_RANK = {Location.WAITING_AREA: 0, Location.UNKNOWN: 0, Location.BAY_1: 1, Location.BAY_2: 2, Location.PICKUP_AREA: 3, Location.EXITED: 4}
+
+
+class BayOccupied(Exception):
+    """A move into a bay that already holds its configured number of vehicles."""
+
+    def __init__(self, bay: Location, occupants: list[Visit]) -> None:
+        super().__init__(f"{bay.value} occupied")
+        self.bay = bay
+        self.occupants = occupants
+
+    def describe(self) -> str:
+        who = ", ".join(o.plate_display or o.visit_no for o in self.occupants)
+        return f"{self.bay.value.replace('_', ' ').title()} is occupied by {who}"
 
 
 def visit_event_payload(v: Visit) -> dict[str, Any]:
@@ -75,6 +97,7 @@ class VisitService:
         self.branch_id = actor.branch_id
         self.settings = SettingsService(db, actor.branch_id)
         self.notifications = NotificationService(db, actor)
+        self.category = VehicleCategoryService(db, actor)
 
     # ------------------------------------------------------------------ lookups
     def get(self, visit_id: int) -> Visit:
@@ -131,6 +154,8 @@ class VisitService:
         reason: str | None = None,
         notes: str | None = None,
         location: Location | None = None,
+        ai_vehicle_class: str | None = None,
+        ai_vehicle_confidence: float | None = None,
     ) -> Visit:
         vehicle = customer = None
         flags = list(flags or [])
@@ -139,7 +164,6 @@ class VisitService:
             if vehicle is None:
                 flags += [VisitFlag.NEW_VEHICLE, VisitFlag.UNREGISTERED]
             else:
-                vehicle_type = vehicle.vehicle_type or vehicle_type
                 plate_display = vehicle.plate_display
                 if vehicle.customer_id:
                     customer = self.db.get(Customer, vehicle.customer_id)
@@ -150,6 +174,22 @@ class VisitService:
             flags += [VisitFlag.UNIDENTIFIED, VisitFlag.NEEDS_REVIEW]
         if initial_status != S.ARRIVED:
             flags.append(VisitFlag.RETROACTIVE)
+        category = self.category.initial(
+            vehicle=vehicle,
+            requested_type=vehicle_type,
+            staff=source == EventSource.STAFF,
+            ai_class=ai_vehicle_class,
+            ai_confidence=ai_vehicle_confidence,
+        )
+        loc = location or DEFAULT_LOCATION[initial_status]
+        held: BayOccupied | None = None
+        if loc in BAYS:
+            occupants = self._bay_occupants(loc)
+            if occupants:
+                # Retroactive camera visit into a full bay: do not double-book the bay; place the
+                # vehicle at an unknown location and ask staff (resolved below once the row exists).
+                held, loc = BayOccupied(loc, occupants), Location.UNKNOWN
+                flags.append(VisitFlag.BAY_CONFLICT)
         v = Visit(
             branch_id=self.branch_id,
             visit_no=self._next_visit_no(occurred_at),
@@ -157,9 +197,9 @@ class VisitService:
             customer_id=customer.id if customer else None,
             plate_canonical=plate_canonical,
             plate_display=plate_display or plate_canonical,
-            vehicle_type=vehicle_type,
+            **category,
             status=initial_status,
-            location=location or DEFAULT_LOCATION[initial_status],
+            location=loc,
             status_changed_at=occurred_at,
             location_changed_at=occurred_at,
             flags=list(dict.fromkeys(flags)),
@@ -177,6 +217,10 @@ class VisitService:
             v.arrived_at = occurred_at
         else:
             setattr(v, TIMESTAMP_FIELD[initial_status], occurred_at)
+        if loc == Location.BAY_1:
+            v.bay1_entered_at = occurred_at
+        elif loc == Location.BAY_2:
+            v.bay2_entered_at = occurred_at
         self._sync_review_flag(v)
         self.db.add(v)
         self.db.flush()
@@ -184,6 +228,8 @@ class VisitService:
         self._location_event(v, None, v.location, source, origin, occurred_at, source_id=source_id, recognition_event_id=recognition_event_id)
         if not self.actor.is_system:
             audit_service.record(self.db, self.actor, "visit.create", "visit", v.id, new={"plate": plate_canonical, "status": initial_status}, reason=reason)
+        if held is not None:
+            self._raise_bay_conflict(v, held, source_id=source_id, recognition_event_id=recognition_event_id, occurred_at=occurred_at)
         if initial_status == S.ARRIVED:
             self.notifications.on_visit_arrived(v)
         elif initial_status == S.WASH_COMPLETED:
@@ -256,17 +302,77 @@ class VisitService:
             )
         )
 
-    def _move_location(self, v: Visit, loc: Location, source, origin, occurred_at, *, reason=None, source_id=None, recognition_event_id=None) -> bool:
+    # ------------------------------------------------------------------ bays
+    def bay_capacity(self, bay: Location) -> int:
+        caps = self.settings.get("workflow.bay_capacity") or {}
+        return max(1, int(caps.get(bay.value, 1)))
+
+    def _bay_occupants(self, bay: Location, exclude_id: int | None = None) -> list[Visit]:
+        """Open visits occupying a bay if it is FULL (else []). Logical occupancy derived from visit
+        locations (the event history), not camera-verified presence."""
+        # Serialise bay moves: a row lock on the branch (no-op on SQLite, whose writers are already
+        # serialised by BEGIN IMMEDIATE; real on PostgreSQL).
+        self.db.flush()  # sessions do not autoflush: make same-transaction moves visible
+        self.db.scalar(select(Branch.id).where(Branch.id == self.branch_id).with_for_update())
+        rows = list(
+            self.db.scalars(
+                select(Visit).where(Visit.branch_id == self.branch_id, Visit.location == bay, Visit.status.in_(OPEN_STATUSES)).order_by(Visit.location_changed_at)
+            )
+        )
+        rows = [r for r in rows if r.id != exclude_id]
+        return rows if len(rows) >= self.bay_capacity(bay) else []
+
+    def _guard_bay(self, v: Visit, loc: Location | None) -> None:
+        if loc in BAYS and v.location != loc:
+            occupants = self._bay_occupants(loc, exclude_id=v.id)
+            if occupants:
+                raise BayOccupied(loc, occupants)
+
+    def _raise_bay_conflict(self, v: Visit, exc: BayOccupied, *, source_id=None, recognition_event_id=None, occurred_at=None, staff_forced: bool = False) -> None:
+        from app.services.review_service import ReviewService  # noqa: PLC0415 (circular)
+
+        v.add_flag(VisitFlag.BAY_CONFLICT)
+        for o in exc.occupants:
+            o.add_flag(VisitFlag.BAY_CONFLICT)
+            emit(self.db, "visit.updated", visit_event_payload(o), self.branch_id)
+        what = "was moved by staff into" if staff_forced else "was reported entering"
+        ReviewService(self.db, self.actor).create(
+            ReviewKind.BAY_CONFLICT,
+            f"{v.plate_display or v.visit_no} {what} {exc.bay.value.replace('_', ' ').title()}, which already holds {', '.join(o.plate_display or o.visit_no for o in exc.occupants)}",
+            visit=v,
+            event=self.db.get(RecognitionEvent, recognition_event_id) if recognition_event_id else None,
+            related_visit=exc.occupants[0],
+            suggestions=[{"type": "occupant", "visit_id": o.id, "visit_no": o.visit_no, "plate": o.plate_canonical, "status": o.status, "location": o.location} for o in exc.occupants],
+            details={"bay": exc.bay.value, "capacity": self.bay_capacity(exc.bay), "occurred_at": occurred_at.isoformat() if occurred_at else None, "staff_forced": staff_forced},
+        )
+        emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
+
+    def _move_location(self, v: Visit, loc: Location, source, origin, occurred_at, *, reason=None, source_id=None, recognition_event_id=None, force: bool = False) -> bool:
         if v.location == loc:
             return False
         if occurred_at < v.location_changed_at and source == EventSource.CAMERA:
             # Out-of-order camera event: keep history but don't move the vehicle backwards.
             v.add_flag(VisitFlag.LATE_EVENTS)
             return False
+        if not force:
+            self._guard_bay(v, loc)
+        frm = Location(v.location) if v.location in Location.__members__ else None
         self._location_event(v, v.location, loc, source, origin, occurred_at, reason=reason, source_id=source_id, recognition_event_id=recognition_event_id)
         v.location, v.location_changed_at = loc, occurred_at
-        if loc == Location.BAY_2 and v.bay2_entered_at is None:
-            v.bay2_entered_at = occurred_at
+        # Per-bay timestamps: first entry wins (duplicates never reset them).
+        if loc == Location.BAY_1 and v.bay1_entered_at is None:
+            v.bay1_entered_at = occurred_at
+        if loc == Location.BAY_2:
+            if v.bay2_entered_at is None:
+                v.bay2_entered_at = occurred_at
+            if frm == Location.BAY_1 and v.bay1_completed_at is None:
+                v.bay1_completed_at = occurred_at
+        if frm == Location.BAY_2 and loc in (Location.PICKUP_AREA, Location.EXITED) and v.bay2_completed_at is None:
+            v.bay2_completed_at = occurred_at
+        if frm == Location.BAY_1 and loc in (Location.PICKUP_AREA, Location.EXITED) and v.bay1_completed_at is None:
+            v.bay1_completed_at = occurred_at
+        if v.has_flag(VisitFlag.BAY_CONFLICT) and loc not in BAYS:
+            v.remove_flag(VisitFlag.BAY_CONFLICT)
         if loc == Location.EXITED and v.exited_at is None:
             v.exited_at = occurred_at
         return True
@@ -286,8 +392,11 @@ class VisitService:
         source_id: int | None = None,
         recognition_event_id: int | None = None,
         location: Location | None = None,
+        force_bay: bool = False,
     ) -> None:
         current = VisitStatus(v.status)
+        if target != S.CANCELLED and not force_bay:
+            self._guard_bay(v, location or DEFAULT_LOCATION.get(target))  # before any change
         self._status_event(v, current, target, source, origin, occurred_at, reason=reason, is_override=is_override, source_id=source_id, recognition_event_id=recognition_event_id, details={"kind": kind.value})
         if target == S.CANCELLED:
             v.status_before_cancel = current
@@ -302,8 +411,9 @@ class VisitService:
                 for st, rank in STATUS_RANK.items():
                     if rank > STATUS_RANK[target]:
                         setattr(v, TIMESTAMP_FIELD[st], None)
-                if STATUS_RANK[target] < STATUS_RANK[S.WASH_STARTED]:
-                    v.bay2_entered_at = None
+                if STATUS_RANK[target] <= STATUS_RANK[S.WASH_STARTED]:
+                    # Back to waiting, or a re-wash: the bay stages start again.
+                    v.bay1_entered_at = v.bay1_completed_at = v.bay2_entered_at = v.bay2_completed_at = None
                 v.ready_due_at = None
             setattr(v, TIMESTAMP_FIELD[target], occurred_at)
             if target == S.DELIVERED and v.ready_at is None:
@@ -322,7 +432,7 @@ class VisitService:
         v.version += 1
         new_loc = location or DEFAULT_LOCATION.get(target)
         if new_loc:
-            self._move_location(v, new_loc, source, origin, occurred_at, reason=reason, source_id=source_id, recognition_event_id=recognition_event_id)
+            self._move_location(v, new_loc, source, origin, occurred_at, reason=reason, source_id=source_id, recognition_event_id=recognition_event_id, force=force_bay)
         # Side effects
         if target == S.WASH_COMPLETED:
             self._schedule_ready(v, occurred_at, source, origin)
@@ -362,15 +472,27 @@ class VisitService:
                 raise Conflict(f"Cancel bill {active_bill.bill_no} before cancelling the visit", code="bill_exists")
         now = utcnow()
         old = {"status": current.value, "version": v.version}
-        self._apply_status(v, target, kind=decision.kind, source=EventSource.STAFF, origin=EventMethod.MANUAL, occurred_at=now, reason=reason, is_override=is_override)
+        try:
+            self._apply_status(v, target, kind=decision.kind, source=EventSource.STAFF, origin=EventMethod.MANUAL, occurred_at=now, reason=reason, is_override=is_override)
+        except BayOccupied as e:
+            raise self._bay_conflict_error(e) from e
         audit_service.record(
             self.db, self.actor, "visit.override" if is_override else "visit.status", "visit", v.id, old=old, new={"status": target.value}, reason=reason
         )
         return v
 
+    @staticmethod
+    def _bay_conflict_error(e: BayOccupied) -> Conflict:
+        return Conflict(
+            f"{e.describe()}. Move or complete that vehicle first, or confirm the move as a correction.",
+            code="bay_occupied",
+            details={"bay": e.bay.value, "occupants": [{"visit_id": o.id, "visit_no": o.visit_no, "plate": o.plate_display} for o in e.occupants]},
+        )
+
     def _check_delivery_payment(self, v: Visit, *, is_override: bool, reason: str | None) -> None:
         if not self.settings.get("workflow.require_paid_bill_for_delivery"):
             return
+        self.db.flush()  # a payment made earlier in this transaction must count (no autoflush)
         paid = self.db.scalar(select(Bill.id).where(Bill.visit_id == v.id, Bill.status == BillStatus.PAID))
         if paid:
             return
@@ -378,20 +500,79 @@ class VisitService:
             return  # owner-approved credit / free wash, audited with reason
         raise Conflict("Bill must be paid before the vehicle is delivered (owner can override with a reason)", code="bill_unpaid")
 
-    def staff_set_location(self, visit_id: int, location: Location, reason: str | None = None) -> Visit:
+    def staff_set_location(self, visit_id: int, location: Location, reason: str | None = None, *, force: bool = False, expected_version: int | None = None) -> Visit:
+        """Staff move. Into a full bay: refused (code bay_occupied) unless ``force`` with a reason - the
+        physical reality wins, but the occupant is NOT evicted: both get BAY_CONFLICT and a review item."""
         v = self.get(visit_id)
+        if expected_version is not None and expected_version != v.version:
+            raise Conflict("This visit was changed by someone else. The screen has been refreshed; please try again.", code="stale_version", details={"version": v.version})
         if v.status in (S.DELIVERED, S.CANCELLED) and location != Location.EXITED:
             raise InvalidTransition("Visit is closed")
+        if force and not (reason and reason.strip()):
+            raise ValidationFailed("A reason is required to move a vehicle into an occupied bay")
         now = utcnow()
         old = v.location
-        # Moving into a bay implies the wash has started.
-        if location in (Location.BAY_1, Location.BAY_2) and v.status == S.ARRIVED:
-            self._apply_status(v, S.WASH_STARTED, kind=TransitionKind.NORMAL, source=EventSource.STAFF, origin=EventMethod.MANUAL, occurred_at=now, reason=reason, location=location)
-        elif self._move_location(v, location, EventSource.STAFF, EventMethod.MANUAL, now, reason=reason):
-            v.version += 1
-            emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
-        audit_service.record(self.db, self.actor, "visit.location", "visit", v.id, old={"location": old}, new={"location": location.value}, reason=reason)
+        held: BayOccupied | None = None
+        if force and location in BAYS and v.location != location:
+            occupants = self._bay_occupants(location, exclude_id=v.id)
+            held = BayOccupied(location, occupants) if occupants else None
+        try:
+            # Moving into a bay implies the wash has started.
+            if location in BAYS and v.status == S.ARRIVED:
+                self._apply_status(
+                    v, S.WASH_STARTED, kind=TransitionKind.NORMAL, source=EventSource.STAFF, origin=EventMethod.MANUAL, occurred_at=now, reason=reason, location=location, force_bay=held is not None
+                )
+            elif self._move_location(v, location, EventSource.STAFF, EventMethod.MANUAL, now, reason=reason, force=held is not None):
+                v.version += 1
+                emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
+        except BayOccupied as e:
+            raise self._bay_conflict_error(e) from e
+        if held is not None:
+            self._raise_bay_conflict(v, held, occurred_at=now, staff_forced=True)
+        audit_service.record(self.db, self.actor, "visit.location", "visit", v.id, old={"location": old}, new={"location": location.value, "forced_into_occupied_bay": held is not None}, reason=reason)
         return v
+
+    def mark_bay_done(self, visit_id: int, bay: Location, reason: str | None = None) -> Visit:
+        """Bay 1 work finished; the vehicle still physically occupies Bay 1 until it moves (there is no
+        waiting area between the bays) - shown as 'waiting to transfer'. Bay 2 done = wash completed."""
+        if bay != Location.BAY_1:
+            raise ValidationFailed("Only Bay 1 can be marked done; finishing Bay 2 completes the wash")
+        v = self.get(visit_id)
+        if v.status != S.WASH_STARTED or v.location != Location.BAY_1:
+            raise InvalidTransition("The vehicle is not in Bay 1")
+        if v.bay1_completed_at is not None:
+            return v  # idempotent double tap
+        now = utcnow()
+        v.bay1_completed_at = now
+        v.version += 1
+        self._location_event(v, v.location, v.location, EventSource.STAFF, EventMethod.MANUAL, now, reason=reason or "Bay 1 done; waiting to transfer to Bay 2")
+        audit_service.record(self.db, self.actor, "visit.bay_done", "visit", v.id, new={"bay": bay.value}, reason=reason)
+        emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
+        return v
+
+    def occupancy(self) -> dict[str, Any]:
+        """Logical bay occupancy and queue, derived from visit state (survives restarts)."""
+        rows = self.open_visits()
+        by_loc: dict[str, list[Visit]] = {}
+        for r in rows:
+            by_loc.setdefault(r.location, []).append(r)
+        bays = []
+        for b in BAYS:
+            occ = sorted(by_loc.get(b.value, []), key=lambda r: r.location_changed_at)
+            bays.append({"bay": b.value, "capacity": self.bay_capacity(b), "occupants": [r.id for r in occ], "free": max(0, self.bay_capacity(b) - len(occ)), "over_capacity": len(occ) > self.bay_capacity(b)})
+        def ids(pred):
+            return [r.id for r in rows if pred(r)]
+        return {
+            "bays": bays,
+            "waiting": ids(lambda r: r.status == S.ARRIVED and r.location in (Location.WAITING_AREA, Location.UNKNOWN) and not r.has_flag(VisitFlag.BAY_CONFLICT)),
+            "waiting_to_transfer": ids(lambda r: r.location == Location.BAY_1 and r.bay1_completed_at is not None and r.status == S.WASH_STARTED),
+            "wash_completed": ids(lambda r: r.status == S.WASH_COMPLETED),
+            "ready_for_pickup": ids(lambda r: r.status == S.READY_FOR_PICKUP),
+            "conflicts": ids(lambda r: r.has_flag(VisitFlag.BAY_CONFLICT)),
+            "unknown_location": ids(lambda r: r.location == Location.UNKNOWN and r.status != S.ARRIVED),
+            "category_unconfirmed": ids(lambda r: r.vehicle_type_status != VehicleTypeStatus.CONFIRMED),
+            "needs_review": ids(lambda r: r.needs_review),
+        }
 
     # ------------------------------------------------------------------ camera / system
     def camera_observed(
@@ -405,11 +586,24 @@ class VisitService:
         recognition_event_id: int | None,
         snapshot_media_id: int | None = None,
     ) -> str:
-        """Apply a recognition event from a detection point to an existing visit. Returns an outcome string."""
-        target = SOURCE_ROLE_STATUS.get(role)
-        target_loc = SOURCE_ROLE_LOCATION.get(role)
+        """Apply a recognition event from a detection point to an existing visit. Returns an outcome string.
+
+        Camera evidence never moves a vehicle backwards, never double-books a bay (the move is held,
+        flagged BAY_CONFLICT and sent to review) and never evicts the vehicle already in the bay."""
         if snapshot_media_id:
             v.latest_snapshot_media_id = snapshot_media_id
+        try:
+            return self._camera_observed(v, role, occurred_at, origin=origin, source_id=source_id, recognition_event_id=recognition_event_id)
+        except BayOccupied as e:
+            if role == SourceRole.BAY1_TO_BAY2 and v.location == Location.BAY_1 and v.bay1_completed_at is None:
+                v.bay1_completed_at = occurred_at  # it reached the transfer point: Bay 1 work is over
+                v.version += 1
+            self._raise_bay_conflict(v, e, source_id=source_id, recognition_event_id=recognition_event_id, occurred_at=occurred_at)
+            return f"held: {e.describe()}; bay conflict sent to review"
+
+    def _camera_observed(self, v: Visit, role: SourceRole, occurred_at: datetime, *, origin: EventMethod, source_id: int | None, recognition_event_id: int | None) -> str:
+        target = SOURCE_ROLE_STATUS.get(role)
+        target_loc = SOURCE_ROLE_LOCATION.get(role)
         outcome = "no change"
         if target is not None:
             has_ts = getattr(v, TIMESTAMP_FIELD[target]) is not None
@@ -437,6 +631,9 @@ class VisitService:
                 return "moved to Bay 2 (Bay 1 entry not observed, flagged)"
             if v.status in (S.DELIVERED, S.CANCELLED) and target_loc != Location.EXITED:
                 return "ignored: visit closed"
+            cur = Location(v.location) if v.location in Location.__members__ else Location.UNKNOWN
+            if v.location != target_loc.value and LOCATION_RANK.get(target_loc, 0) < LOCATION_RANK.get(cur, 0):
+                return f"ignored: vehicle is already at {cur.value} (camera events never move it backwards)"
             if self._move_location(v, target_loc, EventSource.CAMERA, origin, occurred_at, source_id=source_id, recognition_event_id=recognition_event_id):
                 v.version += 1
                 emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
@@ -479,6 +676,28 @@ class VisitService:
                 count += 1
         return count
 
+    # ------------------------------------------------------------------ enrichment
+    def enrich_from_event(self, v: Visit, ev: RecognitionEvent) -> list[str]:
+        """A later, possibly better, recognition of the SAME vehicle (duplicate within the debounce
+        window, or a re-read at the entry) adds information the visit lacks - it never overrides
+        staff-confirmed data, a registered vehicle's category, a plate or a bill. Returns what changed."""
+        changed: list[str] = []
+        if v.status in (S.DELIVERED, S.CANCELLED):
+            return changed
+        if self.category.suggest(
+            v, ai_type=ev.vehicle_type, ai_class=ev.vehicle_class, ai_confidence=ev.detection_confidence, evidence=f"recognition event #{ev.id} (track {ev.track_id or '-'}, {ev.observations or 1} observation(s))"
+        ):
+            changed.append(f"category suggestion {v.vehicle_type}")
+        if v.plate_crop_media_id is None and ev.plate_crop_media_id:
+            v.plate_crop_media_id = ev.plate_crop_media_id
+            changed.append("plate crop")
+        if ev.snapshot_media_id:
+            v.latest_snapshot_media_id = ev.snapshot_media_id
+            if v.snapshot_media_id is None:
+                v.snapshot_media_id = ev.snapshot_media_id
+                changed.append("snapshot")
+        return changed
+
     # ------------------------------------------------------------------ corrections
     def correct_plate(self, visit_id: int, plate: str, *, reason: str | None, recognition_event_id: int | None = None) -> Visit:
         """Fix a misread / identify an unidentified vehicle; links vehicle & customer (AC-3)."""
@@ -506,11 +725,18 @@ class VisitService:
         for f in (VisitFlag.UNIDENTIFIED, VisitFlag.NEEDS_REVIEW, VisitFlag.NEW_VEHICLE, VisitFlag.UNREGISTERED):
             v.remove_flag(f)
         if vehicle:
-            v.vehicle_id, v.vehicle_type = vehicle.id, vehicle.vehicle_type
+            v.vehicle_id = vehicle.id
+            if v.vehicle_type_source != VehicleTypeSource.STAFF:  # staff confirmation on this visit wins
+                v.vehicle_type, v.vehicle_type_status, v.vehicle_type_source = vehicle.vehicle_type, VehicleTypeStatus.CONFIRMED, VehicleTypeSource.VEHICLE_RECORD
             v.customer_id = vehicle.customer_id
             if not vehicle.customer_id:
                 v.add_flag(VisitFlag.UNREGISTERED)
         else:
+            if v.vehicle_type_source == VehicleTypeSource.VEHICLE_RECORD:
+                # The category came from the previously linked (wrong) vehicle: back to the AI suggestion.
+                v.vehicle_type = v.ai_vehicle_type
+                v.vehicle_type_status = VehicleTypeStatus.SUGGESTED if v.ai_vehicle_type else VehicleTypeStatus.UNKNOWN
+                v.vehicle_type_source = VehicleTypeSource.AI if v.ai_vehicle_type else None
             v.vehicle_id = v.customer_id = None
             v.add_flag(VisitFlag.NEW_VEHICLE)
             v.add_flag(VisitFlag.UNREGISTERED)
@@ -540,10 +766,14 @@ class VisitService:
         emit(self.db, "visit.updated", visit_event_payload(v), self.branch_id)
         return v
 
-    def update_details(self, visit_id: int, *, vehicle_type: str | None = None, notes: str | None = None) -> Visit:
+    def update_details(self, visit_id: int, *, vehicle_type: str | None = None, notes: str | None = None, reason: str | None = None) -> Visit:
+        """Staff edit. Setting vehicle_type CONFIRMS the category (and updates the registered vehicle,
+        its other open visits and an unpaid draft bill - see VehicleCategoryService)."""
         v = self.get(visit_id)
-        updates = {k: val for k, val in {"vehicle_type": vehicle_type, "notes": notes}.items() if val is not None}
-        old, new = audit_service.diff(v, ["vehicle_type", "notes"], updates)
+        if vehicle_type is not None:
+            self.category.confirm(v, vehicle_type, reason=reason)
+        updates = {k: val for k, val in {"notes": notes}.items() if val is not None}
+        old, new = audit_service.diff(v, ["notes"], updates)
         for k, val in new.items():
             setattr(v, k, val)
         if new:
@@ -581,6 +811,15 @@ class VisitService:
             for f in (VisitFlag.UNIDENTIFIED, VisitFlag.NEEDS_REVIEW):
                 keep.remove_flag(f)
         dup.plate_canonical = dup_plate  # cancelled visits are outside the open-plate unique index
+        # Category: keep the better-established one (CONFIRMED > SUGGESTED > UNKNOWN); keep AI evidence.
+        rank = {VehicleTypeStatus.CONFIRMED: 2, VehicleTypeStatus.SUGGESTED: 1}
+        if rank.get(dup.vehicle_type_status, 0) > rank.get(keep.vehicle_type_status, 0):
+            keep.vehicle_type, keep.vehicle_type_status, keep.vehicle_type_source = dup.vehicle_type, dup.vehicle_type_status, dup.vehicle_type_source
+        if keep.ai_vehicle_type is None and dup.ai_vehicle_type:
+            keep.ai_vehicle_type, keep.ai_vehicle_class, keep.ai_vehicle_confidence = dup.ai_vehicle_type, dup.ai_vehicle_class, dup.ai_vehicle_confidence
+        for f in ("bay1_entered_at", "bay1_completed_at", "bay2_entered_at", "bay2_completed_at"):
+            if getattr(keep, f) is None and getattr(dup, f) is not None:
+                setattr(keep, f, getattr(dup, f))
         # Combine timelines: earliest arrival, latest progress.
         for st in (S.ARRIVED, S.WASH_STARTED, S.WASH_COMPLETED, S.READY_FOR_PICKUP):
             f = TIMESTAMP_FIELD[st]

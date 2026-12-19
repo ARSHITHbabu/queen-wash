@@ -34,6 +34,11 @@ DEFAULTS: dict[str, Any] = {
     # (docs/ACCURACY_IMPROVEMENTS.md). Relax only after calibrating on site data.
     "recognition.uncorroborated_threshold": 1.0,
     "recognition.unidentified_min_area_ratio": 0.08,
+    # Series-less plates (KL159051) are valid but look exactly like a dropped-series misread; by default
+    # they always need confirmation. When on, an otherwise-accepted series-less read that EXACTLY matches a
+    # registered vehicle (and no registered plate could be its series-bearing original) is accepted.
+    # Off by default: no labelled evaluation data supports it yet.
+    "recognition.accept_series_less_registered": False,
     # Models (must exist in ./models; see scripts/download_models.py)
     "models.vehicle_detector": "yolox_s",
     "models.plate_detector": "tinylens-license-plate-detector-small",  # Apache-2.0 (audit 2026-12)
@@ -46,6 +51,15 @@ DEFAULTS: dict[str, Any] = {
     "workflow.ready_delay_minutes": 0,  # PRD 4.1 drying/finishing delay
     "workflow.require_paid_bill_for_delivery": True,  # blueprint D20
     "workflow.allow_bay_skip": True,  # Q14: some vehicles get Bay 1 only
+    # Sequential bays; each holds this many vehicles at once (several vehicles at different stages).
+    "workflow.bay_capacity": {"BAY_1": 1, "BAY_2": 1},
+    # Category & billing safeguards (critical-fixes 2026-12): the detector cannot tell autos, vans and
+    # pickups from lorries/buses, so an AI category is only a SUGGESTION until staff (or a registered
+    # vehicle record) confirm it, and a bill needs a confirmed category.
+    "billing.require_confirmed_vehicle_type": True,
+    # AI categories that count as confirmed without staff. Empty by default: no category has been
+    # validated on site footage (see docs/AI_RESEARCH_DEPENDENCIES.md).
+    "vehicle_category.ai_auto_confirm_types": [],
     "workflow.overstay_minutes": {"ARRIVED": 60, "WASH_STARTED": 45, "WASH_COMPLETED": 30, "READY_FOR_PICKUP": 120},
     # Notifications
     "notifications.checkin_enabled": False,  # PRD 4.3 configurable; blueprint default off
@@ -128,6 +142,14 @@ def _validate(key: str, value: Any) -> Any:
     elif isinstance(default, dict):
         if not isinstance(value, dict):
             raise ValidationFailed(f"{key} must be an object")
+        if key == "workflow.bay_capacity":
+            if set(value) != {"BAY_1", "BAY_2"} or not all(isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 10 for v in value.values()):
+                raise ValidationFailed("Bay capacity needs BAY_1 and BAY_2, each a whole number from 1 to 10")
+    if key == "vehicle_category.ai_auto_confirm_types":
+        from app.domain.enums import VehicleType  # noqa: PLC0415
+
+        if not all(isinstance(v, str) and v in VehicleType.__members__ for v in value):
+            raise ValidationFailed("Unknown vehicle type in the auto-confirm list")
     return value
 
 

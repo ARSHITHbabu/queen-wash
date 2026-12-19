@@ -15,6 +15,7 @@ import numpy as np
 from app.domain import plates
 from app.vision.geometry import in_roi
 from app.vision.ocr import classify_plate_colour, sharpness
+from app.vision.ocr_selection import select as select_reading
 from app.vision.registry import LoadedModels
 from app.vision.types import Box, OcrResult, PlateDetection, VehicleDetection
 
@@ -26,6 +27,7 @@ class AnalyzerParams:
     min_vehicle_area_ratio: float = 0.0
     min_plate_width_px: int = 18
     crop_search_min_side: int = 160  # search vehicle crops when no plate found on the full frame
+    near_margin: float = 0.08  # second-pass association: vehicle box expanded by this fraction per side
     roi: list[list[float]] | None = None
 
 
@@ -42,6 +44,12 @@ class Observation:
     sharpness: float | None = None
     enhanced: bool = False
     track_id: int | None = None
+    selection: dict | None = None  # candidates + reason for the chosen reading (review/diagnostics)
+    # How the plate was tied to the vehicle: "contained" (>= 70 % inside), "near" (centre inside the
+    # slightly expanded box of the ONLY plate-less vehicle), "track" (video: matched to a live vehicle
+    # track while the detector missed the vehicle), "ambiguous" (several vehicles plausible -> left
+    # plate-only on purpose), or None.
+    association: str | None = None
 
     @property
     def anchor_box(self) -> Box:
@@ -68,6 +76,11 @@ def _expand(box: Box, w: int, h: int, fx: float, fy: float) -> Box:
 def _crop(frame: np.ndarray, box: Box) -> np.ndarray:
     x1, y1, x2, y2 = (int(round(v)) for v in (box.x1, box.y1, box.x2, box.y2))
     return frame[y1:y2, x1:x2].copy()
+
+
+def _tag(r: OcrResult, variant: str) -> OcrResult:
+    r.variant = variant
+    return r
 
 
 def _enhance_low_light(crop: np.ndarray) -> np.ndarray | None:
@@ -120,15 +133,20 @@ class FrameAnalyzer:
             plates_found.append(PlateDetection(Box(0, 0, w, h), None, method="full_frame"))
         t2 = time.perf_counter()
         assigned = self._associate(vehicles, plates_found)
+        how = {pi: "contained" for pi in assigned}
+        near, ambiguous = self._associate_near(vehicles, plates_found, assigned, self.p.near_margin, w, h)
+        for pi, vi in near.items():
+            assigned[pi], how[pi] = vi, "near"
         obs: list[Observation] = []
         used_plates = set(assigned)
         plate_for_vehicle = {vi: pi for pi, vi in assigned.items()}
         for vi, v in enumerate(vehicles):
-            p = plates_found[plate_for_vehicle[vi]] if vi in plate_for_vehicle else None
-            obs.append(Observation(vehicle=v, plate=p, in_roi=in_roi(v.box.bottom_center, w, h, self.p.roi)))
+            pi = plate_for_vehicle.get(vi)
+            p = plates_found[pi] if pi is not None else None
+            obs.append(Observation(vehicle=v, plate=p, in_roi=in_roi(v.box.bottom_center, w, h, self.p.roi), association=how.get(pi) if pi is not None else None))
         for pi, p in enumerate(plates_found):
             if pi not in used_plates:
-                obs.append(Observation(vehicle=None, plate=p, in_roi=in_roi(p.box.center, w, h, self.p.roi)))
+                obs.append(Observation(vehicle=None, plate=p, in_roi=in_roi(p.box.center, w, h, self.p.roi), association="ambiguous" if pi in ambiguous else None))
         return FrameResult(obs, w, h, {"vehicle_detection": (t1 - t0) * 1000, "plate_detection": (t2 - t1) * 1000})
 
     @staticmethod
@@ -145,6 +163,30 @@ class FrameAnalyzer:
                 best_for_vehicle[vi] = (pc, pi)
         return {pi: vi for vi, (_, pi) in best_for_vehicle.items()}
 
+    @staticmethod
+    def _associate_near(vehicles, plate_dets, assigned: dict[int, int], margin: float, w: int, h: int) -> tuple[dict[int, int], set[int]]:
+        """Second pass for plates the containment rule left over (plate on the edge of a box cut by
+        the frame, slightly loose boxes): attach a plate when its centre lies inside the expanded box
+        of exactly ONE vehicle that has no plate yet. Several candidates -> ambiguous, not attached."""
+        taken = set(assigned.values())
+        out: dict[int, int] = {}
+        ambiguous: set[int] = set()
+        for pi, p in enumerate(plate_dets):
+            if pi in assigned or p.method == "full_frame":
+                continue
+            cx, cy = p.box.center
+            cands = []
+            for vi, v in enumerate(vehicles):
+                b = _expand(v.box, w, h, margin, margin)
+                if b.x1 <= cx <= b.x2 and b.y1 <= cy <= b.y2:
+                    cands.append(vi)
+            free = [vi for vi in cands if vi not in taken and vi not in out.values()]
+            if len(cands) == 1 and len(free) == 1:
+                out[pi] = free[0]
+            elif len(cands) > 1:
+                ambiguous.add(pi)
+        return out, ambiguous
+
     # ---------------------------------------------------------------- OCR
     def recognize(self, frame: np.ndarray, ob: Observation) -> None:
         if ob.plate is None or ob.plate.box.w < self.p.min_plate_width_px:
@@ -157,18 +199,18 @@ class FrameAnalyzer:
         ob.plate_colour = classify_plate_colour(crop)
         ob.sharpness = sharpness(crop)
         out = self.m.ocr.recognize_all(crop)
-        readings = list(out.readings)
-        best = out.best
+        readings = [_tag(r, "original") for r in out.readings]
         enhanced = _enhance_low_light(crop)
         if enhanced is not None:
-            out2 = self.m.ocr.recognize_all(enhanced)
-            readings += out2.readings
-            if out2.best is not None:
-                cand = [r for r in (best, out2.best) if r is not None]
-                best = max(cand, key=lambda r: (plates.analyse(r.text).is_confident_format, plates.analyse(r.text).is_valid, r.confidence))
-                ob.enhanced = best is out2.best
+            readings += [_tag(r, "enhanced") for r in self.m.ocr.recognize_all(enhanced).readings]
+        # One decision over every reading of this crop: agreement and completeness first, raw
+        # confidence last (audit: a lone truncated enhanced-pass read beat 3 agreeing reads).
+        sel = select_reading(readings)
+        best = sel.best
+        ob.enhanced = best is not None and best.variant == "enhanced"
         ob.readings = readings
         ob.ocr = best
+        ob.selection = sel.to_dict()
         ob.analysis = plates.analyse(best.text) if best else None
 
     def analyze(self, frame: np.ndarray, *, ocr: bool = True) -> FrameResult:

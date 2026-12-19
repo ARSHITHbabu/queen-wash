@@ -3,9 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil, Receipt, Send, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { api } from "../api/client";
+import { ApiError, api } from "../api/client";
 import type { Bill, BillLine, Notification, Page, RecognitionEvent, VisitDetail as VD, VisitStatus } from "../api/types";
-import { CharConfidences, Confidence, ConsentNotice, EventStatusBadge, Flags, LocationBadge, Media, Plate, PlateInput, StatusBadge, VehicleTypeSelect } from "../components/domain";
+import { CategoryBadge, CharConfidences, Confidence, ConsentNotice, EventStatusBadge, Flags, LocationBadge, Media, Plate, PlateInput, StatusBadge, VehicleTypeSelect } from "../components/domain";
 import { Badge, Button, Card, Checkbox, Empty, ErrorBox, Field, Input, Modal, Notice, Select, Spinner, Table, Textarea } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { LOCATION_LABEL, STATUS_LABEL, dateTime, label, rupees, toPaise } from "../lib/format";
@@ -63,9 +63,11 @@ export default function VisitDetail() {
             </span>
             <StatusBadge status={v.status} />
             {!closed && <LocationBadge location={v.location} />}
+            <CategoryBadge visit={v} />
+            {!closed && v.location === "BAY_1" && v.bay1_completed_at && <Badge tone="cyan">Bay 1 done · waiting to transfer</Badge>}
           </div>
           <div className="muted mt-1 text-sm">
-            {v.visit_no} · {label(v.vehicle_type)} · arrived {dateTime(v.arrived_at)} · via {label(v.created_via)}
+            {v.visit_no} · arrived {dateTime(v.arrived_at)} · via {label(v.created_via)}
             {v.entry_source_code ? ` (${v.entry_source_code})` : ""}
           </div>
           <div className="mt-2">
@@ -88,6 +90,7 @@ export default function VisitDetail() {
           <Button size="lg" onClick={() => setModal("details")}>
             Edit details
           </Button>
+          {v.status === "WASH_STARTED" && v.location === "BAY_1" && !v.bay1_completed_at && <BayDoneButton visitId={v.id} />}
         </div>
       </div>
 
@@ -96,6 +99,8 @@ export default function VisitDetail() {
           This visit needs review (uncertain or missing plate). WhatsApp messages are held until it is resolved. <Link to="/review" className="underline">Open review queue</Link>
         </Notice>
       )}
+
+      {!closed && <CategoryCard visit={v} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Camera evidence" className="lg:col-span-2">
@@ -203,6 +208,9 @@ function useInvalidateVisit(id: number) {
     qc.invalidateQueries({ queryKey: ["visit", id] });
     qc.invalidateQueries({ queryKey: ["board"] });
     qc.invalidateQueries({ queryKey: ["visits"] });
+    qc.invalidateQueries({ queryKey: ["bays"] });
+    // Registration, plate or category changes can confirm the category and change the price.
+    qc.invalidateQueries({ queryKey: ["bills", "draft", id] });
   };
 }
 
@@ -226,8 +234,10 @@ function StatusModal({ open, onClose, visit }: { open: boolean; onClose: () => v
     },
     onError: refresh,
   });
+  const [forceReason, setForceReason] = useState("");
   const move = useMutation({
-    mutationFn: () => api.post(`/visits/${visit.id}/location`, { location }),
+    mutationFn: (force: boolean) =>
+      api.post(`/visits/${visit.id}/location`, { location, force, reason: force ? forceReason : null, expected_version: visit.version }),
     onSuccess: () => {
       refresh();
       onClose();
@@ -287,12 +297,24 @@ function StatusModal({ open, onClose, visit }: { open: boolean; onClose: () => v
                   </option>
                 ))}
               </Select>
-              <Button onClick={() => move.mutate()} loading={move.isPending} disabled={location === visit.location}>
+              <Button onClick={() => move.mutate(false)} loading={move.isPending} disabled={location === visit.location}>
                 Move
               </Button>
             </div>
           </Field>
           <ErrorBox error={move.error} className="mt-2" />
+          {move.error instanceof ApiError && move.error.code === "bay_occupied" && (
+            <div className="mt-3 flex flex-col gap-2 rounded-lg border border-amber-300 p-3 text-sm">
+              <p>
+                The bay is full. If both vehicles really are there, record it anyway: the other vehicle is <b>not</b> moved out, both are flagged as a bay conflict and a review item is
+                created.
+              </p>
+              <Input value={forceReason} onChange={(e) => setForceReason(e.target.value)} placeholder="Reason (required), e.g. long bay holds two bikes" minLength={3} />
+              <Button variant="danger" disabled={forceReason.trim().length < 3} loading={move.isPending} onClick={() => move.mutate(true)}>
+                Record move anyway
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </Modal>
@@ -431,6 +453,11 @@ function RegisterModal({ open, onClose, visit }: { open: boolean; onClose: () =>
 interface Draft {
   lines: BillLine[];
   existing: Bill | null;
+  price_pending: boolean;
+  pending_reason: string | null;
+  vehicle_type: string | null;
+  vehicle_type_status: string;
+  prices: Record<string, number>;
 }
 
 function BillSection({ visitId, status }: { visitId: number; status: string }) {
@@ -438,16 +465,36 @@ function BillSection({ visitId, status }: { visitId: number; status: string }) {
   const draft = useQuery({ queryKey: ["bills", "draft", visitId], queryFn: () => api.get<Draft>(`/visits/${visitId}/bill-draft`) });
   const [lines, setLines] = useState<BillLine[] | null>(null);
   const [notes, setNotes] = useState("");
+  const [confirmType, setConfirmType] = useState("");
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["bills"] });
     qc.invalidateQueries({ queryKey: ["visit", visitId] });
     qc.invalidateQueries({ queryKey: ["board"] });
   };
-  const create = useMutation({ mutationFn: () => api.post<Bill>("/bills", { visit_id: visitId, lines, notes: notes || null }), onSuccess: refresh });
+  const create = useMutation({
+    mutationFn: () => api.post<Bill>("/bills", { visit_id: visitId, lines, notes: notes || null, confirm_vehicle_type: draft.data?.price_pending ? confirmType || null : null }),
+    onSuccess: refresh,
+  });
+  const pickType = (t: string) => {
+    // The price comes from the price list for the confirmed category - never from the AI suggestion or "OTHER".
+    setConfirmType(t);
+    const price = draft.data?.prices[t];
+    if (!t || price === undefined) return;
+    setLines((lines ?? []).filter((l) => l.kind !== "BASE").length === (lines ?? []).length
+      ? [{ kind: "BASE", description: `${t.charAt(0) + t.slice(1).toLowerCase()} wash`, quantity: 1, unit_paise: price, from_price_list: true }, ...(lines ?? [])]
+      : (lines ?? []).map((l) => (l.kind === "BASE" ? { ...l, description: `${t.charAt(0) + t.slice(1).toLowerCase()} wash`, unit_paise: price, from_price_list: true } : l)));
+  };
+  const pending = !!draft.data?.price_pending;
   const pay = useMutation({ mutationFn: (mode: string) => api.post(`/bills/${draft.data!.existing!.id}/pay`, { payment_mode: mode }), onSuccess: refresh });
+  const draftKey = draft.data ? `${draft.data.vehicle_type}:${draft.data.vehicle_type_status}` : "";
+  const [linesKey, setLinesKey] = useState("");
   useEffect(() => {
-    if (draft.data && !lines) setLines(draft.data.lines);
-  }, [draft.data, lines]);
+    // Re-seed the draft when the category changes (confirmed elsewhere on the page) so the price follows it.
+    if (draft.data && (!lines || draftKey !== linesKey)) {
+      setLines(draft.data.lines);
+      setLinesKey(draftKey);
+    }
+  }, [draft.data, lines, draftKey, linesKey]);
 
   if (draft.isLoading) return <Spinner />;
   const b = draft.data?.existing;
@@ -477,6 +524,18 @@ function BillSection({ visitId, status }: { visitId: number; status: string }) {
           <Empty>Cancelled visits are not billed.</Empty>
         ) : (
           <div className="flex flex-col gap-3">
+            {pending && (
+              <Notice>
+                <div className="flex flex-col gap-2">
+                  <span>
+                    <b>Price pending.</b> {draft.data?.pending_reason}
+                  </span>
+                  <Field label="Confirm vehicle category to price this bill">
+                    <VehicleTypeSelect value={confirmType} onChange={pickType} allowEmpty />
+                  </Field>
+                </div>
+              </Notice>
+            )}
             {(lines ?? []).map((l, i) => (
               <div key={i} className="grid grid-cols-[1fr_5rem_7rem_auto] items-end gap-2">
                 <Field label={i === 0 ? "Description" : " "}>
@@ -517,8 +576,8 @@ function BillSection({ visitId, status }: { visitId: number; status: string }) {
             )}
             <div className="flex items-center justify-between">
               <span className="text-lg font-semibold">Subtotal {rupees((lines ?? []).reduce((s, l) => s + l.quantity * l.unit_paise, 0))}</span>
-              <Button variant="primary" size="lg" loading={create.isPending} onClick={() => create.mutate()}>
-                Create bill
+              <Button variant="primary" size="lg" loading={create.isPending} disabled={pending && !confirmType} onClick={() => create.mutate()}>
+                {pending ? "Confirm category & create bill" : "Create bill"}
               </Button>
             </div>
             <ErrorBox error={create.error} />
@@ -560,6 +619,66 @@ function MessagesSection({ visitId }: { visitId: number }) {
         ))}
       </Table>
       <ErrorBox error={resend.error} className="m-3" />
+    </Card>
+  );
+}
+
+function BayDoneButton({ visitId }: { visitId: number }) {
+  const refresh = useInvalidateVisit(visitId);
+  const m = useMutation({ mutationFn: () => api.post(`/visits/${visitId}/bay-done`, { bay: "BAY_1" }), onSuccess: refresh });
+  return (
+    <span className="flex flex-col">
+      <Button size="lg" onClick={() => m.mutate()} loading={m.isPending} title="Bay 1 work finished; the vehicle stays in Bay 1 until Bay 2 is free">
+        Bay 1 done
+      </Button>
+      <ErrorBox error={m.error} />
+    </span>
+  );
+}
+
+/** Raw AI class, suggestion and confirmed category are shown separately; confirming updates the vehicle record and unpaid bill. */
+function CategoryCard({ visit }: { visit: VD }) {
+  const refresh = useInvalidateVisit(visit.id);
+  const qc = useQueryClient();
+  const [type, setType] = useState(visit.vehicle_type ?? "");
+  const [reason, setReason] = useState("");
+  const confirmed = visit.vehicle_type_status === "CONFIRMED";
+  const m = useMutation({
+    mutationFn: () => api.post(`/visits/${visit.id}/category`, { vehicle_type: type, reason: reason || null }),
+    onSuccess: () => {
+      refresh();
+      qc.invalidateQueries({ queryKey: ["bills"] });
+    },
+  });
+  return (
+    <Card title="Vehicle category">
+      <div className="flex flex-wrap items-end gap-4 text-sm">
+        <div className="flex flex-col gap-1">
+          <CategoryBadge visit={visit} />
+          <span className="muted text-xs">
+            {confirmed
+              ? `Confirmed from ${visit.vehicle_type_source === "VEHICLE_RECORD" ? "the registered vehicle" : "staff"}${visit.vehicle_type_confirmed_at ? ` · ${dateTime(visit.vehicle_type_confirmed_at)}` : ""}`
+              : "Not confirmed: billing waits for confirmation; the wash can continue."}
+          </span>
+          {visit.ai_vehicle_class && (
+            <span className="muted text-xs">
+              Camera saw “{visit.ai_vehicle_class}”{visit.ai_vehicle_confidence != null ? ` (${Math.round(visit.ai_vehicle_confidence * 100)}%)` : ""} → suggested {label(visit.ai_vehicle_type)}. The detector cannot tell autos, vans or pickups from lorries.
+            </span>
+          )}
+        </div>
+        <Field label={confirmed ? "Change category" : "Confirm category"}>
+          <VehicleTypeSelect value={type} onChange={setType} allowEmpty />
+        </Field>
+        {confirmed && (
+          <Field label="Reason">
+            <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why is it changing?" />
+          </Field>
+        )}
+        <Button variant={confirmed ? "secondary" : "primary"} disabled={!type || (confirmed && type === visit.vehicle_type)} loading={m.isPending} onClick={() => m.mutate()}>
+          {confirmed ? "Update" : "Confirm"}
+        </Button>
+      </div>
+      <ErrorBox error={m.error} className="mt-2" />
     </Card>
   );
 }

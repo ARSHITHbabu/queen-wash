@@ -43,6 +43,7 @@ class RecognitionEvent(IdMixin, BranchMixin, Base):
     plate_issues: Mapped[list[str] | None] = mapped_column(JSON)
     plate_candidates: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
     vehicle_type: Mapped[str | None] = mapped_column(String(16))
+    vehicle_class: Mapped[str | None] = mapped_column(String(24))  # raw detector label (diagnostics)
     detection_confidence: Mapped[float | None] = mapped_column(Float)
     plate_detection_confidence: Mapped[float | None] = mapped_column(Float)
     ocr_confidence: Mapped[float | None] = mapped_column(Float)

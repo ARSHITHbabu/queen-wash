@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { API, api, qs } from "../api/client";
 import { VEHICLE_TYPES, type Page, type Visit } from "../api/types";
-import { Flags, Plate, StatusBadge } from "../components/domain";
+import { CategoryBadge, Flags, Plate, StatusBadge } from "../components/domain";
 import { Button, Card, Checkbox, ErrorBox, Field, Input, Modal, PageHeader, Pager, Select, Spinner, Table, Textarea } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { FLAG_LABEL, STATUS_LABEL, dateTime, label, rupees } from "../lib/format";
@@ -40,7 +40,9 @@ export function VisitTable({ visits, showCustomer = true }: { visits: Visit[]; s
           <td className="whitespace-nowrap">
             <Plate visit={v} />
           </td>
-          <td>{label(v.vehicle_type)}</td>
+          <td>
+            <CategoryBadge visit={v} />
+          </td>
           {showCustomer && (
             <td>
               {v.customer ? (

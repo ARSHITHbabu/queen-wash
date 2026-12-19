@@ -1,7 +1,7 @@
 # Known limitations
 
 **Audience:** the owner and whoever takes this to production.
-**Updated:** 2026-12-16 (technical audit).
+**Updated:** 2026-12-19 (critical-issue fixes, branch `critical-fixes`; see CRITICAL_ISSUE_RESOLUTION_REPORT.md).
 **"Not tested"** means no automated or manual test exercised it.
 
 Every limitation is classified:
@@ -22,9 +22,9 @@ Items fixed during the audit are listed in CHANGELOG.md, not here.
 | **BLOCKER** (unless the replacement is adopted) | **Plate-detector licence.** `yolo-v9-t-640` weights have no stated licence (GPL-derived training, undisclosed data). | See COMMERCIAL_LICENSING_AUDIT.md for the measured replacement decision and its status. | Ship only an Apache-licensed detector, or obtain written terms. |
 | **GO-LIVE** | **Accuracy on Kerala plates at the wash is unmeasured.** The only usable public Indian dataset is Andhra Pradesh two-wheelers photographed with phones. | Measured on that dataset (test split): exact read in about 43 % of images; about 36 % auto-accepted; **2.1 % of images had a wrong auto-accept** (95 % upper bound 3.5 %) after the audit's gate. That is about 1 in 18 auto-accepted plates (ACCURACY_IMPROVEMENTS.md). | Collect about 500 or more consented, labelled site reads. Re-measure. Calibrate the auto-accept policy to the owner's wrong-accept target. Until then, set *Uncorroborated read threshold* = 1.00 (strict mode) if wrong auto-identification must be near zero. Strict mode accepts only reads where two engines agree. Measured with the yolo-v9 detector: 0 wrong accepts on either split, but only about 5 % of images auto-accepted (41 of 847). |
 | SHOULD | **OCR is not trained on Indian plates.** India is absent from fast-plate-ocr's training data; it often truncates or misreads. RapidOCR carries most correct reads alone. | Single-engine accepts produced all 10 remaining wrong accepts on the test split. | Fine-tune fast-plate-ocr (MIT, training pipeline published) on site crops. Evaluate Awiros/anpr-ocr (Apache-2.0, Indian). |
-| SHOULD | Two-line plates (bikes, autos, lorries) depend on RapidOCR line detection; fast-plate-ocr has no multi-row support. | About half of the Bapatla bikes are two-line. Their errors are included in the measured figures. | Fine-tuning; a row-split step. |
+| SHOULD | Two-line plates (bikes, autos, lorries) depend on RapidOCR line detection; fast-plate-ocr has no multi-row support. | About half of the Bapatla bikes are two-line. Their errors are included in the measured figures. Agreement-based selection (2026-12-19) now prefers complete reads over truncated ones, but no two-line reader was added. | Two-line-aware OCR (AI_RESEARCH_DEPENDENCIES.md R4). |
 | SHOULD | Confidence values are model scores, not calibrated probabilities. fast-plate-ocr's score is the mean over characters. | The policy compensates (format gate + corroboration), but the numbers must not be read as "% chance correct". | Calibrate on site data (isotonic or temperature scaling). |
-| SHOULD | Vehicle type comes from COCO classes. Autos are often "car" or "truck"; vans are "truck". | Wrong default price suggestion. | Staff correct it with one tap; train a classifier on site data later. |
+| SHOULD | Vehicle type comes from COCO classes. Autos are typed LORRY (0/3 correct); vans, pickups and LCVs are typed LORRY or BUS (0/14 correct). | **No longer affects prices.** Since 2026-12-19 the AI type is only a *suggestion*: bills cannot be created until staff confirm the category, analytics count it as UNCONFIRMED, and customer messages say "vehicle". The cost is one extra tap per unregistered vehicle. | A classifier with AUTO / VAN / LCV classes (AI_RESEARCH_DEPENDENCIES.md R1/R2). |
 | SHOULD | Distant plates in wide shots are not read. | Kochi traffic video: 0 plates. | Camera placement (DEPLOYMENT.md): close, frontal, plate at least about 25 px tall. |
 | SHOULD | Real-camera tracking accuracy is unmeasured. Synthetic tests only. | 2 fps sampling causes ID switches in stop-and-go queues (TRACKING_EVALUATION.md). | Sample queue cameras at ≥ 5 fps where the CPU allows. Measure on site footage. |
 | ACCEPTED | A NumPy "Mean of empty slice" RuntimeWarning appears during some OCR runs (inside RapidOCR). | Cosmetic. Results are unaffected. | – |
@@ -76,7 +76,7 @@ See [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). In summary, al
 * offline buffering (CAM-08);
 * camera-down alerts pushed to phones (CAM-07);
 * personal PINs on shared bay tablets (D19);
-* bay occupancy detection (CAM-06);
+* bay occupancy *sensing* (CAM-06). Logical occupancy from camera and staff events, with capacity, conflicts and "waiting to transfer", exists since 2026-12-19 (WASH_BAY_WORKFLOW_AND_CONCURRENCY.md). Sensing a vehicle without a readable plate does not.
 * ONVIF discovery;
 * OTP login;
 * the owner's daily WhatsApp summary (NOT-08);
@@ -87,3 +87,13 @@ See [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). In summary, al
 * a bills list on the customer page;
 * live-frame region editing;
 * template preview with real data.
+
+## After the critical-issue fixes (2026-12-19)
+
+| Class | Limitation | Evidence / impact | What to do |
+|---|---|---|---|
+| SHOULD | Large vehicles can still split into a vehicle track and plate-only fragments when the plate lies outside the vehicle box (KURTC bus). | No extra visits any more (enrichment and debounce), but the fragments still appear in diagnostics. | Tune association on site footage (AI_RESEARCH_DEPENDENCIES.md R6). |
+| SHOULD | Series-less plates (e.g. KL 15 9914) always go to review unless `recognition.accept_series_less_registered` is switched on, and even then only for exactly registered plates with no lookalike. | One review tap per such vehicle. | Switch on after checking how common these plates are at the site. |
+| SHOULD | Bay occupancy is **logical**: derived from events, not sensed. A missed camera event leaves the board wrong until staff correct it. | Conflicts and missing steps are flagged and sent to review; nothing is evicted automatically. | Validate camera coverage on site; consider presence sensing (CAM-06). |
+| SHOULD | Stream disconnect handling (flushing open tracks, backoff) has no automated test against a real camera. | Code reviewed only. | Test with a real RTSP camera during the pilot. |
+| ACCEPTED (trigger: PostgreSQL) | Bay capacity checks rely on SQLite's single writer. `SELECT … FOR UPDATE` is in the query but only takes effect on PostgreSQL. | Verified with a 4-thread test on SQLite. | Re-run `test_bays.py` against PostgreSQL before switching. |

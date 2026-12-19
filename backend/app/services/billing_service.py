@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import financial_year, local_date, utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
 from app.core.events import emit
-from app.domain.enums import BillLineKind, BillStatus, PaymentMode, Role, VehicleType, VisitStatus
+from app.domain.enums import BillLineKind, BillStatus, PaymentMode, Role, VehicleType, VehicleTypeStatus, VisitStatus
 from app.models import Bill, BillLine, BillSequence, Branch, Customer, PriceListEntry, Visit
 from app.services import audit_service
 from app.services.context import Actor
@@ -123,6 +123,33 @@ class BillingService:
         b.tax_paise = round(subtotal * b.tax_rate_bp / 10000) if b.gst_enabled else 0
         b.total_paise = b.subtotal_paise + b.tax_paise
 
+    def category_pending(self, visit: Visit) -> bool:
+        """True when the category may not price a bill yet (AI suggestion / unknown, not confirmed)."""
+        if not self.settings.get("billing.require_confirmed_vehicle_type"):
+            return visit.vehicle_type is None
+        return visit.vehicle_type_status != VehicleTypeStatus.CONFIRMED or visit.vehicle_type is None
+
+    def draft(self, visit: Visit) -> dict[str, Any]:
+        """Suggested bill. While the category is unconfirmed the price is PENDING: the lines show the
+        suggestion's price for information only and a bill cannot be created until staff confirm."""
+        pending = self.category_pending(visit)
+        return {
+            "lines": self.draft_lines(visit) if visit.vehicle_type else [],
+            "price_pending": pending,
+            "vehicle_type": visit.vehicle_type,
+            "vehicle_type_status": visit.vehicle_type_status,
+            "vehicle_type_source": visit.vehicle_type_source,
+            "ai_vehicle_class": visit.ai_vehicle_class,
+            "pending_reason": (
+                None
+                if not pending
+                else "Vehicle category not known - choose it before billing"
+                if visit.vehicle_type is None
+                else f"Category {visit.vehicle_type} is an AI suggestion (detector class '{visit.ai_vehicle_class or '?'}'); the detector cannot tell autos, vans or pickups from lorries - confirm it before billing"
+            ),
+            "prices": {k: e.amount_paise for k, e in self.current_prices().items()},
+        }
+
     def draft_lines(self, visit: Visit) -> list[dict[str, Any]]:
         vt = visit.vehicle_type or "OTHER"
         price = self.current_prices().get(vt)
@@ -136,7 +163,7 @@ class BillingService:
             }
         ]
 
-    def create(self, visit_id: int, lines: list[dict[str, Any]] | None = None, notes: str | None = None) -> Bill:
+    def create(self, visit_id: int, lines: list[dict[str, Any]] | None = None, notes: str | None = None, *, confirm_vehicle_type: str | None = None) -> Bill:
         visit = self.db.get(Visit, visit_id)
         if not visit or visit.branch_id != self.branch_id:
             raise NotFound("Visit not found")
@@ -146,6 +173,17 @@ class BillingService:
             raise Conflict("Bills can be created once the wash is completed")
         if self.active_bill_for_visit(visit.id):
             raise Conflict("This visit already has a bill", code="bill_exists")
+        if confirm_vehicle_type:
+            # Staff confirm the category in the same step as billing (one action, audited).
+            from app.services.vehicle_category_service import VehicleCategoryService  # noqa: PLC0415
+
+            VehicleCategoryService(self.db, self.actor).confirm(visit, confirm_vehicle_type, reason="confirmed while billing")
+        if self.category_pending(visit):
+            raise Conflict(
+                self.draft(visit)["pending_reason"] or "Confirm the vehicle category before billing",
+                code="vehicle_type_unconfirmed",
+                details={"vehicle_type": visit.vehicle_type, "vehicle_type_status": visit.vehicle_type_status},
+            )
         line_data = lines or self.draft_lines(visit)
         self._require_note_for_price_change(visit, line_data)
         bill_no, fy, seq = self._allocate_number()

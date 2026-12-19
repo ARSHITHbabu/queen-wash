@@ -15,6 +15,7 @@ from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
@@ -91,6 +92,7 @@ class RecognitionService:
             plate_issues=analysis.issues if analysis else None,
             plate_candidates=[c.__dict__ | {"format": c.format.value} for c in analysis.candidates] if analysis else None,
             vehicle_type=data.vehicle_type,
+            vehicle_class=data.vehicle_class,
             detection_confidence=data.detection_confidence,
             plate_detection_confidence=data.plate_detection_confidence,
             ocr_confidence=data.ocr_confidence,
@@ -117,7 +119,15 @@ class RecognitionService:
             if source.status in (SourceStatus.OFFLINE, SourceStatus.IDLE):
                 source.status = SourceStatus.ONLINE
         try:
-            self._process(ev, source, role, analysis)
+            try:
+                with self.db.begin_nested():
+                    self._process(ev, source, role, analysis)
+            except IntegrityError:
+                # A concurrent event for the same plate created the open visit first (the database
+                # allows one open visit per plate). Re-run: this event now matches that visit.
+                log.info("recognition event %s raced another event; re-processing", ev.event_uid)
+                with self.db.begin_nested():
+                    self._process(ev, source, role, analysis)
         except ValidationFailed:
             raise
         except Exception as e:  # keep the event; surface the failure
@@ -181,7 +191,7 @@ class RecognitionService:
             support=ev.support,
             manual=manual,
             policy=self.settings.acceptance_policy(threshold),
-            auto_issue=a.auto_accept_issue if a else None,
+            auto_issue=self._auto_issue(a),
         )
         confident = decision.accepted
         self._reject_reason = decision.reason
@@ -194,16 +204,40 @@ class RecognitionService:
                 ev.processing_status, ev.duplicate_of_id = P.DUPLICATE, dup.id
                 ev.visit_id = dup.visit_id
                 ev.outcome = f"duplicate of event #{dup.id} (within debounce window)"
-                if dup.visit_id and ev.snapshot_media_id:
-                    v = self.db.get(Visit, dup.visit_id)
-                    if v:
-                        v.latest_snapshot_media_id = ev.snapshot_media_id
+                v = self.db.get(Visit, dup.visit_id) if dup.visit_id else None
+                if v is not None:
+                    # The later event can carry what the first lacked (e.g. the BUS category of the full
+                    # vehicle track after a plate-only fragment created the visit): enrich, never overwrite.
+                    added = self.visits.enrich_from_event(v, ev)
+                    if added:
+                        ev.outcome += "; visit enriched: " + ", ".join(added)
                 return
 
         if role == SourceRole.ENTRY:
             self._handle_entry(ev, source, a, confident, conf, threshold)
         else:
             self._handle_bay(ev, source, role, a, confident, conf, threshold)
+
+    def _auto_issue(self, a: plates.PlateAnalysis | None) -> str | None:
+        """The plate-text objection to automatic acceptance (truncation signs). A series-less read may be
+        waived ONLY when the owner enabled it AND it exactly matches a registered vehicle AND no registered
+        plate could be its series-bearing original (same state, RTO and number with series letters)."""
+        if a is None:
+            return None
+        issue = a.auto_accept_issue
+        if issue == plates.SERIES_LESS_ISSUE and a.canonical and self.settings.get("recognition.accept_series_less_registered"):
+            registered = self.db.scalar(select(Vehicle.id).where(Vehicle.branch_id == self.branch_id, Vehicle.plate_canonical == a.canonical))
+            if registered:
+                m = plates._STANDARD.match(a.canonical)
+                state, rto, _series, number = m.groups() if m else ("", "", "", "")
+                lookalikes = [
+                    p
+                    for p in self.db.scalars(select(Vehicle.plate_canonical).where(Vehicle.branch_id == self.branch_id, Vehicle.plate_canonical.like(f"{state}{rto}%{number}")))
+                    if p != a.canonical
+                ]
+                if not lookalikes:
+                    return None
+        return issue
 
     def _find_duplicate(self, ev: RecognitionEvent, source: InputSource, role: SourceRole, canonical: str) -> RecognitionEvent | None:
         window = source.dedup_window_seconds if source.dedup_window_seconds is not None else self.settings.dedup_seconds_for_role(role)
@@ -269,7 +303,9 @@ class RecognitionService:
                 stale_h = int(self.settings.get("visits.stale_open_visit_hours"))
                 if open_visit.status == VisitStatus.ARRIVED and ev.captured_at - (open_visit.arrived_at or ev.captured_at) < timedelta(hours=stale_h):
                     ev.processing_status, ev.outcome = P.DUPLICATE, f"already checked in as {open_visit.visit_no}"
-                    open_visit.latest_snapshot_media_id = ev.snapshot_media_id or open_visit.latest_snapshot_media_id
+                    added = self.visits.enrich_from_event(open_visit, ev)
+                    if added:
+                        ev.outcome += "; visit enriched: " + ", ".join(added)
                     return
                 # Seen at the entry again while washing/ready, or an old visit was never closed.
                 open_visit.add_flag(VisitFlag.POSSIBLE_DUPLICATE)
@@ -288,6 +324,8 @@ class RecognitionService:
                 plate_canonical=canonical,
                 plate_display=a.display,
                 vehicle_type=ev.vehicle_type,
+                ai_vehicle_class=ev.vehicle_class,
+                ai_vehicle_confidence=ev.detection_confidence,
                 occurred_at=ev.captured_at,
                 source=EventSource.CAMERA,
                 origin=EventMethod(ev.origin),
@@ -316,6 +354,20 @@ class RecognitionService:
                     ev.outcome += "; close to a registered plate, sent to review"
             return
 
+        if not a.is_valid and not ev.vehicle_type and ev.method != RecognitionMethod.MANUAL:
+            # Text that is not a plate format AND no vehicle was detected with it (a plate-only track
+            # fragment, a sign, a sticker): too weak to create a visit (capability audit: a fragment of a
+            # bus video read "1175" and created a false visit). Kept for review; no visit is created.
+            self.reviews.create(
+                ReviewKind.PLATE_ONLY_READ,
+                f"{source.name}: text '{ev.plate_raw}' read without a detected vehicle; no visit created",
+                event=ev,
+                suggestions=self._suggestions(a, candidate_visits=self.visits.open_visits((VisitStatus.ARRIVED,))),
+                details={"raw": ev.plate_raw, "confidence": conf, "issues": a.issues},
+            )
+            ev.processing_status, ev.outcome = P.NEEDS_REVIEW, "plate-only read in no valid format and no vehicle detected: no visit created"
+            return
+
         # Low confidence / invalid / ambiguous: create the visit so the wash is not blocked, flag for review.
         if a.is_confident_format and self._reject_reason:
             reason = self._reject_reason
@@ -326,6 +378,8 @@ class RecognitionService:
             plate_canonical=tentative,
             plate_display=a.display if tentative else None,
             vehicle_type=ev.vehicle_type,
+            ai_vehicle_class=ev.vehicle_class,
+            ai_vehicle_confidence=ev.detection_confidence,
             occurred_at=ev.captured_at,
             source=EventSource.CAMERA,
             origin=EventMethod(ev.origin),
@@ -407,6 +461,8 @@ class RecognitionService:
             plate_canonical=canonical,
             plate_display=a.display,
             vehicle_type=ev.vehicle_type,
+            ai_vehicle_class=ev.vehicle_class,
+            ai_vehicle_confidence=ev.detection_confidence,
             occurred_at=ev.captured_at,
             source=EventSource.CAMERA,
             origin=EventMethod(ev.origin),
@@ -437,6 +493,8 @@ class RecognitionService:
                 plate_canonical=None,
                 plate_display=None,
                 vehicle_type=ev.vehicle_type,
+                ai_vehicle_class=ev.vehicle_class,
+                ai_vehicle_confidence=ev.detection_confidence,
                 occurred_at=ev.captured_at,
                 source=EventSource.CAMERA,
                 origin=EventMethod(ev.origin),

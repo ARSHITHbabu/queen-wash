@@ -51,7 +51,8 @@ class TrackingProcessor:
             lock.acquire()
         try:
             res = self.analyzer.detect(frame.image)
-            anchors = [(ob.anchor_box, ob.confidence) for ob in res.observations]
+            vboxes = [ob.vehicle.box for ob in res.observations if ob.vehicle is not None]
+            anchors = [self._anchor(ob, vboxes) for ob in res.observations]
             assignment, finished = self.tracker.update(anchors)
             t_ocr = time.perf_counter()
             for i, ob in enumerate(res.observations):
@@ -78,6 +79,33 @@ class TrackingProcessor:
         summaries = [self.tracks.pop(t.id).summary() for t in finished if t.id in self.tracks]
         return res, summaries
 
+    def _anchor(self, ob, vboxes):
+        """Tracking anchor of one observation. A plate seen WITHOUT a vehicle box (the detector missed
+        the vehicle this frame, or the box was cut by the frame edge) is anchored to the live VEHICLE
+        track whose predicted box contains the plate centre - when exactly one does - so its readings
+        join that vehicle instead of starting a plate-only track (capability audit: a bus video split
+        into a bus track and plate-only fragments, and the visit lost its BUS category)."""
+        if ob.vehicle is not None or ob.plate is None:
+            return (ob.anchor_box, ob.confidence)
+        cx, cy = ob.plate.box.center
+        hosts = []
+        for t in self.tracker.tracks:
+            acc = self.tracks.get(t.id)
+            if acc is None or not acc.types:  # only tracks that are vehicles
+                continue
+            pb = t.predicted()
+            if any(pb.iou(vb) >= 0.2 for vb in vboxes):
+                continue  # the vehicle itself was detected this frame: it keeps its own track
+            mx, my = pb.w * 0.08, pb.h * 0.08
+            if pb.x1 - mx <= cx <= pb.x2 + mx and pb.y1 - my <= cy <= pb.y2 + my:
+                hosts.append(t)
+        if len(hosts) == 1:
+            ob.association = "track"
+            return (hosts[0].predicted(), max(ob.confidence, self.tracker.high))
+        if len(hosts) > 1:
+            ob.association = "ambiguous"
+        return (ob.anchor_box, ob.confidence)
+
     def flush(self) -> list[TrackSummary]:
         self.tracker.flush()
         out = [acc.summary() for acc in self.tracks.values()]
@@ -92,6 +120,10 @@ class TrackingProcessor:
             return False, "outside detection region"
         if r.require_line_crossing and not s.crossed_line:
             return False, "did not cross trigger line"
+        if s.vehicle_type is None and not s.plate_canonical:
+            # Text that never formed a valid plate and no vehicle was ever detected with it: a fragment
+            # or a sign/sticker. Reported in the job summary, not emitted as an arrival.
+            return False, "plate-only text without a valid plate or a vehicle"
         if not s.plate_raw:
             if s.vehicle_type is None:
                 return False, "no vehicle and no plate"

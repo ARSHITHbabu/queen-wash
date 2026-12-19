@@ -33,6 +33,18 @@ class StatusIn(BaseModel):
 class LocationIn(BaseModel):
     location: Location
     reason: str | None = Field(default=None, max_length=500)
+    force: bool = Field(default=False, description="Move into an occupied bay anyway (reason required). The occupant is not evicted; both are flagged BAY_CONFLICT and a review item is created.")
+    expected_version: int | None = None
+
+
+class BayDoneIn(BaseModel):
+    bay: Location = Location.BAY_1
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class CategoryIn(BaseModel):
+    vehicle_type: str = Field(min_length=2, max_length=16)
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class PlateIn(BaseModel):
@@ -41,8 +53,9 @@ class PlateIn(BaseModel):
 
 
 class DetailsIn(BaseModel):
-    vehicle_type: str | None = None
+    vehicle_type: str | None = Field(default=None, description="Setting it CONFIRMS the vehicle category (staff decision)")
     notes: str | None = Field(default=None, max_length=2000)
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class MergeIn(BaseModel):
@@ -122,7 +135,7 @@ def set_status(visit_id: int, body: StatusIn, cur: AnyStaff, db: DB):
 
 @router.post("/visits/{visit_id}/location")
 def set_location(visit_id: int, body: LocationIn, cur: AnyStaff, db: DB):
-    v = VisitService(db, cur.actor).staff_set_location(visit_id, body.location, body.reason)
+    v = VisitService(db, cur.actor).staff_set_location(visit_id, body.location, body.reason, force=body.force, expected_version=body.expected_version)
     db.commit()
     return visit_out(db, v, cur.role)
 
@@ -136,9 +149,37 @@ def correct_plate(visit_id: int, body: PlateIn, cur: AnyStaff, db: DB):
 
 @router.patch("/visits/{visit_id}")
 def update_details(visit_id: int, body: DetailsIn, cur: AnyStaff, db: DB):
-    v = VisitService(db, cur.actor).update_details(visit_id, vehicle_type=body.vehicle_type, notes=body.notes)
+    v = VisitService(db, cur.actor).update_details(visit_id, vehicle_type=body.vehicle_type, notes=body.notes, reason=body.reason)
     db.commit()
     return visit_out(db, v, cur.role)
+
+
+@router.post("/visits/{visit_id}/category")
+def confirm_category(visit_id: int, body: CategoryIn, cur: AnyStaff, db: DB):
+    """Confirm or correct the vehicle category. Updates the registered vehicle, its other open visits
+    and an unpaid draft bill; a paid bill is never changed (owner only, with a reason)."""
+    svc = VisitService(db, cur.actor)
+    v = svc.category.confirm(svc.get(visit_id), body.vehicle_type, reason=body.reason)
+    db.commit()
+    return visit_out(db, v, cur.role)
+
+
+@router.post("/visits/{visit_id}/bay-done")
+def bay_done(visit_id: int, body: BayDoneIn, cur: AnyStaff, db: DB):
+    """Bay 1 work finished: the vehicle still occupies Bay 1 and is shown as waiting to transfer."""
+    v = VisitService(db, cur.actor).mark_bay_done(visit_id, body.bay, body.reason)
+    db.commit()
+    return visit_out(db, v, cur.role)
+
+
+@router.get("/bays/occupancy")
+def bay_occupancy(cur: AnyStaff, db: DB):
+    """Logical occupancy of the sequential bays, queue and conflicts (derived from visit state;
+    not camera-verified presence). Visit ids index into ``visits``."""
+    svc = VisitService(db, cur.actor)
+    occ = svc.occupancy()
+    rows = svc.open_visits()
+    return {**occ, "visits": {d["id"]: d for d in visits_out(db, rows, cur.role)}, "logical": True}
 
 
 @router.post("/visits/merge")

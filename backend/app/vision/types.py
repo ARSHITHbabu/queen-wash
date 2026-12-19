@@ -85,6 +85,9 @@ class OcrResult:
     engine: str = ""
     lines: int = 1
     min_char_confidence: float | None = None
+    # Which image the engine read: "original" crop, "enhanced" (low-light CLAHE) or "lines"
+    # (two-line plate read row by row). Variants of ONE crop are correlated, not independent evidence.
+    variant: str = "original"
 
 
 class VehicleDetector(Protocol):

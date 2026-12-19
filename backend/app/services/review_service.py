@@ -199,6 +199,12 @@ class ReviewService:
             v = self.db.get(Visit, item.visit_id)
             if v:
                 v.remove_flag(VisitFlag.POSSIBLE_DUPLICATE)
+        if item.kind == ReviewKind.BAY_CONFLICT:
+            # Staff acknowledged the physical situation; occupancy still shows any over-capacity bay.
+            for vid in (item.visit_id, item.related_visit_id):
+                v = self.db.get(Visit, vid) if vid else None
+                if v:
+                    v.remove_flag(VisitFlag.BAY_CONFLICT)
         self._close(item, ReviewStatus.RESOLVED, note or "approved")
         audit_service.record(self.db, self.actor, "review.approve", "review_item", item.id, reason=note)
         self._refresh_visit_flag(item.visit_id)

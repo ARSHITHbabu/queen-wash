@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import type { Page, ReviewItem, Suggestion } from "../api/types";
-import { CharConfidences, Confidence, Media, Plate, PlateInput, StatusBadge } from "../components/domain";
+import { CharConfidences, Confidence, Media, Plate, PlateInput, StatusBadge, VehicleTypeSelect } from "../components/domain";
 import { Badge, Button, Card, Checkbox, Empty, ErrorBox, Field, Input, Modal, PageHeader, Select, Spinner, Tabs } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { dateTime, label } from "../lib/format";
@@ -23,6 +23,8 @@ const KIND_LABEL: Record<string, string> = {
   POSSIBLE_DUPLICATE_VISIT: "Possible duplicate visit",
   CONFLICTING_READS: "Conflicting reads",
   UNMATCHED_BAY_EVENT: "Unmatched bay detection",
+  BAY_CONFLICT: "Bay conflict",
+  PLATE_ONLY_READ: "Plate text without a vehicle",
 };
 
 export default function Review() {
@@ -72,6 +74,8 @@ function ReviewCard({ item }: { item: ReviewItem }) {
   const [plate, setPlate] = useState(item.event?.plate_display || item.event?.plate_raw || "");
   const [reject, setReject] = useState(false);
   const [assign, setAssign] = useState(false);
+  const [category, setCategory] = useState("");
+  const categoryOpen = !!item.visit && item.visit.vehicle_type_status !== "CONFIRMED";
   const open = item.status === "OPEN";
   const done = () => {
     ["review", "board", "visits", "visit", "live"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
@@ -165,19 +169,32 @@ function ReviewCard({ item }: { item: ReviewItem }) {
                   </div>
                 </div>
               )}
-              {item.kind !== "UNMATCHED_BAY_EVENT" && item.kind !== "POSSIBLE_DUPLICATE_VISIT" && (
+              {item.kind !== "UNMATCHED_BAY_EVENT" && item.kind !== "POSSIBLE_DUPLICATE_VISIT" && item.kind !== "BAY_CONFLICT" && (
                 <form
                   className="flex flex-wrap items-end gap-2"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    act.mutate({ path: "confirm-plate", body: { plate } });
+                    act.mutate(
+                      { path: "confirm-plate", body: { plate } },
+                      {
+                        // Plate and category confirmed in one step; the category call runs only after the plate is saved.
+                        onSuccess: () => {
+                          if (categoryOpen && category) api.post(`/visits/${item.visit!.id}/category`, { vehicle_type: category, reason: "confirmed in review" }).then(done, done);
+                        },
+                      },
+                    );
                   }}
                 >
                   <Field label="Plate as seen in the image" className="min-w-56 flex-1">
                     <PlateInput value={plate} onChange={setPlate} />
                   </Field>
+                  {categoryOpen && (
+                    <Field label={`Category (AI: ${item.visit!.vehicle_type ?? "unknown"}${item.visit!.ai_vehicle_class ? `, saw "${item.visit!.ai_vehicle_class}"` : ""})`}>
+                      <VehicleTypeSelect value={category} onChange={setCategory} allowEmpty />
+                    </Field>
+                  )}
                   <Button type="submit" variant="primary" size="lg" loading={act.isPending} disabled={!plate.trim()}>
-                    Confirm plate
+                    {categoryOpen && category ? "Confirm plate & category" : "Confirm plate"}
                   </Button>
                 </form>
               )}
@@ -187,6 +204,11 @@ function ReviewCard({ item }: { item: ReviewItem }) {
                     <Link2 className="h-4 w-4" /> Assign to visit…
                   </Button>
                 ) : null}
+                {item.kind === "BAY_CONFLICT" && (
+                  <Button variant="success" onClick={() => act.mutate({ path: "approve", body: { note: "bay conflict acknowledged" } })} loading={act.isPending}>
+                    <Check className="h-4 w-4" /> Acknowledge (positions checked)
+                  </Button>
+                )}
                 {(item.kind === "RETROACTIVE_VISIT" || item.kind === "POSSIBLE_DUPLICATE_VISIT" || item.kind === "NEAR_MATCH") && (
                   <Button variant="success" onClick={() => act.mutate({ path: "approve", body: {} })} loading={act.isPending}>
                     <Check className="h-4 w-4" /> Looks right

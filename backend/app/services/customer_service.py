@@ -417,6 +417,11 @@ class CustomerService:
         if new:
             audit_service.record(self.db, self.actor, "vehicle.update", "vehicle", v.id, old=old, new=new)
             emit(self.db, "vehicle.updated", {"id": v.id}, self.branch_id)
+            if "vehicle_type" in new:
+                # The registered category is authoritative for the vehicle's open visits (and their draft bills).
+                from app.services.vehicle_category_service import VehicleCategoryService  # noqa: PLC0415
+
+                VehicleCategoryService(self.db, self.actor).sync_from_vehicle(v)
         return v
 
     def _end_ownership(self, v: Vehicle, reason: str) -> None:
@@ -481,12 +486,15 @@ class CustomerService:
             )
         ):
             visit.vehicle_id = v.id
-            visit.vehicle_type = v.vehicle_type
             visit.remove_flag(VisitFlag.NEW_VEHICLE)
             if v.customer_id:
                 visit.customer_id = v.customer_id
                 visit.remove_flag(VisitFlag.UNREGISTERED)
             emit(self.db, "visit.updated", {"id": visit.id}, self.branch_id)
+        # Registration is a staff decision about the category: apply it to the open visits (draft bills follow).
+        from app.services.vehicle_category_service import VehicleCategoryService  # noqa: PLC0415
+
+        VehicleCategoryService(self.db, self.actor).sync_from_vehicle(v)
 
     def register_walk_in(
         self,

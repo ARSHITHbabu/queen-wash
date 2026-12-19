@@ -81,6 +81,10 @@ Results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 | [API](docs/API.md) / [DATABASE](docs/DATABASE.md) | Endpoint and schema reference |
 | [REQUIREMENTS_TRACEABILITY](docs/REQUIREMENTS_TRACEABILITY.md) | Every PRD requirement → code → test |
 | [DEPLOYMENT](docs/DEPLOYMENT.md) | Moving to PostgreSQL, HTTPS, real cameras, WhatsApp Cloud API, backups |
+| [CRITICAL_ISSUE_RESOLUTION_REPORT](docs/CRITICAL_ISSUE_RESOLUTION_REPORT.md) | Category-safe billing, visit enrichment, OCR selection, bays: issue matrix and status |
+| [WASH_BAY_WORKFLOW_AND_CONCURRENCY](docs/WASH_BAY_WORKFLOW_AND_CONCURRENCY.md) | Bay capacity, conflicts, waiting to transfer, concurrency, restart |
+| [AI_RESEARCH_DEPENDENCIES](docs/AI_RESEARCH_DEPENDENCIES.md) | What needs new models or site data (auto/van classes, two-line OCR, calibration) |
+| [POST_FIX_BENCHMARK_RESULTS](docs/evaluation/POST_FIX_BENCHMARK_RESULTS.md) | Before/after measurements of the fixes |
 | [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) | What does not work yet, honestly |
 | [PRODUCTION_READINESS](docs/PRODUCTION_READINESS.md) | Go-live checklist |
 | [TEST_REPORT](docs/TEST_REPORT.md) | Automated tests, ANPR evaluation, demo results |
@@ -97,3 +101,11 @@ scripts/        model download, media fetch, demo clip generator, ANPR evaluatio
 docs/           documentation and measured results
 data/           database, media, logs (created at runtime; not committed)
 ```
+
+## Vehicle category and billing (since 2026-12-19)
+
+The camera's vehicle type is a **suggestion**. The detector cannot tell autos, vans or pickups from
+lorries. For an unregistered vehicle, staff confirm the category (on the visit page, in the bill
+dialog, or in the review queue) before a bill can be created; washing continues meanwhile.
+Registered vehicles use the category on their vehicle record. Details:
+[docs/CRITICAL_ISSUE_RESOLUTION_REPORT.md](docs/CRITICAL_ISSUE_RESOLUTION_REPORT.md).

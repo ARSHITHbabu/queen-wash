@@ -36,6 +36,12 @@ _BH = re.compile(r"^(\d{2})BH(\d{4})([A-Z]{1,2})$")
 _TEMPORARY = re.compile(r"^T(\d{2})(\d{2})([A-Z]{2})(\d{4})([A-Z]{1,2})$")
 _OTHER = re.compile(r"^[A-Z0-9]{4,12}$")
 
+# A series-less plate (KL159051) is a real, valid format - older registrations and many state transport
+# buses carry one - but it is ALSO exactly what an OCR read looks like when the series letters are dropped
+# (AP135409 for AP13K5409, the commonest wrong acceptance on the calibration split). So it is valid, shown
+# as such, and routed to review with this reason unless separate evidence exists (see recognition_service).
+SERIES_LESS_ISSUE = "series-less registration (valid older/government format, but OCR may have dropped the series letters) - confirm"
+
 
 class PlateFormat(StrEnum):
     STANDARD = "STANDARD"
@@ -91,8 +97,28 @@ class PlateAnalysis:
                 if len(number) < 4:
                     return "registration number has fewer than 4 digits (plates print 4, e.g. 0063) - possibly truncated"
                 if not series:
-                    return "no series letters - possibly dropped by OCR"
+                    return SERIES_LESS_ISSUE
         return None
+
+    @property
+    def registration_form(self) -> str:
+        """Which registration layout the text has (independent of OCR confidence):
+        STANDARD (state, RTO, series letters, number), SERIES_LESS (state, RTO, number - older and
+        many government/transport-undertaking registrations, e.g. KL 15 9051), BH, TEMPORARY, OTHER,
+        AMBIGUOUS (RTO/number split unknown) or INVALID."""
+        if not self.is_valid:
+            return "INVALID"
+        if self.is_ambiguous and not self.canonical:
+            return "AMBIGUOUS"
+        if self.format == PlateFormat.STANDARD and self.canonical:
+            m = _STANDARD.match(self.canonical)
+            if m and not m.group(3):
+                return "SERIES_LESS"
+        return self.format.value
+
+    @property
+    def is_series_less(self) -> bool:
+        return self.registration_form == "SERIES_LESS"
 
     @property
     def is_auto_acceptable(self) -> bool:

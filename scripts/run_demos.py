@@ -303,6 +303,15 @@ def run_all(d: Demo, restart) -> None:
     else:
         d.check("upload refused while disabled", r.status_code >= 400, r.status_code)
     mv = d.send("POST", "/visits", {"plate": "KL45X1234", "vehicle_type": "CAR", "notes": "manual check-in demo"})
+    occ = d.get("/bays/occupancy")
+    bay1 = next(b for b in occ["bays"] if b["bay"] == "BAY_1")
+    d.note("bay occupancy before manual start", {b["bay"]: [occ["visits"][str(i)]["plate_display"] for i in b["occupants"]] for b in occ["bays"]})
+    if not bay1["free"]:
+        # Bay capacity is enforced (default 1): starting another wash in an occupied Bay 1 is refused, not double-booked.
+        r = d.send("POST", f"/visits/{mv['id']}/status", {"status": "WASH_STARTED"}, ok=(409,))
+        d.check("start refused while Bay 1 is occupied (no double booking)", r.get("code") == "bay_occupied", r.get("code"))
+        for vid in bay1["occupants"]:  # operator finishes the vehicle that is in Bay 1
+            d.send("POST", f"/visits/{vid}/status", {"status": "WASH_COMPLETED"})
     for st in ("WASH_STARTED", "WASH_COMPLETED"):
         mv = d.send("POST", f"/visits/{mv['id']}/status", {"status": st})
     d.check("manual visit progresses without AI", mv["status"] in ("WASH_COMPLETED", "READY_FOR_PICKUP"), mv["status"])

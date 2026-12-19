@@ -45,6 +45,7 @@ def emit_track_event(
             mode=mode,
             plate_raw=summary.plate_raw,
             vehicle_type=summary.vehicle_type,
+            vehicle_class=summary.vehicle_class,
             detection_confidence=summary.detection_confidence,
             plate_detection_confidence=summary.plate_detection_confidence,
             ocr_confidence=summary.ocr_confidence,

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, ForeignKey, Index, Integer, String, Text, text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.clock import utcnow
@@ -35,7 +35,17 @@ class Visit(IdMixin, BranchMixin, TimestampMixin, Base):
     customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="SET NULL"), index=True)
     plate_canonical: Mapped[str | None] = mapped_column(String(16))
     plate_display: Mapped[str | None] = mapped_column(String(24))
+    # Business category used for display, search and analytics: the confirmed category, or the
+    # current suggestion while vehicle_type_status is SUGGESTED. Billing uses it only when CONFIRMED.
     vehicle_type: Mapped[str | None] = mapped_column(String(16))
+    vehicle_type_status: Mapped[str] = mapped_column(String(12), default="UNKNOWN", server_default="UNKNOWN")  # CONFIRMED / SUGGESTED / UNKNOWN
+    vehicle_type_source: Mapped[str | None] = mapped_column(String(16))  # VEHICLE_RECORD / STAFF / AI
+    vehicle_type_confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    vehicle_type_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Raw model output kept for diagnostics/audit; never billed directly.
+    ai_vehicle_class: Mapped[str | None] = mapped_column(String(24))  # detector label, e.g. "truck"
+    ai_vehicle_type: Mapped[str | None] = mapped_column(String(16))  # mapped suggestion, e.g. LORRY
+    ai_vehicle_confidence: Mapped[float | None] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(20), default="ARRIVED")
     location: Mapped[str] = mapped_column(String(20), default="WAITING_AREA")
     status_before_cancel: Mapped[str | None] = mapped_column(String(20))
@@ -44,7 +54,11 @@ class Visit(IdMixin, BranchMixin, TimestampMixin, Base):
 
     arrived_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     wash_started_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Per-bay timestamps (sequential bays, several vehicles at different stages at once).
+    bay1_entered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    bay1_completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # set while it still physically occupies Bay 1 = waiting to transfer
     bay2_entered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    bay2_completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     wash_completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     ready_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     delivered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

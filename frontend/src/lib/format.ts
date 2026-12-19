@@ -77,4 +77,5 @@ export const FLAG_LABEL: Record<string, string> = {
   MERGED: "Merged",
   OVERSTAY: "Overstay",
   LATE_CLOSE: "Closed late",
+  BAY_CONFLICT: "Bay conflict",
 };

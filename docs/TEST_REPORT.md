@@ -2,6 +2,19 @@
 
 Audience: reviewers deciding how far the current build can be trusted. All numbers below come from runs on 2026-12-16 on the development PC (Windows 11, Intel i7-1165G7, 32 GB RAM, no GPU, Python 3.12.10, Node 24.21).
 
+## 00. After the critical-issue fixes (2026-12-19, branch `critical-fixes`, uncommitted)
+
+| Suite | Result |
+|---|---|
+| Backend pytest, full | **179 passed, 0 failed** (2 min 42 s). New: `test_critical_fixes.py` (35), `test_bays.py` (16), `test_association.py` (7) |
+| Demonstrations A–K against a real server | **34 / 34** (new check: a wash start into an occupied Bay 1 is refused) |
+| Browser tests (Edge, Playwright) | **146 passed / 0 failed / 1 not tested** (147); 0 console, page or request errors |
+| OCR selection re-score, Bapatla test split, n = 487 | exact 44.97 → 46.61 %, character 65.1 → 67.1 %, wrong accepts 0 → 0 |
+| 75-image capability set | exact plates 42 → 43 of 54; auto-accepted 12 → 12, wrong 0 → 0 |
+| KURTC bus video, operational | 3 visits → 2 visits for 2 buses; BUS category kept |
+
+Details: [evaluation/POST_FIX_BENCHMARK_RESULTS.md](evaluation/POST_FIX_BENCHMARK_RESULTS.md).
+
 ## 0. After the technical audit (2026-12-16, branch `audit-improvements`)
 
 Final verification run after all audit changes (same development PC):

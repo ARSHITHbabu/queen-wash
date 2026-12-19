@@ -1,10 +1,10 @@
 {
   "meta": {
-    "started_at": "2026-12-16T22:00:19.099783+05:30",
-    "finished_at": "2026-12-16T22:05:06.598834+05:30",
-    "data_dir": "D:\\Data_Delimited\\queens_wash\\queen-wash\\demo_data",
-    "passed": 33,
-    "total": 33,
+    "started_at": "2026-12-19T22:39:04.662099+05:30",
+    "finished_at": "2026-12-19T22:41:43.830917+05:30",
+    "data_dir": "D:\\Data_Delimited\\queens_wash\\_demo_data_postfix",
+    "passed": 34,
+    "total": 34,
     "python": "3.12.10"
   },
   "scenarios": [
@@ -16,12 +16,12 @@
           "note": "job",
           "data": {
             "status": "COMPLETED",
-            "seconds": 6.4,
+            "seconds": 2.0,
             "timings_ms": {
-              "vehicle_detection": 345.8,
-              "plate_detection": 974.1,
-              "ocr": 1999.0,
-              "total": 3319.0
+              "vehicle_detection": 155.4,
+              "plate_detection": 319.2,
+              "ocr": 886.2,
+              "total": 1361.0
             }
           }
         },
@@ -138,7 +138,7 @@
                 "plate_det_conf": 0.4173,
                 "support": 1,
                 "accepted": false,
-                "not_accepted_reason": "no series letters - possibly dropped by OCR"
+                "not_accepted_reason": "series-less registration (valid older/government format, but OCR may have dropped the series letters) - confirm"
               }
             ]
           }
@@ -188,7 +188,7 @@
                 "vehicle": "car",
                 "plate_found": true,
                 "read": null,
-                "confidence": 0.8863,
+                "confidence": 0.7543,
                 "plate_det_conf": 0.7724,
                 "support": null,
                 "accepted": false,
@@ -260,15 +260,15 @@
               "vehicle_detections": 32,
               "plate_detections": 24,
               "ocr_runs": 7,
-              "avg_ms_per_frame": 952.0,
-              "processing_fps": 1.05,
+              "avg_ms_per_frame": 478.9,
+              "processing_fps": 2.09,
               "ms_totals": {
-                "vehicle_detection": 15364.3,
-                "plate_detection": 14510.3,
-                "ocr": 8736.0
+                "vehicle_detection": 8697.9,
+                "plate_detection": 5995.1,
+                "ocr": 4461.8
               }
             },
-            "seconds": 47.7,
+            "seconds": 24.2,
             "frame_read_count": 8
           }
         },
@@ -283,7 +283,7 @@
               "agreement": 1.0,
               "observations": 3,
               "processing_status": "APPLIED",
-              "outcome": "visit V-261216-001 created for NEW vehicle",
+              "outcome": "visit V-261219-001 created for NEW vehicle",
               "visit_id": 1
             },
             {
@@ -294,7 +294,7 @@
               "agreement": 1.0,
               "observations": 4,
               "processing_status": "APPLIED",
-              "outcome": "visit V-261216-002 created for NEW vehicle",
+              "outcome": "visit V-261219-002 created for NEW vehicle",
               "visit_id": 2
             }
           ]
@@ -400,7 +400,7 @@
                 "agreement": 1.0,
                 "observations": 3,
                 "processing_status": "APPLIED",
-                "outcome": "V-261216-001: status WASH_STARTED",
+                "outcome": "V-261219-001: status WASH_STARTED",
                 "visit_id": 1
               }
             ],
@@ -422,7 +422,7 @@
                 "agreement": 1.0,
                 "observations": 3,
                 "processing_status": "APPLIED",
-                "outcome": "V-261216-001: location BAY_2",
+                "outcome": "V-261219-001: location BAY_2",
                 "visit_id": 1
               }
             ],
@@ -468,7 +468,7 @@
               "agreement": 1.0,
               "observations": 4,
               "processing_status": "APPLIED",
-              "outcome": "visit V-261216-003 created for NEW vehicle",
+              "outcome": "visit V-261219-003 created for NEW vehicle",
               "visit_id": 3
             }
           ]
@@ -484,7 +484,7 @@
               "agreement": 1.0,
               "observations": 4,
               "processing_status": "APPLIED",
-              "outcome": "V-261216-003: status WASH_STARTED",
+              "outcome": "V-261219-003: status WASH_STARTED",
               "visit_id": 3
             }
           ]
@@ -539,7 +539,7 @@
                 "agreement": 1.0,
                 "observations": 3,
                 "processing_status": "APPLIED",
-                "outcome": "V-261216-001: status WASH_COMPLETED",
+                "outcome": "V-261219-001: status WASH_COMPLETED",
                 "visit_id": 1
               }
             ],
@@ -570,98 +570,98 @@
               "status",
               null,
               "ARRIVED",
-              "2026-12-16T13:30:28.200000+00:00",
+              "2026-12-19T14:09:09.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               null,
               "WAITING_AREA",
-              "2026-12-16T13:30:28.200000+00:00",
+              "2026-12-19T14:09:09.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "ARRIVED",
               "WASH_STARTED",
-              "2026-12-16T13:50:28.200000+00:00",
+              "2026-12-19T14:29:09.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               "WAITING_AREA",
               "BAY_1",
-              "2026-12-16T13:50:28.200000+00:00",
+              "2026-12-19T14:29:09.200000+00:00",
               "CAMERA"
             ],
             [
               "location",
               "BAY_1",
               "BAY_2",
-              "2026-12-16T14:05:28.200000+00:00",
+              "2026-12-19T14:44:09.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "WASH_STARTED",
               "WASH_COMPLETED",
-              "2026-12-16T14:30:28.200000+00:00",
+              "2026-12-19T15:09:09.200000+00:00",
               "CAMERA"
             ],
             [
               "status",
               "WASH_COMPLETED",
               "READY_FOR_PICKUP",
-              "2026-12-16T14:30:28.200000+00:00",
+              "2026-12-19T15:09:09.200000+00:00",
               "SYSTEM"
             ],
             [
               "location",
               "BAY_2",
               "PICKUP_AREA",
-              "2026-12-16T14:30:28.200000+00:00",
+              "2026-12-19T15:09:09.200000+00:00",
               "CAMERA"
             ],
             [
               "notification",
               null,
               "WhatsApp READY DELIVERED (SIMULATED)",
-              "2026-12-16T16:34:41.316725+00:00",
+              "2026-12-19T17:11:25.018084+00:00",
               "SYSTEM"
             ],
             [
               "bill",
               null,
               "Bill QW/2026-27/000001 created",
-              "2026-12-16T16:34:41.835100+00:00",
+              "2026-12-19T17:11:26.036702+00:00",
               "STAFF"
             ],
             [
               "bill",
               null,
               "Bill QW/2026-27/000001 paid (UPI)",
-              "2026-12-16T16:34:41.856777+00:00",
+              "2026-12-19T17:11:26.051900+00:00",
               "STAFF"
             ],
             [
               "notification",
               null,
               "WhatsApp RECEIPT QUEUED (SIMULATED)",
-              "2026-12-16T16:34:41.866775+00:00",
+              "2026-12-19T17:11:26.055911+00:00",
               "SYSTEM"
             ],
             [
               "status",
               "READY_FOR_PICKUP",
               "DELIVERED",
-              "2026-12-16T16:34:41.882671+00:00",
+              "2026-12-19T17:11:26.069728+00:00",
               "STAFF"
             ],
             [
               "location",
               "PICKUP_AREA",
               "EXITED",
-              "2026-12-16T16:34:41.882671+00:00",
+              "2026-12-19T17:11:26.069728+00:00",
               "STAFF"
             ]
           ]
@@ -736,7 +736,7 @@
               "attempts": 1,
               "max_attempts": 3,
               "error": "Simulated provider failure (mock: phone matches failure suffix)",
-              "next_attempt_at": "2026-12-16T16:35:20.856396+00:00"
+              "next_attempt_at": "2026-12-19T17:12:03.881305+00:00"
             }
           ]
         }
@@ -812,7 +812,7 @@
               "agreement": null,
               "observations": 1,
               "processing_status": "NEEDS_REVIEW",
-              "outcome": "unidentified visit V-261216-004 created",
+              "outcome": "unidentified visit V-261219-004 created",
               "visit_id": 4
             }
           ]
@@ -873,7 +873,7 @@
               "agreement": 1.0,
               "observations": 1,
               "processing_status": "APPLIED",
-              "outcome": "visit V-261216-005 created, linked to registered vehicle",
+              "outcome": "visit V-261219-005 created, linked to registered vehicle",
               "visit_id": 5
             }
           ]
@@ -890,7 +890,7 @@
         {
           "check": "new visit opened for KL07AA8514",
           "pass": true,
-          "observed": "V-261216-005"
+          "observed": "V-261219-005"
         },
         {
           "check": "visit linked to the existing customer",
@@ -912,10 +912,19 @@
           }
         },
         {
+          "note": "bay occupancy before manual start",
+          "data": {
+            "BAY_1": [
+              "TN 09 AV 1872"
+            ],
+            "BAY_2": []
+          }
+        },
+        {
           "note": "manual detection at CAM-1",
           "data": {
             "processing_status": "APPLIED",
-            "outcome": "visit V-261216-007 created for NEW vehicle",
+            "outcome": "visit V-261219-007 created for NEW vehicle",
             "visit_id": 7,
             "title": null
           }
@@ -930,6 +939,11 @@
           "check": "upload refused while disabled",
           "pass": true,
           "observed": 409
+        },
+        {
+          "check": "start refused while Bay 1 is occupied (no double booking)",
+          "pass": true,
+          "observed": "bay_occupied"
         },
         {
           "check": "manual visit progresses without AI",

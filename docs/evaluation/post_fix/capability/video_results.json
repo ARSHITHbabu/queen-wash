@@ -1,0 +1,899 @@
+[
+ {
+  "file": "sample_media/videos/kochi_traffic_cc0.webm",
+  "kind": "real",
+  "status": "COMPLETED",
+  "error": null,
+  "summary": {
+   "type": "video",
+   "source_fps": 30.0,
+   "duration_seconds": 23.4,
+   "sample_fps": 5.0,
+   "frames_processed": 117,
+   "tracks": [],
+   "tracks_skipped": [
+    {
+     "track_id": "T1",
+     "frames": 16,
+     "first_t": 10.0,
+     "last_t": 13.0,
+     "vehicle_type": "BUS",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "vehicle too small/brief to treat as an arrival"
+    },
+    {
+     "track_id": "T2",
+     "frames": 12,
+     "first_t": 13.6,
+     "last_t": 15.8,
+     "vehicle_type": "CAR",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "vehicle too small/brief to treat as an arrival"
+    }
+   ],
+   "events": [],
+   "duplicates_suppressed": 0,
+   "stats": {
+    "vehicle_detections": 28,
+    "plate_detections": 2,
+    "ocr_runs": 2,
+    "avg_ms_per_frame": 1125.9,
+    "processing_fps": 0.89,
+    "ms_totals": {
+     "vehicle_detection": 21974.0,
+     "plate_detection": 20647.5,
+     "ocr": 2122.6
+    }
+   },
+   "engine": {
+    "vehicle_detector": "yolox:yolox_s",
+    "plate_detector": "tinylens:tinylens-license-plate-detector-small",
+    "ocr": "fast_plate_ocr+rapidocr",
+    "ocr_version": "cct_s_v2_global+PP-OCRv6-small"
+   },
+   "processing_seconds": 131.9
+  }
+ },
+ {
+  "file": "sample_media/videos/kurtc_volvo_bus_thiruvalla.webm",
+  "kind": "real",
+  "status": "COMPLETED",
+  "error": null,
+  "summary": {
+   "type": "video",
+   "source_fps": 29.77,
+   "duration_seconds": 14.94793416190796,
+   "sample_fps": 5.0,
+   "frames_processed": 74,
+   "tracks": [
+    {
+     "track_id": "T7",
+     "frames": 7,
+     "first_t": 7.66,
+     "last_t": 10.68,
+     "vehicle_type": null,
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.9101161707397302,
+     "agreement": 1.0,
+     "support": 4,
+     "observations": 5,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 3,
+       "mean_confidence": 0.9101
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    },
+    {
+     "track_id": "T9",
+     "frames": 1,
+     "first_t": 11.29,
+     "last_t": 11.29,
+     "vehicle_type": null,
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.86431,
+     "agreement": 1.0,
+     "support": 1,
+     "observations": 1,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 1,
+       "mean_confidence": 0.8643
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    },
+    {
+     "track_id": "T1",
+     "frames": 74,
+     "first_t": 0.0,
+     "last_t": 14.71,
+     "vehicle_type": "BUS",
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.8522755508856774,
+     "agreement": 1.0,
+     "support": 11,
+     "observations": 33,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 10,
+       "mean_confidence": 0.8523
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    },
+    {
+     "track_id": "T3",
+     "frames": 41,
+     "first_t": 5.04,
+     "last_t": 14.11,
+     "vehicle_type": "BUS",
+     "plate_raw": "1L94444",
+     "plate": null,
+     "ocr_confidence": 0.2682315175022398,
+     "agreement": null,
+     "support": null,
+     "observations": 2,
+     "alternatives": [
+      {
+       "plate": "1L94444",
+       "votes": 1,
+       "mean_confidence": 0.2682
+      },
+      {
+       "plate": "K_R41",
+       "votes": 1,
+       "mean_confidence": 0.2669
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    }
+   ],
+   "tracks_skipped": [
+    {
+     "track_id": "T2",
+     "frames": 1,
+     "first_t": 0.4,
+     "last_t": 0.4,
+     "vehicle_type": "BUS",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T4",
+     "frames": 1,
+     "first_t": 6.65,
+     "last_t": 6.65,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T5",
+     "frames": 1,
+     "first_t": 6.85,
+     "last_t": 6.85,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T6",
+     "frames": 6,
+     "first_t": 7.46,
+     "last_t": 9.07,
+     "vehicle_type": null,
+     "plate_raw": "1175",
+     "plate": null,
+     "ocr_confidence": 0.8711975663900375,
+     "agreement": null,
+     "support": null,
+     "observations": 1,
+     "alternatives": [
+      {
+       "plate": "1175",
+       "votes": 1,
+       "mean_confidence": 0.8712
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "plate-only text without a valid plate or a vehicle"
+    },
+    {
+     "track_id": "T8",
+     "frames": 4,
+     "first_t": 9.67,
+     "last_t": 10.48,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "plate-only text without a valid plate or a vehicle"
+    }
+   ],
+   "events": [],
+   "duplicates_suppressed": 0,
+   "stats": {
+    "vehicle_detections": 117,
+    "plate_detections": 77,
+    "ocr_runs": 75,
+    "avg_ms_per_frame": 2132.5,
+    "processing_fps": 0.47,
+    "ms_totals": {
+     "vehicle_detection": 16862.6,
+     "plate_detection": 27670.3,
+     "ocr": 56876.2
+    }
+   },
+   "engine": {
+    "vehicle_detector": "yolox:yolox_s",
+    "plate_detector": "tinylens:tinylens-license-plate-detector-small",
+    "ocr": "fast_plate_ocr+rapidocr",
+    "ocr_version": "cct_s_v2_global+PP-OCRv6-small"
+   },
+   "processing_seconds": 157.82
+  }
+ },
+ {
+  "file": "sample_media/demo_videos/two_vehicles_in_sequence.webm",
+  "kind": "synthetic",
+  "status": "COMPLETED",
+  "error": null,
+  "summary": {
+   "type": "video",
+   "source_fps": 10.0,
+   "duration_seconds": 10.0,
+   "sample_fps": 5.0,
+   "frames_processed": 50,
+   "tracks": [
+    {
+     "track_id": "T1",
+     "frames": 15,
+     "first_t": 1.0,
+     "last_t": 3.8,
+     "vehicle_type": "LORRY",
+     "plate_raw": "KL07AA8514",
+     "plate": "KL07AA8514",
+     "ocr_confidence": 0.9830864886442819,
+     "agreement": 1.0,
+     "support": 6,
+     "observations": 3,
+     "alternatives": [
+      {
+       "plate": "KL07AA8514",
+       "votes": 3,
+       "mean_confidence": 0.9831
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    },
+    {
+     "track_id": "T4",
+     "frames": 15,
+     "first_t": 5.6,
+     "last_t": 8.4,
+     "vehicle_type": "CAR",
+     "plate_raw": "TS02EH8889",
+     "plate": "TS02EH8889",
+     "ocr_confidence": 0.9976766666666665,
+     "agreement": 1.0,
+     "support": 3,
+     "observations": 4,
+     "alternatives": [
+      {
+       "plate": "TS02EH8889",
+       "votes": 3,
+       "mean_confidence": 0.9977
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    }
+   ],
+   "tracks_skipped": [
+    {
+     "track_id": "T2",
+     "frames": 1,
+     "first_t": 2.0,
+     "last_t": 2.0,
+     "vehicle_type": "BIKE",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T3",
+     "frames": 1,
+     "first_t": 2.6,
+     "last_t": 2.6,
+     "vehicle_type": "BIKE",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    }
+   ],
+   "events": [],
+   "duplicates_suppressed": 0,
+   "stats": {
+    "vehicle_detections": 32,
+    "plate_detections": 24,
+    "ocr_runs": 7,
+    "avg_ms_per_frame": 773.7,
+    "processing_fps": 1.29,
+    "ms_totals": {
+     "vehicle_detection": 12266.6,
+     "plate_detection": 11636.3,
+     "ocr": 6157.9
+    }
+   },
+   "engine": {
+    "vehicle_detector": "yolox:yolox_s",
+    "plate_detector": "tinylens:tinylens-license-plate-detector-small",
+    "ocr": "fast_plate_ocr+rapidocr",
+    "ocr_version": "cct_s_v2_global+PP-OCRv6-small"
+   },
+   "processing_seconds": 38.7
+  }
+ },
+ {
+  "file": "sample_media/demo_videos/single_auto_KL07AA8514.webm",
+  "kind": "synthetic",
+  "status": "COMPLETED",
+  "error": null,
+  "summary": {
+   "type": "video",
+   "source_fps": 10.0,
+   "duration_seconds": 5.5,
+   "sample_fps": 5.0,
+   "frames_processed": 28,
+   "tracks": [
+    {
+     "track_id": "T1",
+     "frames": 15,
+     "first_t": 1.0,
+     "last_t": 3.8,
+     "vehicle_type": "LORRY",
+     "plate_raw": "KL07AA8514",
+     "plate": "KL07AA8514",
+     "ocr_confidence": 0.9830864886442819,
+     "agreement": 1.0,
+     "support": 6,
+     "observations": 3,
+     "alternatives": [
+      {
+       "plate": "KL07AA8514",
+       "votes": 3,
+       "mean_confidence": 0.9831
+      }
+     ],
+     "crossed_line": false,
+     "direction": null
+    }
+   ],
+   "tracks_skipped": [
+    {
+     "track_id": "T2",
+     "frames": 1,
+     "first_t": 2.0,
+     "last_t": 2.0,
+     "vehicle_type": "BIKE",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T3",
+     "frames": 1,
+     "first_t": 2.6,
+     "last_t": 2.6,
+     "vehicle_type": "BIKE",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    }
+   ],
+   "events": [],
+   "duplicates_suppressed": 0,
+   "stats": {
+    "vehicle_detections": 17,
+    "plate_detections": 11,
+    "ocr_runs": 3,
+    "avg_ms_per_frame": 710.6,
+    "processing_fps": 1.41,
+    "ms_totals": {
+     "vehicle_detection": 6802.7,
+     "plate_detection": 6702.6,
+     "ocr": 2008.2
+    }
+   },
+   "engine": {
+    "vehicle_detector": "yolox:yolox_s",
+    "plate_detector": "tinylens:tinylens-license-plate-detector-small",
+    "ocr": "fast_plate_ocr+rapidocr",
+    "ocr_version": "cct_s_v2_global+PP-OCRv6-small"
+   },
+   "processing_seconds": 19.91
+  }
+ },
+ {
+  "file": "sample_media\\videos\\kurtc_volvo_bus_thiruvalla.webm",
+  "kind": "real",
+  "mode": "OPERATIONAL",
+  "status": "COMPLETED",
+  "summary": {
+   "type": "video",
+   "source_fps": 29.77,
+   "duration_seconds": 14.94793416190796,
+   "sample_fps": 5.0,
+   "frames_processed": 74,
+   "tracks": [
+    {
+     "track_id": "T7",
+     "frames": 7,
+     "first_t": 7.66,
+     "last_t": 10.68,
+     "vehicle_type": null,
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.9101161707397302,
+     "agreement": 1.0,
+     "support": 4,
+     "observations": 5,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 3,
+       "mean_confidence": 0.9101
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "event": {
+      "event_id": 2,
+      "track_id": "T7",
+      "plate_raw": "KL159914",
+      "plate": "KL 15 9914",
+      "status": "NEEDS_REVIEW",
+      "outcome": "visit V-261219-002 created as NEEDS REVIEW (series-less registration (valid older/government format, but OCR may have dropped the series letters) - confirm)",
+      "visit_id": 2,
+      "ocr_confidence": 0.9101161707397302,
+      "agreement": 1.0,
+      "support": 4,
+      "observations": 5,
+      "vehicle_type": null,
+      "snapshot_media_id": 276,
+      "plate_crop_media_id": 277
+     }
+    },
+    {
+     "track_id": "T9",
+     "frames": 1,
+     "first_t": 11.29,
+     "last_t": 11.29,
+     "vehicle_type": null,
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.86431,
+     "agreement": 1.0,
+     "support": 1,
+     "observations": 1,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 1,
+       "mean_confidence": 0.8643
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "event": {
+      "event_id": 3,
+      "track_id": "T9",
+      "plate_raw": "KL159914",
+      "plate": "KL 15 9914",
+      "status": "DUPLICATE",
+      "outcome": "duplicate of event #2 (within debounce window)",
+      "visit_id": 2,
+      "ocr_confidence": 0.86431,
+      "agreement": 1.0,
+      "support": 1,
+      "observations": 1,
+      "vehicle_type": null,
+      "snapshot_media_id": 278,
+      "plate_crop_media_id": 279
+     }
+    },
+    {
+     "track_id": "T1",
+     "frames": 74,
+     "first_t": 0.0,
+     "last_t": 14.71,
+     "vehicle_type": "BUS",
+     "plate_raw": "KL159914",
+     "plate": "KL159914",
+     "ocr_confidence": 0.8522755508856774,
+     "agreement": 1.0,
+     "support": 11,
+     "observations": 33,
+     "alternatives": [
+      {
+       "plate": "KL159914",
+       "votes": 10,
+       "mean_confidence": 0.8523
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "event": {
+      "event_id": 5,
+      "track_id": "T1",
+      "plate_raw": "KL159914",
+      "plate": "KL 15 9914",
+      "status": "DUPLICATE",
+      "outcome": "duplicate of event #2 (within debounce window); visit enriched: category suggestion BUS",
+      "visit_id": 2,
+      "ocr_confidence": 0.8522755508856774,
+      "agreement": 1.0,
+      "support": 11,
+      "observations": 33,
+      "vehicle_type": "BUS",
+      "snapshot_media_id": 283,
+      "plate_crop_media_id": 284
+     }
+    },
+    {
+     "track_id": "T3",
+     "frames": 41,
+     "first_t": 5.04,
+     "last_t": 14.11,
+     "vehicle_type": "BUS",
+     "plate_raw": "1L94444",
+     "plate": null,
+     "ocr_confidence": 0.2682315175022398,
+     "agreement": null,
+     "support": null,
+     "observations": 2,
+     "alternatives": [
+      {
+       "plate": "1L94444",
+       "votes": 1,
+       "mean_confidence": 0.2682
+      },
+      {
+       "plate": "K_R41",
+       "votes": 1,
+       "mean_confidence": 0.2669
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "event": {
+      "event_id": 6,
+      "track_id": "T3",
+      "plate_raw": "1L94444",
+      "plate": null,
+      "status": "NEEDS_REVIEW",
+      "outcome": "visit V-261219-004 created as NEEDS REVIEW (does not match any supported Indian plate format)",
+      "visit_id": 4,
+      "ocr_confidence": 0.2682315175022398,
+      "agreement": null,
+      "support": null,
+      "observations": 2,
+      "vehicle_type": "BUS",
+      "snapshot_media_id": 285,
+      "plate_crop_media_id": 286
+     }
+    }
+   ],
+   "tracks_skipped": [
+    {
+     "track_id": "T2",
+     "frames": 1,
+     "first_t": 0.4,
+     "last_t": 0.4,
+     "vehicle_type": "BUS",
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T4",
+     "frames": 1,
+     "first_t": 6.65,
+     "last_t": 6.65,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T5",
+     "frames": 1,
+     "first_t": 6.85,
+     "last_t": 6.85,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "too few frames"
+    },
+    {
+     "track_id": "T6",
+     "frames": 6,
+     "first_t": 7.46,
+     "last_t": 9.07,
+     "vehicle_type": null,
+     "plate_raw": "1175",
+     "plate": null,
+     "ocr_confidence": 0.8711975663900375,
+     "agreement": null,
+     "support": null,
+     "observations": 1,
+     "alternatives": [
+      {
+       "plate": "1175",
+       "votes": 1,
+       "mean_confidence": 0.8712
+      }
+     ],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "plate-only text without a valid plate or a vehicle"
+    },
+    {
+     "track_id": "T8",
+     "frames": 4,
+     "first_t": 9.67,
+     "last_t": 10.48,
+     "vehicle_type": null,
+     "plate_raw": null,
+     "plate": null,
+     "ocr_confidence": null,
+     "agreement": null,
+     "support": null,
+     "observations": 0,
+     "alternatives": [],
+     "crossed_line": false,
+     "direction": null,
+     "reason": "plate-only text without a valid plate or a vehicle"
+    }
+   ],
+   "events": [
+    {
+     "event_id": 2,
+     "track_id": "T7",
+     "plate_raw": "KL159914",
+     "plate": "KL 15 9914",
+     "status": "NEEDS_REVIEW",
+     "outcome": "visit V-261219-002 created as NEEDS REVIEW (series-less registration (valid older/government format, but OCR may have dropped the series letters) - confirm)",
+     "visit_id": 2,
+     "ocr_confidence": 0.9101161707397302,
+     "agreement": 1.0,
+     "support": 4,
+     "observations": 5,
+     "vehicle_type": null,
+     "snapshot_media_id": 276,
+     "plate_crop_media_id": 277
+    },
+    {
+     "event_id": 3,
+     "track_id": "T9",
+     "plate_raw": "KL159914",
+     "plate": "KL 15 9914",
+     "status": "DUPLICATE",
+     "outcome": "duplicate of event #2 (within debounce window)",
+     "visit_id": 2,
+     "ocr_confidence": 0.86431,
+     "agreement": 1.0,
+     "support": 1,
+     "observations": 1,
+     "vehicle_type": null,
+     "snapshot_media_id": 278,
+     "plate_crop_media_id": 279
+    },
+    {
+     "event_id": 5,
+     "track_id": "T1",
+     "plate_raw": "KL159914",
+     "plate": "KL 15 9914",
+     "status": "DUPLICATE",
+     "outcome": "duplicate of event #2 (within debounce window); visit enriched: category suggestion BUS",
+     "visit_id": 2,
+     "ocr_confidence": 0.8522755508856774,
+     "agreement": 1.0,
+     "support": 11,
+     "observations": 33,
+     "vehicle_type": "BUS",
+     "snapshot_media_id": 283,
+     "plate_crop_media_id": 284
+    },
+    {
+     "event_id": 6,
+     "track_id": "T3",
+     "plate_raw": "1L94444",
+     "plate": null,
+     "status": "NEEDS_REVIEW",
+     "outcome": "visit V-261219-004 created as NEEDS REVIEW (does not match any supported Indian plate format)",
+     "visit_id": 4,
+     "ocr_confidence": 0.2682315175022398,
+     "agreement": null,
+     "support": null,
+     "observations": 2,
+     "vehicle_type": "BUS",
+     "snapshot_media_id": 285,
+     "plate_crop_media_id": 286
+    }
+   ],
+   "duplicates_suppressed": 2,
+   "stats": {
+    "vehicle_detections": 117,
+    "plate_detections": 77,
+    "ocr_runs": 75,
+    "avg_ms_per_frame": 2143.9,
+    "processing_fps": 0.47,
+    "ms_totals": {
+     "vehicle_detection": 14983.1,
+     "plate_detection": 20614.0,
+     "ocr": 50008.3
+    }
+   },
+   "engine": {
+    "vehicle_detector": "yolox:yolox_s",
+    "plate_detector": "tinylens:tinylens-license-plate-detector-small",
+    "ocr": "fast_plate_ocr+rapidocr",
+    "ocr_version": "cct_s_v2_global+PP-OCRv6-small"
+   },
+   "processing_seconds": 158.67
+  },
+  "visits_created": [
+   {
+    "visit_no": "V-261219-004",
+    "plate": null,
+    "vehicle_type": "BUS",
+    "status": "ARRIVED",
+    "flags": [
+     "NEEDS_REVIEW"
+    ]
+   },
+   {
+    "visit_no": "V-261219-003",
+    "plate": "TS02EH8889",
+    "vehicle_type": "CAR",
+    "status": "ARRIVED",
+    "flags": [
+     "NEW_VEHICLE",
+     "UNREGISTERED"
+    ]
+   },
+   {
+    "visit_no": "V-261219-002",
+    "plate": "KL159914",
+    "vehicle_type": "BUS",
+    "status": "ARRIVED",
+    "flags": [
+     "NEEDS_REVIEW",
+     "NEW_VEHICLE",
+     "UNREGISTERED"
+    ]
+   },
+   {
+    "visit_no": "V-261219-001",
+    "plate": "KL07AA8514",
+    "vehicle_type": "LORRY",
+    "status": "ARRIVED",
+    "flags": [
+     "NEW_VEHICLE",
+     "UNREGISTERED",
+     "OVERSTAY"
+    ]
+   }
+  ]
+ }
+]

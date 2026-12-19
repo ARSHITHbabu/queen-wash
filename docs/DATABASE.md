@@ -860,3 +860,43 @@ code. They are not a verified procedure.
   mentions Redis or PostgreSQL LISTEN/NOTIFY as a future replacement). Running more than one API
   process against PostgreSQL would also run more than one scheduler, unless
   `QW_SCHEDULER_ENABLED` is turned off on all but one of them.
+
+---
+
+## 5. Revision 0002: vehicle category, per-bay timestamps, raw detector class (2026-12-19)
+
+`migrations/versions/0002_category_bays_raw_class.py` is additive, with batch mode for SQLite, and has a downgrade.
+
+**`visits`, new columns**
+
+| Column | Type | Notes |
+|---|---|---|
+| `vehicle_type_status` | VARCHAR, not null, default `UNKNOWN` | `CONFIRMED` / `SUGGESTED` / `UNKNOWN` |
+| `vehicle_type_source` | VARCHAR, null | `VEHICLE_RECORD` / `STAFF` / `AI` |
+| `vehicle_type_confirmed_by` | INTEGER, FK `users.id` | `fk_visits_vehicle_type_confirmed_by_users` |
+| `vehicle_type_confirmed_at` | UTC datetime | |
+| `ai_vehicle_class` | VARCHAR | Raw detector class, e.g. `truck` |
+| `ai_vehicle_type` | VARCHAR | Business category the class maps to |
+| `ai_vehicle_confidence` | FLOAT | |
+| `bay1_entered_at`, `bay1_completed_at`, `bay2_completed_at` | UTC datetime | Per-bay stage times (first observation wins). `bay2_entered_at` already existed. |
+
+**`recognition_events`, new column:** `vehicle_class`, the raw detector class reported with the event.
+
+**Backfill on upgrade**
+
+| Existing visits | New value |
+|---|---|
+| Linked to a vehicle | CONFIRMED / VEHICLE_RECORD |
+| Staff-created, with a type | CONFIRMED / STAFF |
+| Other typed visits | SUGGESTED / AI |
+| Bay times | `bay1_entered_at` from `wash_started_at`; `bay2_completed_at` set for visits that reached Bay 2 and completed |
+
+**New settings** (JSON in `settings`, validated):
+- `workflow.bay_capacity`, default `{"BAY_1": 1, "BAY_2": 1}`, integers 1–10;
+- `billing.require_confirmed_vehicle_type`, default `true`;
+- `vehicle_category.ai_auto_confirm_types`, default `[]`;
+- `recognition.accept_series_less_registered`, default `false`.
+
+**New enum values** (stored as strings, so no schema change):
+- visit flag `BAY_CONFLICT`;
+- review kinds `BAY_CONFLICT` and `PLATE_ONLY_READ`.

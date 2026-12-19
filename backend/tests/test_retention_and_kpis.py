@@ -140,13 +140,14 @@ def test_kpis_match_hand_computed_values(db, counter):
     # Visit A: wait 10, wash 20 (09:10-09:30), ready 09:35, delivered 09:50, paid Rs 400
     _visit_at(db, counter, "KL07AB1001", "CAR", t, 10, 30, 35, 50, 40000)
     # Visit B: wait 30, wash 40 (10:30-11:10), ready 11:15, delivered 11:40, paid Rs 250
-    _visit_at(db, counter, "KL07AB1002", "SUV", t + timedelta(hours=1), 30, 70, 75, 100, 25000)
+    # (critical-fixes: was "SUV" - not a business category - which is not a business category; unknown categories are now rejected)
+    _visit_at(db, counter, "KL07AB1002", "AUTO", t + timedelta(hours=1), 30, 70, 75, 100, 25000)
     # Visit C: wait 0, wash 26 (12:00-12:26), ready, not delivered, not paid
     _visit_at(db, counter, "KL07AB1003", "CAR", t + timedelta(hours=3), 0, 26, 30, 0, None)
     k = AnalyticsService(db, counter.branch_id).kpis(day, day)
     assert k["arrivals"] == 3 and k["cancelled"] == 0
     assert k["vehicles_washed"] == 3
-    assert k["washed_by_type"] == {"CAR": 2, "SUV": 1}
+    assert k["washed_by_type"] == {"CAR": 2, "AUTO": 1}
     assert k["delivered"] == 2
     assert k["revenue_paise"] == 65000 and k["bills_paid"] == 2 and k["avg_bill_paise"] == 32500
     assert k["wash_minutes"] == {"avg": 28.7, "median": 26.0, "n": 3}  # (20+40+26)/3

@@ -734,3 +734,50 @@ curl -s -X POST "$BASE/ingest/heartbeat" -H "X-API-Key: $KEY" \
   visits.
 - `captured_at` is used for deduplication and for visit timestamps, so the device clock must be
   synchronised (NTP).
+
+---
+
+## 4. Additions on branch `critical-fixes` (2026-12-19)
+
+All endpoints require a staff session and the `X-Requested-With` header on mutations, as above.
+
+### Vehicle category
+
+`POST /api/v1/visits/{id}/category`, body `{"vehicle_type": "AUTO", "reason": "optional"}`.
+- Confirms or corrects the category.
+- Sets status `CONFIRMED`, source `STAFF`, and records who confirmed it and when.
+- Updates the registered vehicle (if any) and that vehicle's other open visits.
+- Reprices an unpaid bill.
+- If the bill is **paid** and the type changes: owner only, with a reason (`409 bill_paid` otherwise). The paid bill itself is never edited.
+
+Visit objects now include:
+- `vehicle_type_status`, `vehicle_type_source`, `vehicle_type_confirmed_by`, `vehicle_type_confirmed_at`;
+- `ai_vehicle_class`, `ai_vehicle_type`, `ai_vehicle_confidence`;
+- `bay1_entered_at`, `bay1_completed_at`, `bay2_completed_at`.
+
+### Billing
+
+- `GET /api/v1/visits/{id}/bill-draft` adds `price_pending`, `pending_reason`, `vehicle_type`, `vehicle_type_status`, `vehicle_type_source`, `ai_vehicle_class` and `prices` (price list, in paise). The draft has no BASE line while the type is unknown.
+- `POST /api/v1/bills` accepts `confirm_vehicle_type`, which confirms the category in the same request. If the category is still unconfirmed, it returns `409 vehicle_type_unconfirmed` with `details.vehicle_type` and `details.vehicle_type_status`.
+
+### Bays
+
+- **`POST /api/v1/visits/{id}/bay-done`**, body `{"bay": "BAY_1"}`: Bay 1 work finished. The vehicle stays in Bay 1 as *waiting to transfer*. Idempotent.
+- **`POST /api/v1/visits/{id}/location`**, body `{"location": "BAY_2", "reason": null, "force": false, "expected_version": 7}`:
+  - A move into a full bay returns `409 bay_occupied`, with `details.occupants` (`visit_id`, `visit_no`, plate).
+  - `force: true` requires a reason. It records the move without evicting the occupant, flags both visits `BAY_CONFLICT` and opens a review item.
+- **`GET /api/v1/bays/occupancy`** returns:
+  - `bays`: a list of `{bay, capacity, occupants, free, over_capacity}`;
+  - id lists: `waiting`, `waiting_to_transfer`, `wash_completed`, `ready_for_pickup`, `conflicts`, `unknown_location`, `category_unconfirmed`, `needs_review`;
+  - `visits`: a map from id to visit object;
+  - `logical: true`, meaning occupancy is derived from events, not sensed.
+
+### Recognition
+
+- `POST /api/v1/recognition/events` accepts an optional `vehicle_class` (raw detector class, up to 24 characters).
+- Event outcomes may end with `; visit enriched: …` when a duplicate added missing data to the visit.
+- Detection JSON includes per-reading `variant` (`original` / `enhanced`), a `selection` object (candidates and the reason for the choice) and `plate_analysis.registration_form`.
+
+### Review
+
+- New kinds: `BAY_CONFLICT` (resolve with `approve`, which clears the flags) and `PLATE_ONLY_READ`.

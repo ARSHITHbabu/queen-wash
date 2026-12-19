@@ -32,6 +32,14 @@ from app.models import Bill, Branch, Notification, RecognitionEvent, ReviewItem,
 from app.services.settings_service import SettingsService
 
 
+
+def _type_key(v) -> str:
+    """Analytics count a category only once it is confirmed; AI suggestions are reported as UNCONFIRMED
+    so an unverified detector guess never shows up as, e.g., a lorry wash."""
+    if v.vehicle_type and v.vehicle_type_status == "CONFIRMED":
+        return v.vehicle_type
+    return "UNCONFIRMED"
+
 def _minutes(a: datetime | None, b: datetime | None) -> float | None:
     if a is None or b is None or b < a:
         return None
@@ -105,7 +113,7 @@ class AnalyticsService:
         )
         real = [v for v in visits if v.status != VisitStatus.CANCELLED]
         washed = [v for v in real if v.wash_completed_at]
-        by_type = Counter((v.vehicle_type or "UNKNOWN") for v in washed)
+        by_type = Counter(_type_key(v) for v in washed)
         bills = list(self.db.scalars(select(Bill).where(Bill.branch_id == self.branch_id, Bill.status == "PAID", Bill.paid_at >= s_utc, Bill.paid_at < e_utc)))
         revenue = sum(b.total_paise for b in bills)
         rev_by_mode = defaultdict(int)
@@ -268,7 +276,7 @@ class AnalyticsService:
                 if v.wash_completed_at:
                     daily[key]["washed"] += 1
             heat[local.weekday()][local.hour] += 1
-            types[v.vehicle_type or "UNKNOWN"] += 1
+            types[_type_key(v)] += 1
         for b in bills:
             key = b.paid_at.astimezone(self.zone).date().isoformat()
             if key in daily:
@@ -305,6 +313,7 @@ class AnalyticsService:
                     "visit_no": v.visit_no,
                     "plate": v.plate_display or "",
                     "vehicle_type": v.vehicle_type or "",
+                    "vehicle_type_status": v.vehicle_type_status,
                     "customer": cname or "",
                     "status": v.status,
                     "arrived": fmt(v.arrived_at),

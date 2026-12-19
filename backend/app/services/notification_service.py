@@ -139,6 +139,8 @@ class NotificationService:
         branch = self.db.get(Branch, self.branch_id)
         zone = tz(branch.timezone if branch else None)
         vt = visit.vehicle_type if visit else (bill.vehicle_type_snapshot if bill else None)
+        if visit and visit.vehicle_type_status != "CONFIRMED":
+            vt = None  # never tell a customer an unconfirmed AI guess ("your lorry"); say "vehicle"
         if visit and visit.vehicle_id:
             v = self.db.get(Vehicle, visit.vehicle_id)
             vt = v.vehicle_type if v else vt

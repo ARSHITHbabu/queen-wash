@@ -10,6 +10,15 @@ uncaught page errors, 0 failed requests. Classified noise: 35 allow-listed statu
 navigation, 4 expected during the deliberate server outage. The extra check compared with the 20:20 run is
 `/visits/abc` showing "Visit not found" rather than a raw validation error.
 
+## Post-fix run (2026-12-19, branch `critical-fixes`)
+
+**146 passed / 0 failed / 1 not tested (147)**, with 0 console errors, page errors or failed requests.
+
+The first post-fix run failed one flow. After registration, the visit page's bill section showed a
+stale "price pending" draft, and *Create bill* was disabled. The fix was to refresh the bill draft on
+any visit change; the full suite was then re-run. Details are in
+evaluation/POST_FIX_BENCHMARK_RESULTS.md §5.
+
 ## Method
 
 - `scripts/browser_test.py` starts a real server (`Server` from `scripts/run_demos.py`): uvicorn on port 8030, a fresh

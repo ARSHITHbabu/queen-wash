@@ -28,6 +28,7 @@ class BillIn(BaseModel):
     visit_id: int
     lines: list[LineIn] | None = None
     notes: str | None = Field(default=None, max_length=1000)
+    confirm_vehicle_type: str | None = Field(default=None, max_length=16, description="Confirm the vehicle category in the same step (required while it is only an AI suggestion)")
 
 
 class LinesIn(BaseModel):
@@ -69,12 +70,15 @@ def bill_draft(visit_id: int, cur: CounterUp, db: DB):
     v = VisitService(db, cur.actor).get(visit_id)
     svc = BillingService(db, cur.actor)
     existing = svc.active_bill_for_visit(v.id)
-    return {"visit": visit_out(db, v, cur.role), "lines": svc.draft_lines(v), "existing": bill_out(existing, existing.lines) if existing else None}
+    d = svc.draft(v)
+    return {"visit": visit_out(db, v, cur.role), **d, "existing": bill_out(existing, existing.lines) if existing else None}
 
 
 @router.post("/bills", status_code=201)
 def create_bill(body: BillIn, cur: CounterUp, db: DB):
-    b = BillingService(db, cur.actor).create(body.visit_id, [line.model_dump() for line in body.lines] if body.lines else None, body.notes)
+    b = BillingService(db, cur.actor).create(
+        body.visit_id, [line.model_dump() for line in body.lines] if body.lines else None, body.notes, confirm_vehicle_type=body.confirm_vehicle_type
+    )
     db.commit()
     return bill_out(b, b.lines)
 
